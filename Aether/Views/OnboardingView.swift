@@ -178,10 +178,53 @@ struct SettingsView: View {
         Text("Notifications")
       }
 
-      Section("Backend") {
-        if appState.searchReady {
-          Label("Search ready", systemImage: "checkmark.circle.fill")
-            .foregroundStyle(.green)
+      Section {
+        Toggle(
+          "Use EmbeddingGemma 2 (Multimodal)",
+          isOn: Binding(
+            get: { appState.useMultimodalBackend },
+            set: { newValue in
+              Task { await appState.setMultimodalBackendEnabled(newValue) }
+            }
+          )
+        )
+        .disabled(appState.isInstallingMultimodal)
+
+        Text(
+          appState.useMultimodalBackend
+            ? "Uses local EmbeddingGemma 2 + LanceDB for text, image, audio, and video semantic search."
+            : "Uses the fast Native Apple Engine (NLEmbedding, SQLite FTS5, PDFKit, Vision OCR) with zero extra downloads. Enable EmbeddingGemma 2 if you need visual, audio, or video semantic search."
+        )
+        .font(.caption)
+        .foregroundStyle(.secondary)
+
+        if appState.useMultimodalBackend && !BackendLocator.isMultimodalVenvInstalled {
+          if appState.isInstallingMultimodal {
+            HStack(spacing: 8) {
+              ProgressView().controlSize(.small)
+              Text(appState.multimodalInstallStatus ?? "Setting up multimodal engine…")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            }
+          } else {
+            Button("Download & Setup Multimodal Engine (~2 GB)") {
+              Task { await appState.installAndEnableMultimodalBackend() }
+            }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.small)
+          }
+
+          if let installError = appState.multimodalInstallError {
+            Text(installError)
+              .font(.caption)
+              .foregroundStyle(.red)
+          }
+        } else if appState.searchReady {
+          Label(
+            appState.useMultimodalBackend ? "EmbeddingGemma 2 ready" : "Native Apple engine ready",
+            systemImage: "checkmark.circle.fill"
+          )
+          .foregroundStyle(.green)
         } else if appState.isStartingBackend {
           Label(appState.statusMessage, systemImage: "arrow.triangle.2.circlepath")
         } else {
@@ -191,11 +234,8 @@ struct SettingsView: View {
             Task { await appState.recoverBackend() }
           }
         }
-
-        Text(BackendLocator.setupInstructions)
-          .font(.system(size: 11, design: .monospaced))
-          .foregroundStyle(.secondary)
-          .textSelection(.enabled)
+      } header: {
+        Text("Search Engine")
       }
 
       Section("Privacy") {

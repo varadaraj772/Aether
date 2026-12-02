@@ -43,10 +43,14 @@ final class AppState: ObservableObject {
   @Published var excludedDirNames: [String] = ExcludePathStore.load()
   @Published var isRefreshingFolderHealth = false
   @Published var newExcludeDraft = ""
+  @Published var useMultimodalBackend = UserDefaults.standard.bool(forKey: "useMultimodalBackend")
+  @Published var isInstallingMultimodal = false
+  @Published var multimodalInstallStatus: String?
+  @Published var multimodalInstallError: String?
 
   let folderStore = FolderStore()
   private let quickLookPreview = QuickLookPreviewCoordinator()
-  private let backend = BackendClient.shared
+  private let backend = BackendRouter.shared
   private let watcher = FileWatcherService()
   private let hotKey = HotKeyManager()
   private let statusBar = StatusBarController()
@@ -932,6 +936,48 @@ final class AppState: ObservableObject {
       searchReady = false
       backendError = Self.backendFailureMessage(for: error)
       statusMessage = "Search model unavailable - use Retry"
+    }
+  }
+
+  func setMultimodalBackendEnabled(_ enabled: Bool) async {
+    useMultimodalBackend = enabled
+    UserDefaults.standard.set(enabled, forKey: "useMultimodalBackend")
+    backendError = nil
+
+    if enabled && !BackendLocator.isMultimodalVenvInstalled {
+      // Keep native engine active until multimodal runtime is downloaded.
+      await backend.setUseMultimodal(false)
+      return
+    }
+
+    await backend.setUseMultimodal(enabled)
+    await startBackend(warmupInBackground: true)
+    await refreshAllFolderStats()
+  }
+
+  func installAndEnableMultimodalBackend() async {
+    guard !isInstallingMultimodal else { return }
+    isInstallingMultimodal = true
+    multimodalInstallError = nil
+    multimodalInstallStatus = "Starting setup…"
+
+    do {
+      try await BackendLocator.installMultimodalBackend { [weak self] msg in
+        Task { @MainActor in
+          self?.multimodalInstallStatus = msg
+        }
+      }
+      isInstallingMultimodal = false
+      multimodalInstallStatus = nil
+      useMultimodalBackend = true
+      UserDefaults.standard.set(true, forKey: "useMultimodalBackend")
+      await backend.setUseMultimodal(true)
+      await startBackend(warmupInBackground: true)
+      await refreshAllFolderStats()
+    } catch {
+      isInstallingMultimodal = false
+      multimodalInstallStatus = nil
+      multimodalInstallError = error.localizedDescription
     }
   }
 
