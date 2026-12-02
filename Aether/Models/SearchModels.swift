@@ -205,6 +205,10 @@ struct SearchResultItem: Identifiable, Hashable, Codable {
         pathScore = try container.decodeIfPresent(Double.self, forKey: .pathScore) ?? 0
     }
 
+    var relevancePercent: Int {
+        max(0, min(100, Int((finalScore * 100).rounded())))
+    }
+
     var matchReason: String? {
         if keywordScore >= 1.0 { return "Filename or exact text" }
         if pathScore > 0 { return "Folder match" }
