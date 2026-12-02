@@ -14,6 +14,7 @@ struct ContentView: View {
             .containerBackground(.clear, for: .window)
         case .workspace:
           WorkspaceView()
+            .containerBackground(.clear, for: .window)
         }
       }
     }
@@ -72,27 +73,29 @@ struct WorkspaceView: View {
   @State private var isDropTargeted = false
 
   var body: some View {
-    VStack(spacing: 10) {
-      topBar
+    GlassEffectContainer(spacing: 12) {
+      VStack(spacing: 10) {
+        topBar
 
-      HSplitView {
-        FoldersPanelView()
-          .frame(minWidth: 220, idealWidth: 250, maxWidth: 320)
+        HSplitView {
+          FoldersPanelView()
+            .frame(minWidth: 220, idealWidth: 250, maxWidth: 320)
 
-        ResultsPanelView()
-          .frame(minWidth: 340, idealWidth: 440)
+          ResultsPanelView()
+            .frame(minWidth: 340, idealWidth: 440)
 
-        PreviewPanelView()
-          .frame(minWidth: 300, idealWidth: 380)
+          PreviewPanelView()
+            .frame(minWidth: 300, idealWidth: 380)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(.horizontal, 14)
+        .folderDropTarget(isTargeted: $isDropTargeted)
+
+        statusLine
       }
-      .frame(maxWidth: .infinity, maxHeight: .infinity)
-      .padding(.horizontal, 14)
-      .folderDropTarget(isTargeted: $isDropTargeted)
-
-      statusLine
     }
     .padding(.top, 6)
-    .background(appState.colors.backdrop)
+    .background(Color.clear)
     .onKeyPress(.escape) {
       Task { @MainActor in
         if appState.isQuickLookOpen {
