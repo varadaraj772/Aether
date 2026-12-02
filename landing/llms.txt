@@ -1,0 +1,27 @@
+# Aether
+
+> Private, local-first semantic and multimodal file search for macOS. MIT open source.
+
+Aether indexes folders on your Mac locally so you can search by meaning, keywords, or filename without uploading files to any cloud service.
+
+## Editions
+
+- **Aether Multimodal**: Powered by Google `EmbeddingGemma 2` (`google/embeddinggemma-2`) and LanceDB. Searches text, code, PDFs, Office documents, `.pages`, images, audio, and video in one shared 768-dimensional vector space. Supports cross-modal related files and near-duplicate detection. Requires Python 3.10+ and ~2 GB model cache.
+- **Aether Apple Native**: 100% SwiftUI and built-in Apple frameworks (`NLEmbedding`, SQLite FTS5, `PDFKit`, Apple `Vision` OCR, `CryptoKit` SHA-256). Distributed as a ~3.3 MB unsigned `.dmg` with zero Python dependencies and instant startup.
+
+## Key Features
+
+- Hybrid Reciprocal Rank Fusion (RRF) combining semantic similarity with FTS5 lexical, filename, path, and recency signals.
+- Floating Spotlight-style launcher (`Cmd+Shift+Space`) and 3-pane workspace (`Cmd+Return`) with Quick Look (`Space`).
+- On-device OCR for scanned PDFs and images (Apple Vision in Apple Native; RapidOCR in Multimodal).
+- Related-file discovery and exact SHA-256 duplicate detection.
+- Configurable exclude rules (`node_modules`, `.git`, etc.) and optional live folder sync.
+- 100% local: no account, no telemetry SDK, no cloud sync. Index data is stored in `~/.aether`.
+
+## Links
+
+- Website: https://aether.varada.me/
+- GitHub Repository: https://github.com/varadaraj772/Aether
+- Apple Native DMG: https://github.com/varadaraj772/Aether/releases/latest/download/Aether-Apple-Native.dmg
+- Multimodal Setup Guide: https://github.com/varadaraj772/Aether#quick-start
+- License: MIT

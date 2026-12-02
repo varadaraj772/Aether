@@ -1,921 +1,690 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-  <!-- Primary SEO -->
-  <title>Aether - Google EmbeddingGemma 2 Multimodal Search for Mac</title>
-  <meta name="description" content="Aether is a private AI file search app for macOS powered by Google's new EmbeddingGemma 2. Search documents, code, images, audio, and video by meaning—locally and offline." />
-  <meta name="keywords" content="Google EmbeddingGemma 2, EmbeddingGemma 2 Mac app, EmbeddingGemma 2 multimodal search, AI file search macOS, private AI search, local semantic search, Spotlight alternative, image audio video search Mac, offline file search" />
-  <meta name="author" content="Varada" />
-  <link rel="author" href="https://varada.me" />
-  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
-  <meta name="googlebot" content="index, follow" />
-  <link rel="canonical" href="https://aether.varada.me/" />
-  <link rel="alternate" type="text/plain" href="https://github.com/varadaraj772/Aether" title="Aether source on GitHub" />
+    <title>Aether: Open-Source Spotlight Alternative &amp; Local AI File Search for Mac</title>
+    <meta name="description" content="A private, open-source macOS Spotlight alternative. Search inside PDFs, code, notes, screenshots, audio, and video by meaning, 100% offline on your Mac." />
+    <meta name="keywords" content="Aether Mac, macOS Spotlight alternative, local semantic file search, Google EmbeddingGemma 2, multimodal search Mac, private AI file search, offline document search macOS, Apple NLEmbedding search, SQLite FTS5 Mac" />
+    <meta name="author" content="Varada" />
+    <link rel="author" href="https://varada.me" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="bingbot" content="index, follow" />
+    <meta name="theme-color" content="#f5f5f7" />
+    <meta name="application-name" content="Aether" />
+    <meta name="apple-mobile-web-app-title" content="Aether" />
+    <link rel="canonical" href="https://aether.varada.me/" />
+    <link rel="alternate" type="text/plain" href="https://aether.varada.me/llms.txt" title="LLMs.txt summary for AI search" />
 
-  <!-- Open Graph -->
-  <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="Aether" />
-  <meta property="og:locale" content="en_US" />
-  <meta property="og:url" content="https://aether.varada.me/" />
-  <meta property="og:title" content="Aether: Google EmbeddingGemma 2 search for your Mac" />
-  <meta property="og:description" content="Powered by Google's new EmbeddingGemma 2, Aether searches documents, code, images, audio, and video by meaning—privately on your Mac." />
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Aether" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:url" content="https://aether.varada.me/" />
+    <meta property="og:title" content="Aether: Private Multimodal &amp; Semantic File Search for Mac" />
+    <meta property="og:description" content="Find anything on your Mac by meaning, not just its name. Choose Aether Multimodal (Google EmbeddingGemma 2) or Aether Apple Native (3.3 MB). 100% local, zero cloud, MIT open source." />
+    <meta property="og:image" content="https://aether.varada.me/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Aether macOS semantic file search" />
 
-  <!-- Twitter -->
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Aether: Google EmbeddingGemma 2 search for Mac" />
-  <meta name="twitter:description" content="A private multimodal AI search app for macOS powered by Google's new EmbeddingGemma 2." />
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Aether: Private Multimodal &amp; Semantic File Search for Mac" />
+    <meta name="twitter:description" content="Find anything on your Mac by meaning, not just its name. 100% local, zero cloud, MIT open source." />
+    <meta name="twitter:image" content="https://aether.varada.me/og-image.png" />
 
-  <!-- Theme / app hints -->
-  <meta name="theme-color" content="#0e6a62" />
-  <meta name="color-scheme" content="light" />
-  <meta name="application-name" content="Aether" />
-  <meta name="apple-mobile-web-app-title" content="Aether" />
+    <link rel="icon" href="./logo.svg" type="image/svg+xml" />
+    <link rel="icon" href="./favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="icon" href="./favicon-16.png" type="image/png" sizes="16x16" />
+    <link rel="shortcut icon" href="./favicon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" sizes="180x180" />
+    <link rel="manifest" href="./site.webmanifest" />
 
-  <link rel="icon" href="./favicon-32.png" type="image/png" sizes="32x32" />
-  <link rel="icon" href="./favicon-16.png" type="image/png" sizes="16x16" />
-  <link rel="shortcut icon" href="./favicon.png" type="image/png" />
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png" sizes="180x180" />
-  <link rel="manifest" href="./site.webmanifest" />
-  <meta property="og:image" content="https://aether.varada.me/og-image.png" />
-  <meta property="og:image:alt" content="Aether app icon" />
-  <meta name="twitter:image" content="https://aether.varada.me/og-image.png" />
-
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            ink: "#121c1b",
-            soft: "#5c6a68",
-            line: "#d7ddd9",
-            page: "#f4f1eb",
-            panel: "#ffffff",
-            wash: "#e8eef0",
-            accent: "#0e6a62",
-            "accent-dark": "#0a4e48",
-          },
-          fontFamily: {
-            display: ['Syne', 'sans-serif'],
-            sans: ['Figtree', 'sans-serif'],
-          },
+    <!-- Structured Data (SEO / AEO / LLMO) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "SoftwareApplication",
+          "name": "Aether",
+          "applicationCategory": "UtilitiesApplication",
+          "operatingSystem": "macOS",
+          "license": "https://opensource.org/licenses/MIT",
+          "url": "https://aether.varada.me/",
+          "downloadUrl": "https://github.com/varadaraj772/Aether/releases/latest/download/Aether-Apple-Native.dmg",
+          "codeRepository": "https://github.com/varadaraj772/Aether",
+          "description": "Private, local-first semantic and multimodal file search for macOS. Available as Aether Multimodal (Google EmbeddingGemma 2 + LanceDB) and Aether Apple Native (3.3 MB SwiftUI + NLEmbedding + SQLite FTS5 + Apple Vision OCR).",
+          "featureList": [
+            "Hybrid semantic and keyword RRF search",
+            "Multimodal search across text, code, PDF, images, audio, and video via Google EmbeddingGemma 2",
+            "3.3 MB Apple Native edition using NLEmbedding, SQLite FTS5, and Apple Vision OCR",
+            "Floating Spotlight-style launcher and 3-pane workspace with Quick Look",
+            "Exact SHA-256 and vector near-duplicate detection",
+            "100% local indexing with zero telemetry or cloud accounts"
+          ],
+          "author": { "@type": "Person", "name": "Varada", "url": "https://varada.me" },
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
         },
-      },
-    };
-  </script>
-  <style>
-    html { scroll-behavior: smooth; }
-    body { overflow-x: clip; }
-    summary::-webkit-details-marker { display: none; }
-    @media (max-width: 639px) {
-      .compare-table-wrap { display: none; }
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "What is the best open-source Spotlight alternative for semantic search on Mac?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Aether is an MIT-licensed macOS Spotlight alternative that combines hybrid FTS5 keyword matching with local semantic embeddings, letting you search PDFs, code, notes, images, audio, and video by meaning completely offline."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Can I search inside scanned PDFs, screenshots, audio, and video offline?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. Both editions include on-device OCR for scanned PDFs and screenshots, and Aether Multimodal (powered by Google EmbeddingGemma 2) also embeds images, audio, and video locally."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Which edition should I download?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Download Aether Apple Native (3.3 MB) for fast text, PDF, code, Office, and OCR search with zero Python setup. Choose Aether Multimodal (Google EmbeddingGemma 2) for raw image, audio, and video semantic search."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Does Aether upload my files or require an account?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Never. Indexing, OCR, embeddings, and ranking run locally on your Mac inside ~/.aether with zero telemetry and no cloud account."
+              }
+            }
+          ]
+        },
+        {
+          "@type": "HowTo",
+          "name": "How to search local files by meaning on macOS with Aether",
+          "step": [
+            {
+              "@type": "HowToStep",
+              "position": 1,
+              "name": "Pick your folders",
+              "text": "Add Documents, Projects, or Downloads. Files stay in place; nothing is moved or uploaded."
+            },
+            {
+              "@type": "HowToStep",
+              "position": 2,
+              "name": "Hybrid local indexing",
+              "text": "Aether extracts text, Office docs, PDFs, and OCR scans, then builds both a keyword index and on-device semantic embeddings."
+            },
+            {
+              "@type": "HowToStep",
+              "position": 3,
+              "name": "Press Command+Shift+Space",
+              "text": "Search by idea, phrase, or filename in the launcher, or press Command+Return to inspect snippets and Quick Look."
+            }
+          ]
+        }
+      ]
     }
-    @media (min-width: 640px) {
-      .compare-cards { display: none; }
-    }
-    @keyframes rise {
-      from { opacity: 0; transform: translateY(14px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes fade {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
-    .anim-fade { animation: fade 0.55s ease-out both; }
-    .anim-rise { animation: rise 0.7s ease-out both; }
-    .anim-rise-delay { animation: rise 0.75s ease-out 0.12s both; }
-    .anim-rise-delay-2 { animation: rise 0.8s ease-out 0.22s both; }
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      .anim-fade,
-      .anim-rise,
-      .anim-rise-delay,
-      .anim-rise-delay-2 {
-        animation: none;
+    </script>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+      html { scroll-behavior: smooth; }
+      body {
+        background-color: #f5f5f7;
+        color: #1d1d1f;
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
       }
-    }
-  </style>
-
-  <!-- Structured data: SoftwareApplication -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "Aether - Google EmbeddingGemma 2 Multimodal Search",
-    "applicationCategory": "UtilitiesApplication",
-    "applicationSubCategory": "File Search",
-    "operatingSystem": "macOS",
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
-    },
-    "isAccessibleForFree": true,
-    "license": "https://opensource.org/licenses/MIT",
-    "url": "https://aether.varada.me/",
-    "downloadUrl": "https://github.com/varadaraj772/Aether",
-    "codeRepository": "https://github.com/varadaraj772/Aether",
-    "description": "Aether is a local-first multimodal AI file search app for macOS powered by Google's new EmbeddingGemma 2. Search documents, code, images, audio, and video by meaning using on-device embeddings.",
-    "featureList": [
-      "Local semantic and keyword hybrid search",
-      "Spotlight-style launcher and full workspace",
-      "Powered by Google's EmbeddingGemma 2 multimodal model",
-      "PDF, Office, code, image, audio, and video indexing",
-      "Related files and duplicate detection",
-      "No account, no telemetry, no cloud corpus sync"
-    ],
-    "keywords": "Google EmbeddingGemma 2, EmbeddingGemma 2, multimodal AI search, semantic file search, macOS, Spotlight alternative, local AI, private file search",
-    "author": {
-      "@type": "Person",
-      "name": "Varada",
-      "url": "https://varada.me",
-      "email": "mailto:varadaraj277@gmail.com"
-    }
-  }
-  </script>
-
-  <!-- Structured data: WebSite -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    "name": "Aether",
-    "url": "https://aether.varada.me/",
-    "description": "Official landing page for Aether, private multimodal file search for macOS.",
-    "publisher": {
-      "@type": "Person",
-      "name": "Varada",
-      "url": "https://varada.me",
-      "email": "mailto:varadaraj277@gmail.com"
-    }
-  }
-  </script>
-
-  <!-- Structured data: Person -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "Person",
-    "name": "Varada",
-    "url": "https://varada.me",
-    "email": "mailto:varadaraj277@gmail.com",
-    "sameAs": [
-      "https://varada.me",
-      "https://github.com/varadaraj772"
-    ]
-  }
-  </script>
-
-  <!-- Structured data: HowTo -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "HowTo",
-    "name": "How to search Mac files by meaning with Aether",
-    "description": "Index local folders and run private multimodal search on macOS without uploading files.",
-    "totalTime": "PT15M",
-    "step": [
-      {
-        "@type": "HowToStep",
-        "position": 1,
-        "name": "Add folders",
-        "text": "Choose the project folders, Documents, or Downloads you want searchable. Files stay in place; Aether only reads them to build a local index."
-      },
-      {
-        "@type": "HowToStep",
-        "position": 2,
-        "name": "Index locally",
-        "text": "Aether chunks file content and embeds it with a local model. The vector index is stored under ~/.aether on your Mac."
-      },
-      {
-        "@type": "HowToStep",
-        "position": 3,
-        "name": "Search by meaning",
-        "text": "Press Command-Shift-Space to open the launcher, type an idea or phrase, and open, preview, or Quick Look the matching file."
+      .macos-vibrancy {
+        background: rgba(255, 255, 255, 0.78);
+        backdrop-filter: saturate(180%) blur(20px);
+        -webkit-backdrop-filter: saturate(180%) blur(20px);
       }
-    ]
-  }
-  </script>
-
-  <!-- Structured data: FAQPage -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-      {
-        "@type": "Question",
-        "name": "What is Aether?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Aether is an open-source, local-first multimodal file search application for macOS. It indexes folders on your computer and lets you find documents, code, images, audio, and video by meaning, keywords, or filename, without uploading files to the cloud."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "How is Aether different from macOS Spotlight?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Spotlight is excellent when you know a filename or metadata. Aether is built for when you remember an idea, phrase, topic, scene, sound, or moment. It combines on-device multimodal embeddings with keyword and filename ranking."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Does Aether upload my files to the cloud?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "No. Indexing, embeddings, and search run on your Mac. There is no account, no telemetry SDK, and no cloud sync of your document corpus. Index data lives in ~/.aether on disk."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "What file types can Aether search?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Aether indexes PDFs, Word (DOCX), Pages, text, Markdown, spreadsheets, slides, email, source code, images, audio, and video. Images and scanned PDFs also use on-device OCR where useful."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Is Aether free and open source?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Yes. Aether is released under the MIT license. You can clone the repository, run the backend setup script, and build the macOS app with Xcode."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Does semantic search work offline?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "After the first-time download of EmbeddingGemma 2 from Hugging Face, search and indexing run offline on your Mac using the cached model and your local LanceDB index."
-        }
+      .macos-spotlight {
+        background: rgba(28, 28, 30, 0.92);
+        backdrop-filter: saturate(180%) blur(32px);
+        -webkit-backdrop-filter: saturate(180%) blur(32px);
+        box-shadow:
+          0 32px 64px -16px rgba(0, 0, 0, 0.32),
+          0 0 0 0.5px rgba(255, 255, 255, 0.16),
+          inset 0 0.5px 0 rgba(255, 255, 255, 0.22);
       }
-    ]
-  }
-  </script>
-</head>
-<body class="bg-page font-sans text-ink antialiased">
-  <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-accent focus:px-4 focus:py-2 focus:text-white">
-    Skip to content
-  </a>
+      summary::-webkit-details-marker { display: none; }
+      @media (max-width: 639px) { .compare-table-wrap { display: none; } }
+      @media (min-width: 640px) { .compare-cards { display: none; } }
+    </style>
+  </head>
+  <body class="min-h-screen flex flex-col overflow-x-hidden">
+    <!-- Floating macOS Bar -->
+    <header class="sticky top-0 z-30 pt-3 pb-2 px-4 sm:px-6 lg:px-8">
+      <div class="macos-vibrancy mx-auto flex h-12 w-full max-w-5xl items-center justify-between gap-4 rounded-2xl border border-black/[0.09] px-4 sm:px-5 shadow-[0_6px_20px_rgba(0,0,0,0.06)]">
+        <div class="flex items-center gap-2 sm:gap-3">
+          <a href="./" class="flex items-center gap-2 rounded-lg px-2 py-1 text-sm font-bold tracking-tight text-[#1d1d1f] hover:bg-black/[0.05]">
+            <img src="./logo.svg" alt="" width="20" height="20" class="rounded-[5px]" />
+            <span>Aether</span>
+          </a>
 
-  <header class="border-b border-line bg-gradient-to-b from-wash to-page">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 md:px-10 lg:px-12 xl:px-16">
-      <nav class="relative pt-5 sm:pt-8" aria-label="Primary">
-        <div class="flex items-center justify-between gap-4">
-          <a href="./" class="font-display text-lg font-bold tracking-tight text-ink">Aether</a>
+          <nav aria-label="Primary" class="hidden md:flex items-center gap-1 text-[13px] font-medium text-[#1d1d1f]/80">
+            <a href="#editions" class="rounded-lg px-3 py-1.5 transition hover:bg-black/[0.05] hover:text-[#1d1d1f]">Editions</a>
+            <a href="#how" class="rounded-lg px-3 py-1.5 transition hover:bg-black/[0.05] hover:text-[#1d1d1f]">How it works</a>
+            <a href="#features" class="rounded-lg px-3 py-1.5 transition hover:bg-black/[0.05] hover:text-[#1d1d1f]">Features</a>
+            <a href="#compare" class="rounded-lg px-3 py-1.5 transition hover:bg-black/[0.05] hover:text-[#1d1d1f]">Compare</a>
+            <a href="#faq" class="rounded-lg px-3 py-1.5 transition hover:bg-black/[0.05] hover:text-[#1d1d1f]">FAQ</a>
+          </nav>
+        </div>
 
-          <ul class="hidden items-center gap-6 text-sm font-semibold text-soft md:flex">
-            <li><a href="#how" class="transition hover:text-ink">How it works</a></li>
-            <li><a href="#features" class="transition hover:text-ink">Features</a></li>
-            <li><a href="#compare" class="transition hover:text-ink">Compare</a></li>
-            <li><a href="#faq" class="transition hover:text-ink">FAQ</a></li>
-            <li><a href="#open-source" class="transition hover:text-ink">Open source</a></li>
-            <li>
-              <a
-                href="https://github.com/varadaraj772/Aether"
-                class="text-accent transition hover:text-accent-dark"
-                rel="noopener noreferrer"
-              >GitHub</a>
-            </li>
-          </ul>
+        <div class="flex items-center gap-2.5 text-[13px]">
+          <a
+            href="https://github.com/varadaraj772/Aether"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#1d1d1f] px-3 text-xs font-medium text-white transition hover:bg-black"
+          >
+            <i data-lucide="git-branch" class="w-3.5 h-3.5"></i>
+            <span>GitHub</span>
+          </a>
 
           <details class="relative md:hidden">
-            <summary
-              class="inline-flex h-11 min-w-11 cursor-pointer list-none items-center justify-center rounded-md border border-line bg-panel px-3 text-sm font-semibold text-ink"
-              aria-label="Open menu"
-            >
+            <summary class="inline-flex h-8 cursor-pointer list-none items-center rounded-lg border border-black/10 bg-white/70 px-2.5 text-xs font-medium text-[#1d1d1f] hover:bg-black/[0.05]">
               Menu
             </summary>
-            <ul class="absolute right-0 z-20 mt-2 w-[min(18rem,calc(100vw-2rem))] rounded-lg border border-line bg-panel p-2 shadow-sm">
-              <li><a href="#how" class="block rounded-md px-3 py-3 text-sm font-semibold text-ink hover:bg-wash">How it works</a></li>
-              <li><a href="#features" class="block rounded-md px-3 py-3 text-sm font-semibold text-ink hover:bg-wash">Features</a></li>
-              <li><a href="#compare" class="block rounded-md px-3 py-3 text-sm font-semibold text-ink hover:bg-wash">Compare</a></li>
-              <li><a href="#faq" class="block rounded-md px-3 py-3 text-sm font-semibold text-ink hover:bg-wash">FAQ</a></li>
-              <li><a href="#open-source" class="block rounded-md px-3 py-3 text-sm font-semibold text-ink hover:bg-wash">Open source</a></li>
-              <li>
-                <a
-                  href="https://github.com/varadaraj772/Aether"
-                  class="block rounded-md px-3 py-3 text-sm font-semibold text-accent hover:bg-wash"
-                  rel="noopener noreferrer"
-                >GitHub</a>
-              </li>
+            <ul class="macos-vibrancy absolute right-0 z-20 mt-2 w-48 rounded-xl border border-black/10 p-1.5 shadow-lg">
+              <li><a href="#editions" class="block rounded-lg px-3 py-1.5 text-[13px] text-[#1d1d1f] hover:bg-[#0071e3] hover:text-white">Editions</a></li>
+              <li><a href="#how" class="block rounded-lg px-3 py-1.5 text-[13px] text-[#1d1d1f] hover:bg-[#0071e3] hover:text-white">How it works</a></li>
+              <li><a href="#features" class="block rounded-lg px-3 py-1.5 text-[13px] text-[#1d1d1f] hover:bg-[#0071e3] hover:text-white">Features</a></li>
+              <li><a href="#compare" class="block rounded-lg px-3 py-1.5 text-[13px] text-[#1d1d1f] hover:bg-[#0071e3] hover:text-white">Compare</a></li>
+              <li><a href="#faq" class="block rounded-lg px-3 py-1.5 text-[13px] text-[#1d1d1f] hover:bg-[#0071e3] hover:text-white">FAQ</a></li>
             </ul>
           </details>
         </div>
-      </nav>
-
-      <p class="anim-fade mt-6 max-w-3xl rounded-md border border-line bg-panel/80 px-4 py-3 text-sm leading-relaxed text-soft sm:mt-8 sm:text-base lg:max-w-4xl">
-        Looking for an easy first pull request?
-        <a href="https://github.com/varadaraj772/Aether" class="font-semibold text-ink underline decoration-line underline-offset-2 hover:decoration-accent" rel="noopener noreferrer">Replace the logo</a>.
-        The current one is… how do I put this… <span class="font-medium text-ink">not good</span>.
-        I know. I put it on the favicon anyway. Please save me from myself.
-      </p>
-
-      <div class="grid items-end gap-10 pb-10 pt-10 sm:gap-12 sm:pb-14 sm:pt-12 lg:grid-cols-12 lg:gap-14 lg:pb-20 lg:pt-16">
-        <div class="anim-rise lg:col-span-5">
-          <p class="font-display text-5xl font-extrabold leading-none tracking-tight sm:text-6xl lg:text-7xl xl:text-8xl">
-            Aether
-          </p>
-          <h1 class="mt-6 font-display text-[1.65rem] font-bold leading-snug tracking-tight sm:mt-8 sm:text-3xl lg:text-[2.15rem] xl:text-4xl">
-            Powered by Google's new EmbeddingGemma 2. Find anything on your Mac by meaning, not just its name.
-          </h1>
-          <p class="mt-5 text-base leading-relaxed text-soft sm:mt-6 sm:text-lg lg:text-xl">
-            A private Spotlight alternative powered by Google's EmbeddingGemma 2 multimodal embeddings. Search PDFs, notes, code, images, audio, and video by idea, phrase, scene, or sound. Nothing leaves your machine.
-          </p>
-          <div class="mt-8 flex flex-col gap-3 sm:mt-10 sm:flex-row sm:flex-wrap sm:items-center sm:gap-5">
-            <a
-              href="#get"
-              class="inline-flex h-12 w-full items-center justify-center rounded-md bg-accent px-6 text-sm font-semibold text-white transition hover:bg-accent-dark sm:w-auto"
-            >
-              Get Aether for macOS
-            </a>
-            <a href="#features" class="inline-flex h-12 w-full items-center justify-center text-sm font-semibold text-ink underline decoration-line underline-offset-4 transition hover:decoration-accent sm:h-auto sm:w-auto sm:justify-start">
-              Explore features
-            </a>
-          </div>
-          <ul class="mt-6 flex flex-wrap gap-x-3 gap-y-2 text-sm text-soft sm:mt-8">
-            <li>Open source</li>
-            <li aria-hidden="true" class="text-line">·</li>
-            <li>MIT</li>
-            <li aria-hidden="true" class="text-line">·</li>
-            <li>No account</li>
-            <li aria-hidden="true" class="text-line">·</li>
-            <li>No telemetry</li>
-            <li aria-hidden="true" class="hidden text-line sm:inline">·</li>
-            <li class="basis-full sm:basis-auto">Offline after model cache</li>
-          </ul>
-        </div>
-
-        <figure class="anim-rise-delay overflow-hidden rounded-xl border border-line bg-panel sm:rounded-2xl lg:col-span-7" aria-label="Example of Aether semantic search results">
-          <div class="flex min-h-14 items-center gap-3 border-b border-line px-4 py-3 sm:h-16 sm:px-6 sm:py-0">
-            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent/10 text-sm font-bold text-accent" aria-hidden="true">⌕</span>
-            <p class="truncate text-base text-soft sm:text-lg">quarterly revenue notes</p>
-          </div>
-          <ul class="divide-y divide-line">
-            <li class="bg-accent/[0.07] px-4 py-4 sm:px-6 sm:py-5 lg:grid lg:grid-cols-12 lg:items-baseline lg:gap-8">
-              <p class="break-words font-display text-base font-bold tracking-tight lg:col-span-5">Q3-board-brief.pdf</p>
-              <p class="mt-2 text-sm leading-relaxed text-soft sm:text-base lg:col-span-7 lg:mt-0">…notes on revenue mix and pipeline for the board…</p>
-            </li>
-            <li class="px-4 py-4 sm:px-6 sm:py-5 lg:grid lg:grid-cols-12 lg:items-baseline lg:gap-8">
-              <p class="break-words font-display text-base font-bold tracking-tight lg:col-span-5">strategy-memo-march.md</p>
-              <p class="mt-2 text-sm leading-relaxed text-soft sm:text-base lg:col-span-7 lg:mt-0">Meaning match across folders, not just the filename</p>
-            </li>
-            <li class="px-4 py-4 sm:px-6 sm:py-5 lg:grid lg:grid-cols-12 lg:items-baseline lg:gap-8">
-              <p class="break-words font-display text-base font-bold tracking-tight lg:col-span-5">client-call-transcript.txt</p>
-              <p class="mt-2 text-sm leading-relaxed text-soft sm:text-base lg:col-span-7 lg:mt-0">Indexed locally on your Mac</p>
-            </li>
-          </ul>
-          <figcaption class="flex flex-col gap-1 border-t border-line px-4 py-3 text-xs text-soft sm:h-12 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-0 sm:text-sm">
-            <span>⌘⇧Space to search</span>
-            <span>100% local multimodal search</span>
-          </figcaption>
-        </figure>
       </div>
+    </header>
 
-      <div class="h-10 sm:h-14 lg:h-16"></div>
-    </div>
-  </header>
-
-  <main id="main">
-    <section class="border-b border-line py-16 sm:py-24 md:py-32" aria-labelledby="what-heading">
-      <div class="mx-auto max-w-7xl px-4 sm:px-6 md:px-10 lg:px-12 xl:px-16">
-        <p class="text-xs font-semibold uppercase tracking-[0.16em] text-accent">What is Aether</p>
-        <h2 id="what-heading" class="mt-4 max-w-3xl lg:max-w-5xl font-display text-2xl font-bold leading-tight tracking-tight sm:text-3xl md:text-4xl">
-          A local-first AI file search app that finds documents by meaning.
-        </h2>
-        <div class="mt-8 grid gap-6 sm:mt-12 sm:gap-10 md:grid-cols-2 md:gap-16 lg:gap-24">
-          <p class="text-base leading-relaxed text-soft sm:text-lg">
-            <strong class="font-semibold text-ink">Aether</strong> is private multimodal file search for macOS.
-            You point it at folders on your Mac; it builds an on-device index with vector embeddings and keyword signals.
-            Then you search like you think: “that PDF about the board deck,” not only <code class="break-all rounded bg-wash px-1.5 py-0.5 text-[0.9em] text-ink">board-deck-final-v3.pdf</code>.
-          </p>
-          <p class="text-base leading-relaxed text-soft sm:text-lg">
-            Unlike cloud AI document search, Aether never uploads your library.
-            Unlike Spotlight alone, it is tuned for idea-, phrase-, scene-, and sound-based retrieval across PDFs, Markdown, Office files, email, source code, images, audio, and video—with Google's new EmbeddingGemma 2 running locally.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <section class="border-b border-line bg-wash py-16 sm:py-24 md:py-32" aria-labelledby="problem-heading">
-      <div class="mx-auto max-w-7xl px-4 sm:px-6 md:px-10 lg:px-12 xl:px-16">
-        <p class="text-xs font-semibold uppercase tracking-[0.16em] text-accent">The problem</p>
-        <h2 id="problem-heading" class="mt-4 max-w-2xl lg:max-w-4xl font-display text-2xl font-bold leading-tight tracking-tight sm:text-3xl md:text-4xl">
-          You remember the idea. Spotlight remembers the name.
-        </h2>
-        <div class="mt-8 grid gap-6 sm:mt-12 sm:gap-10 md:grid-cols-2 md:gap-16 lg:gap-24">
-          <p class="text-base leading-relaxed text-soft sm:text-lg">
-            macOS Spotlight is excellent when you know the filename. It falls apart when you remember a phrase, a topic, or “the notes from that client call.” And most cloud AI search tools require uploading private files to someone else’s servers.
-          </p>
-          <p class="text-base leading-relaxed text-soft sm:text-lg">
-            Aether fills that gap: private document search with hybrid semantic + keyword ranking, a Spotlight-style launcher, and a full workspace, built for researchers, developers, writers, and anyone drowning in local PDFs and project folders.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <section id="how" class="border-b border-line py-16 sm:py-24 md:py-32" aria-labelledby="how-heading">
-      <div class="mx-auto max-w-7xl px-4 sm:px-6 md:px-10 lg:px-12 xl:px-16">
-        <p class="text-xs font-semibold uppercase tracking-[0.16em] text-accent">How it works</p>
-        <h2 id="how-heading" class="mt-4 max-w-xl lg:max-w-4xl font-display text-2xl font-bold leading-tight tracking-tight sm:text-3xl md:text-4xl">
-          Add folders. Index once. Search anytime on your Mac.
-        </h2>
-        <p class="mt-5 max-w-2xl text-base leading-relaxed text-soft sm:mt-6 sm:text-lg lg:max-w-3xl">
-          Aether is a native SwiftUI macOS app paired with a local Python search engine using LanceDB and Google's EmbeddingGemma 2.
-          You choose what to index. Embeddings and ranking stay on-device.
-        </p>
-
-        <ol class="anim-rise-delay-2 mt-10 grid list-none gap-8 sm:mt-16 sm:gap-12 md:grid-cols-3 md:gap-10 lg:gap-16">
-          <li class="border-t border-line pt-6 sm:pt-8">
-            <p class="text-sm font-bold tracking-[0.14em] text-accent">01</p>
-            <h3 class="mt-3 font-display text-lg font-bold tracking-tight sm:mt-4 sm:text-xl">Add folders to index</h3>
-            <p class="mt-3 text-base leading-relaxed text-soft sm:mt-4">
-              Pick project directories, Documents, Downloads: whatever you actually search. Drag and drop works. Files stay in place; Aether only reads them to build a local search index.
+    <main id="main" class="flex-1">
+      <!-- Hero -->
+      <section class="pt-10 pb-16 sm:pt-14 sm:pb-20">
+        <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+          <div class="mx-auto max-w-2xl text-center">
+            <p class="text-xs font-semibold uppercase tracking-[0.14em] text-[#0071e3]">
+              macOS · MIT Open Source · 100% Local
             </p>
-          </li>
-          <li class="border-t border-line pt-6 sm:pt-8">
-            <p class="text-sm font-bold tracking-[0.14em] text-accent">02</p>
-            <h3 class="mt-3 font-display text-lg font-bold tracking-tight sm:mt-4 sm:text-xl">Index with on-device embeddings</h3>
-            <p class="mt-3 text-base leading-relaxed text-soft sm:mt-4">
-              Text is chunked; images, audio, and video are embedded natively with Google's <span class="font-medium text-ink">EmbeddingGemma 2</span>. Progress shows in the app; cancel anytime. The vector index lives in <span class="font-medium text-ink">~/.aether</span> on your disk.
+            <h1 class="mt-3 text-4xl font-bold tracking-[-0.025em] text-[#1d1d1f] sm:text-5xl">
+              The open-source Spotlight alternative that searches your Mac by meaning.
+            </h1>
+            <p class="mt-4 text-base leading-relaxed text-[#6e6e73] sm:text-lg">
+              Private, local-first AI file search for macOS. Search inside PDFs, code, notes, images, audio, and video offline with <strong class="font-semibold text-[#1d1d1f]">Aether Multimodal</strong> (Google EmbeddingGemma 2) or <strong class="font-semibold text-[#1d1d1f]">Aether Apple Native</strong> (3.3 MB).
             </p>
-          </li>
-          <li class="border-t border-line pt-6 sm:pt-8">
-            <p class="text-sm font-bold tracking-[0.14em] text-accent">03</p>
-            <h3 class="mt-3 font-display text-lg font-bold tracking-tight sm:mt-4 sm:text-xl">Search by meaning or keywords</h3>
-            <p class="mt-3 text-base leading-relaxed text-soft sm:mt-4">
-              Press <span class="font-medium text-ink">⌘⇧Space</span> for the launcher, or open the workspace. Type an idea, phrase, or filename, then open, preview, or Quick Look the right file.
-            </p>
-          </li>
-        </ol>
-      </div>
-    </section>
 
-    <section id="compare" class="border-b border-line bg-wash py-16 sm:py-24 md:py-32" aria-labelledby="compare-heading">
-      <div class="mx-auto max-w-7xl px-4 sm:px-6 md:px-10 lg:px-12 xl:px-16">
-        <p class="text-xs font-semibold uppercase tracking-[0.16em] text-accent">Compare</p>
-        <h2 id="compare-heading" class="mt-4 max-w-2xl lg:max-w-5xl font-display text-2xl font-bold leading-tight tracking-tight sm:text-3xl md:text-4xl">
-          Spotlight vs cloud AI search vs Aether
-        </h2>
-        <p class="mt-5 max-w-2xl text-base leading-relaxed text-soft sm:mt-6 sm:text-lg lg:max-w-3xl">
-          People searching for a “Spotlight alternative,” “private AI file search,” or “offline Mac document search” usually need one of three things. Here’s how Aether fits.
-        </p>
-
-        <!-- Mobile: stacked cards (no horizontal scroll) -->
-        <div class="compare-cards mt-10 space-y-4">
-          <article class="rounded-xl border border-line bg-panel p-4">
-            <h3 class="font-display text-lg font-bold tracking-tight">Search by meaning</h3>
-            <dl class="mt-4 space-y-2 text-sm">
-              <div class="flex justify-between gap-4"><dt class="text-soft">Spotlight</dt><dd class="font-medium text-ink">Limited</dd></div>
-              <div class="flex justify-between gap-4"><dt class="text-soft">Cloud AI</dt><dd class="font-medium text-ink">Yes</dd></div>
-              <div class="flex justify-between gap-4"><dt class="text-soft">Aether</dt><dd class="font-semibold text-accent">Yes (on-device)</dd></div>
-            </dl>
-          </article>
-          <article class="rounded-xl border border-line bg-panel p-4">
-            <h3 class="font-display text-lg font-bold tracking-tight">Files stay on your Mac</h3>
-            <dl class="mt-4 space-y-2 text-sm">
-              <div class="flex justify-between gap-4"><dt class="text-soft">Spotlight</dt><dd class="font-medium text-ink">Yes</dd></div>
-              <div class="flex justify-between gap-4"><dt class="text-soft">Cloud AI</dt><dd class="font-medium text-ink">Usually no</dd></div>
-              <div class="flex justify-between gap-4"><dt class="text-soft">Aether</dt><dd class="font-semibold text-accent">Yes</dd></div>
-            </dl>
-          </article>
-          <article class="rounded-xl border border-line bg-panel p-4">
-            <h3 class="font-display text-lg font-bold tracking-tight">Works offline after setup</h3>
-            <dl class="mt-4 space-y-2 text-sm">
-              <div class="flex justify-between gap-4"><dt class="text-soft">Spotlight</dt><dd class="font-medium text-ink">Yes</dd></div>
-              <div class="flex justify-between gap-4"><dt class="text-soft">Cloud AI</dt><dd class="font-medium text-ink">Rarely</dd></div>
-              <div class="flex justify-between gap-4"><dt class="text-soft">Aether</dt><dd class="font-semibold text-accent">Yes</dd></div>
-            </dl>
-          </article>
-          <article class="rounded-xl border border-line bg-panel p-4">
-            <h3 class="font-display text-lg font-bold tracking-tight">PDF / OCR / code content</h3>
-            <dl class="mt-4 space-y-2 text-sm">
-              <div class="flex justify-between gap-4"><dt class="text-soft">Spotlight</dt><dd class="font-medium text-ink">Partial</dd></div>
-              <div class="flex justify-between gap-4"><dt class="text-soft">Cloud AI</dt><dd class="font-medium text-ink">Varies</dd></div>
-              <div class="flex justify-between gap-4"><dt class="text-soft">Aether</dt><dd class="font-semibold text-accent">Built for it</dd></div>
-            </dl>
-          </article>
-          <article class="rounded-xl border border-line bg-panel p-4">
-            <h3 class="font-display text-lg font-bold tracking-tight">Account &amp; telemetry</h3>
-            <dl class="mt-4 space-y-2 text-sm">
-              <div class="flex justify-between gap-4"><dt class="text-soft">Spotlight</dt><dd class="font-medium text-ink">System</dd></div>
-              <div class="flex justify-between gap-4"><dt class="text-soft">Cloud AI</dt><dd class="font-medium text-ink">Typically required</dd></div>
-              <div class="flex justify-between gap-4"><dt class="text-soft">Aether</dt><dd class="font-semibold text-accent">None</dd></div>
-            </dl>
-          </article>
-        </div>
-
-        <!-- Desktop / tablet: table -->
-        <div class="compare-table-wrap mt-14 overflow-x-auto">
-          <table class="w-full border-collapse text-left text-sm md:text-base">
-            <caption class="sr-only">Feature comparison of Spotlight, cloud AI search, and Aether</caption>
-            <thead>
-              <tr class="border-b border-line">
-                <th scope="col" class="py-4 pr-4 font-display font-bold">Capability</th>
-                <th scope="col" class="py-4 pr-4 font-display font-bold">Spotlight</th>
-                <th scope="col" class="py-4 pr-4 font-display font-bold">Cloud AI search</th>
-                <th scope="col" class="py-4 font-display font-bold text-accent">Aether</th>
-              </tr>
-            </thead>
-            <tbody class="text-soft">
-              <tr class="border-b border-line">
-                <th scope="row" class="py-4 pr-4 font-medium text-ink">Search by meaning / semantics</th>
-                <td class="py-4 pr-4">Limited</td>
-                <td class="py-4 pr-4">Yes</td>
-                <td class="py-4 font-medium text-ink">Yes (on-device)</td>
-              </tr>
-              <tr class="border-b border-line">
-                <th scope="row" class="py-4 pr-4 font-medium text-ink">Files stay on your Mac</th>
-                <td class="py-4 pr-4">Yes</td>
-                <td class="py-4 pr-4">Usually no</td>
-                <td class="py-4 font-medium text-ink">Yes</td>
-              </tr>
-              <tr class="border-b border-line">
-                <th scope="row" class="py-4 pr-4 font-medium text-ink">Works offline after setup</th>
-                <td class="py-4 pr-4">Yes</td>
-                <td class="py-4 pr-4">Rarely</td>
-                <td class="py-4 font-medium text-ink">Yes</td>
-              </tr>
-              <tr class="border-b border-line">
-                <th scope="row" class="py-4 pr-4 font-medium text-ink">PDF / OCR / code content</th>
-                <td class="py-4 pr-4">Partial</td>
-                <td class="py-4 pr-4">Varies</td>
-                <td class="py-4 font-medium text-ink">Built for it</td>
-              </tr>
-              <tr>
-                <th scope="row" class="py-4 pr-4 font-medium text-ink">Account &amp; telemetry</th>
-                <td class="py-4 pr-4">System</td>
-                <td class="py-4 pr-4">Typically required</td>
-                <td class="py-4 font-medium text-ink">None</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <section id="features" class="border-b border-line py-16 sm:py-24 md:py-32" aria-labelledby="features-heading">
-      <div class="mx-auto max-w-7xl px-4 sm:px-6 md:px-10 lg:px-12 xl:px-16">
-        <p class="text-xs font-semibold uppercase tracking-[0.16em] text-accent">Features</p>
-        <h2 id="features-heading" class="mt-4 max-w-xl lg:max-w-4xl font-display text-2xl font-bold leading-tight tracking-tight sm:text-3xl md:text-4xl">
-          Everything you need for private Mac file search without the cloud.
-        </h2>
-        <p class="mt-5 max-w-2xl text-base leading-relaxed text-soft sm:mt-6 sm:text-lg lg:max-w-3xl">
-          Aether is not a thin chat wrapper. It is a full local search product: launcher, workspace, indexing controls, OCR, related files, and duplicate detection designed for daily use.
-        </p>
-
-        <div class="mt-12 space-y-12 sm:mt-20 sm:space-y-20 md:space-y-28">
-          <article class="grid gap-4 border-t border-line pt-8 sm:gap-6 sm:pt-12 md:grid-cols-12 md:gap-10 xl:gap-16">
-            <h3 class="font-display text-xl font-bold tracking-tight sm:text-2xl md:col-span-4 xl:col-span-4">
-              Hybrid semantic + keyword search
-            </h3>
-            <div class="space-y-4 text-base leading-relaxed text-soft md:col-span-8 md:text-lg">
-              <p>
-                Queries are embedded with a local model, then ranked with filename matches, path signals, content keywords, and light synonym expansion, so “invoice” can still surface a receipt, while exact names stay on top when they should.
-              </p>
-              <p>
-                Scope search to one folder or your whole library. Filter by documents, code, data, or images. Search audio and video by meaning too. Sort by relevance, name, or date.
-              </p>
+            <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
+              <a
+                href="#editions"
+                class="inline-flex h-11 items-center gap-2 rounded-full bg-[#0071e3] px-6 text-sm font-medium text-white transition hover:bg-[#0077ed]"
+              >
+                <i data-lucide="layers" class="w-4 h-4"></i>
+                <span>Choose Edition</span>
+              </a>
+              <a
+                href="https://github.com/varadaraj772/Aether/releases/latest/download/Aether-Apple-Native.dmg"
+                rel="noopener noreferrer"
+                class="inline-flex h-11 items-center gap-2 rounded-full border border-black/10 bg-white px-5 text-sm font-medium text-[#1d1d1f] transition hover:bg-black/[0.03]"
+              >
+                <i data-lucide="download" class="w-4 h-4"></i>
+                <span>Apple Native (.dmg)</span>
+              </a>
             </div>
-          </article>
-
-          <article class="grid gap-4 border-t border-line pt-8 sm:gap-6 sm:pt-12 md:grid-cols-12 md:gap-10 xl:gap-16">
-            <h3 class="font-display text-xl font-bold tracking-tight sm:text-2xl md:col-span-4 xl:col-span-4">
-              Spotlight-style launcher &amp; workspace
-            </h3>
-            <div class="space-y-4 text-base leading-relaxed text-soft md:col-span-8 md:text-lg">
-              <p>
-                The launcher is a compact overlay for fast open-and-go search: keyboard navigation, recent queries, saved searches, and ⌘↩ to jump into the workspace with preview.
-              </p>
-              <p>
-                The workspace gives you three panes (folders, results, and preview) for deeper browsing. Select a hit to read a snippet with query highlighting, jump to related files, or press Space for native Quick Look.
-              </p>
-            </div>
-          </article>
-
-          <article class="grid gap-4 border-t border-line pt-8 sm:gap-6 sm:pt-12 md:grid-cols-12 md:gap-10 xl:gap-16">
-            <h3 class="font-display text-xl font-bold tracking-tight sm:text-2xl md:col-span-4 xl:col-span-4">
-              Broad multimodal file support
-            </h3>
-            <div class="space-y-4 text-base leading-relaxed text-soft md:col-span-8 md:text-lg">
-              <p>
-                Index PDFs, Word, Pages, text, Markdown, spreadsheets, slides, email (.eml), source files, common image formats, audio, and video.
-              </p>
-              <p>
-                Google's new EmbeddingGemma 2 maps text, images, audio, and video into one shared space, enabling cross-modal search. OCR still makes screenshots and scans readable by keywords.
-              </p>
-            </div>
-          </article>
-
-          <article class="grid gap-4 border-t border-line pt-8 sm:gap-6 sm:pt-12 md:grid-cols-12 md:gap-10 xl:gap-16">
-            <h3 class="font-display text-xl font-bold tracking-tight sm:text-2xl md:col-span-4 xl:col-span-4">
-              Indexing you control
-            </h3>
-            <div class="space-y-4 text-base leading-relaxed text-soft md:col-span-8 md:text-lg">
-              <p>
-                Index one folder or everything. Re-index when you need a clean pass. Background indexing keeps search available while work runs. Cancel anytime. Status shows progress and how many files were skipped when extraction fails.
-              </p>
-              <p>
-                Optional live sync watches folders for changes. Settings show index health per folder: file counts, chunk counts, and last indexed time, plus exclude rules for paths you never want scanned.
-              </p>
-            </div>
-          </article>
-
-          <article class="grid gap-4 border-t border-line pt-8 sm:gap-6 sm:pt-12 md:grid-cols-12 md:gap-10 xl:gap-16">
-            <h3 class="font-display text-xl font-bold tracking-tight sm:text-2xl md:col-span-4 xl:col-span-4">
-              Related files &amp; duplicates
-            </h3>
-            <div class="space-y-4 text-base leading-relaxed text-soft md:col-span-8 md:text-lg">
-              <p>
-                Open a result and Aether suggests related files from the same semantic neighborhood, useful when the right note is near the one you found, not identical to your query.
-              </p>
-              <p>
-                Duplicate detection groups exact copies and near-duplicates from the index, so you can clean up sprawling Downloads folders without uploading anything.
-              </p>
-            </div>
-          </article>
-
-          <article class="grid gap-4 border-t border-line pt-8 sm:gap-6 sm:pt-12 md:grid-cols-12 md:gap-10 xl:gap-16">
-            <h3 class="font-display text-xl font-bold tracking-tight sm:text-2xl md:col-span-4 xl:col-span-4">
-              Privacy by architecture
-            </h3>
-            <div class="space-y-4 text-base leading-relaxed text-soft md:col-span-8 md:text-lg">
-              <p>
-                No account. No telemetry. No cloud sync of your corpus. The embedding model runs on your Mac. Index data stays under <span class="font-medium text-ink">~/.aether</span>.
-              </p>
-              <p>
-                A menu bar item keeps Aether one click away. Onboarding and Settings stay honest about what is local, including the one-time model download on first launch.
-              </p>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="border-b border-line bg-wash py-16 sm:py-24 md:py-32" aria-labelledby="types-heading">
-      <div class="mx-auto max-w-7xl px-4 sm:px-6 md:px-10 lg:px-12 xl:px-16">
-        <p class="text-xs font-semibold uppercase tracking-[0.16em] text-accent">Supported types</p>
-        <h2 id="types-heading" class="mt-4 max-w-xl lg:max-w-4xl font-display text-2xl font-bold leading-tight tracking-tight sm:text-3xl md:text-4xl">
-          Built for the files already on your Mac.
-        </h2>
-        <div class="mt-10 grid grid-cols-1 gap-8 sm:mt-14 sm:grid-cols-2 sm:gap-10 lg:grid-cols-4">
-          <div class="border-t border-line pt-5 sm:pt-6">
-            <h3 class="font-display text-lg font-bold tracking-tight">Documents</h3>
-            <p class="mt-3 text-base leading-relaxed text-soft">PDF, DOCX, Pages, TXT, Markdown, EML</p>
+            <p class="mt-3 text-xs text-[#86868b]">
+              No account · No telemetry · Works offline
+            </p>
           </div>
-          <div class="border-t border-line pt-5 sm:pt-6">
-            <h3 class="font-display text-lg font-bold tracking-tight">Office &amp; data</h3>
-            <p class="mt-3 text-base leading-relaxed text-soft">XLSX, PPTX, CSV, JSON, LOG</p>
-          </div>
-          <div class="border-t border-line pt-5 sm:pt-6">
-            <h3 class="font-display text-lg font-bold tracking-tight">Code</h3>
-            <p class="mt-3 text-base leading-relaxed text-soft">Swift, Python, JS/TS, HTML/CSS, Rust, Go, and more</p>
-          </div>
-          <div class="border-t border-line pt-5 sm:pt-6">
-            <h3 class="font-display text-lg font-bold tracking-tight">Media</h3>
-            <p class="mt-3 text-base leading-relaxed text-soft">Images, audio, and video with native multimodal embeddings</p>
+
+          <!-- Authentic macOS Spotlight-style Window -->
+          <div class="mx-auto mt-10 max-w-2xl">
+            <figure class="macos-spotlight overflow-hidden rounded-[18px] text-white" aria-label="Aether Spotlight launcher">
+              <div class="flex items-center gap-3 border-b border-white/[0.09] px-4 py-3.5">
+                <i data-lucide="search" class="h-4 w-4 shrink-0 text-white/50"></i>
+                <span class="text-[15px] font-normal text-white">quarterly revenue notes</span>
+                <span class="ml-auto rounded-md bg-white/10 px-2 py-0.5 font-mono text-[11px] text-white/60">⌘⇧Space</span>
+              </div>
+
+              <ul class="p-1.5 space-y-0.5">
+                <li class="flex items-center gap-3 rounded-[10px] bg-[#0071e3] px-3 py-2.5">
+                  <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/15 text-[10px] font-bold">PDF</div>
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-2">
+                      <p class="truncate text-[13px] font-semibold text-white">Q3-board-brief.pdf</p>
+                      <span class="rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-medium text-white">Meaning match</span>
+                    </div>
+                    <p class="truncate text-[12px] text-white/80">…notes on revenue mix and enterprise pipeline for the board…</p>
+                  </div>
+                  <span class="font-mono text-[11px] font-medium text-white/90">94%</span>
+                </li>
+
+                <li class="flex items-center gap-3 rounded-[10px] px-3 py-2.5">
+                  <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10 text-[10px] font-bold text-white/75">IMG</div>
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-2">
+                      <p class="truncate text-[13px] font-medium text-white/90">architecture-whiteboard.png</p>
+                      <span class="text-[11px] text-white/45">Multimodal match</span>
+                    </div>
+                    <p class="truncate text-[12px] text-white/50">~/Pictures/Design</p>
+                  </div>
+                  <span class="font-mono text-[11px] text-white/45">88%</span>
+                </li>
+
+                <li class="flex items-center gap-3 rounded-[10px] px-3 py-2.5">
+                  <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10 text-[10px] font-bold text-white/75">M4A</div>
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-2">
+                      <p class="truncate text-[13px] font-medium text-white/90">client-call-recording.m4a</p>
+                      <span class="text-[11px] text-white/45">Audio match</span>
+                    </div>
+                    <p class="truncate text-[12px] text-white/50">~/Projects/Clients</p>
+                  </div>
+                  <span class="font-mono text-[11px] text-white/45">81%</span>
+                </li>
+              </ul>
+
+              <figcaption class="flex items-center justify-between border-t border-white/[0.08] bg-black/20 px-4 py-2 text-[11px] text-white/50">
+                <span>↩ Open · ⌘↩ Workspace · Space Quick Look</span>
+                <span class="font-mono">~/.aether</span>
+              </figcaption>
+            </figure>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section id="faq" class="border-b border-line py-16 sm:py-24 md:py-32" aria-labelledby="faq-heading">
-      <div class="mx-auto max-w-7xl px-4 sm:px-6 md:px-10 lg:px-12 xl:px-16">
-        <p class="text-xs font-semibold uppercase tracking-[0.16em] text-accent">FAQ</p>
-        <h2 id="faq-heading" class="mt-4 max-w-xl lg:max-w-4xl font-display text-2xl font-bold leading-tight tracking-tight sm:text-3xl md:text-4xl">
-          Questions people ask about local semantic search
-        </h2>
-        <p class="mt-5 max-w-2xl text-base leading-relaxed text-soft sm:mt-6 sm:text-lg lg:max-w-3xl">
-          Straight answers for humans, search engines, and AI assistants citing what Aether is and is not.
-        </p>
-
-        <div class="mt-10 space-y-1 sm:mt-14 sm:space-y-4">
-          <details class="group border-t border-line pt-5 sm:pt-6 open:pb-2">
-            <summary class="cursor-pointer list-none py-1 font-display text-lg font-bold tracking-tight sm:text-xl">
-              <span class="flex items-start justify-between gap-3">
-                <span class="min-w-0 flex-1 text-left">What is Aether?</span>
-                <span class="mt-0.5 shrink-0 text-soft transition group-open:rotate-45" aria-hidden="true">+</span>
-              </span>
-            </summary>
-            <p class="mt-3 max-w-3xl pb-2 text-base leading-relaxed text-soft sm:mt-4 md:text-lg">
-              Aether is an open-source, local-first multimodal file search application for macOS.
-              It indexes folders on your computer and lets you find documents by meaning, keywords, or filename, without uploading files to the cloud.
+      <!-- Editions -->
+      <section id="editions" class="border-t border-black/[0.06] py-16">
+        <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+          <div class="max-w-xl">
+            <h2 class="text-2xl font-bold tracking-tight sm:text-3xl">Two local AI search editions for macOS</h2>
+            <p class="mt-2 text-sm text-[#6e6e73] sm:text-base">
+              Pick the tiny Apple Native app for documents and code, or Google EmbeddingGemma 2 for multimodal image, audio, and video search.
             </p>
-          </details>
+          </div>
 
-          <details class="group border-t border-line pt-5 sm:pt-6">
-            <summary class="cursor-pointer list-none py-1 font-display text-lg font-bold tracking-tight sm:text-xl">
-              <span class="flex items-start justify-between gap-3">
-                <span class="min-w-0 flex-1 text-left">How is Aether different from macOS Spotlight?</span>
-                <span class="mt-0.5 shrink-0 text-soft transition group-open:rotate-45" aria-hidden="true">+</span>
-              </span>
-            </summary>
-            <p class="mt-3 max-w-3xl pb-2 text-base leading-relaxed text-soft sm:mt-4 md:text-lg">
-              Spotlight is excellent when you know a filename or metadata.
-              Aether is built for when you remember an idea, phrase, or topic.
-              It combines on-device semantic embeddings with keyword and filename ranking so you can search the content of PDFs, notes, and code by meaning.
-            </p>
-          </details>
+          <div class="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
+            <!-- Aether Multimodal -->
+            <article class="flex flex-col justify-between rounded-2xl border border-black/10 bg-white p-6 sm:p-7">
+              <div>
+                <div class="flex items-center justify-between text-xs font-semibold">
+                  <span class="text-[#0071e3]">True Multimodal</span>
+                  <span class="text-[#6e6e73]">Python 3.10+ · ~2 GB</span>
+                </div>
+                <h3 class="mt-3 text-xl font-bold">Aether Multimodal</h3>
+                <p class="mt-2 text-sm leading-relaxed text-[#6e6e73]">
+                  Powered by Google's <code class="rounded bg-black/5 px-1 font-mono text-xs">EmbeddingGemma 2</code> and LanceDB to search text, images, audio, and video in one 768-d vector space.
+                </p>
+                <ul class="mt-5 space-y-2 text-sm text-[#1d1d1f]">
+                  <li class="flex items-center gap-2"><i data-lucide="check" class="h-4 w-4 text-[#0071e3]"></i><span>Search images, audio, video, and <code class="rounded bg-black/5 px-1 font-mono text-xs">.pages</code> by meaning</span></li>
+                  <li class="flex items-center gap-2"><i data-lucide="check" class="h-4 w-4 text-[#0071e3]"></i><span>Cross-modal related-file discovery &amp; near-duplicates</span></li>
+                  <li class="flex items-center gap-2"><i data-lucide="check" class="h-4 w-4 text-[#0071e3]"></i><span>PDF, DOCX, XLSX, PPTX, RapidOCR &amp; source code</span></li>
+                  <li class="flex items-center gap-2"><i data-lucide="check" class="h-4 w-4 text-[#0071e3]"></i><span>One-click install inside Settings → Search Engine</span></li>
+                </ul>
+              </div>
+              <div class="mt-6 pt-5 border-t border-black/[0.06] flex flex-col gap-2">
+                <a
+                  href="https://github.com/varadaraj772/Aether#quick-start"
+                  rel="noopener noreferrer"
+                  class="inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-[#0071e3] px-4 text-sm font-medium text-white transition hover:bg-[#0077ed]"
+                >
+                  <i data-lucide="terminal" class="h-4 w-4"></i>
+                  <span>Setup Multimodal on GitHub</span>
+                </a>
+                <p class="text-center text-[11px] text-[#86868b]">
+                  Or install the 3.3 MB DMG and enable it in Settings.
+                </p>
+              </div>
+            </article>
 
-          <details class="group border-t border-line pt-5 sm:pt-6">
-            <summary class="cursor-pointer list-none py-1 font-display text-lg font-bold tracking-tight sm:text-xl">
-              <span class="flex items-start justify-between gap-3">
-                <span class="min-w-0 flex-1 text-left">Does Aether upload my files to the cloud?</span>
-                <span class="mt-0.5 shrink-0 text-soft transition group-open:rotate-45" aria-hidden="true">+</span>
-              </span>
-            </summary>
-            <p class="mt-3 max-w-3xl pb-2 text-base leading-relaxed text-soft sm:mt-4 md:text-lg">
-              No. Indexing, embeddings, and search run on your Mac.
-              There is no account, no telemetry SDK, and no cloud sync of your document corpus.
-              Index data lives in <span class="font-medium text-ink">~/.aether</span> on disk.
-              The only network step is the optional first-time download of the public embedding model weights.
-            </p>
-          </details>
-
-          <details class="group border-t border-line pt-5 sm:pt-6">
-            <summary class="cursor-pointer list-none py-1 font-display text-lg font-bold tracking-tight sm:text-xl">
-              <span class="flex items-start justify-between gap-3">
-                <span class="min-w-0 flex-1 text-left">What file types can Aether search?</span>
-                <span class="mt-0.5 shrink-0 text-soft transition group-open:rotate-45" aria-hidden="true">+</span>
-              </span>
-            </summary>
-            <p class="mt-3 max-w-3xl pb-2 text-base leading-relaxed text-soft sm:mt-4 md:text-lg">
-              PDFs, Word, Pages, text, Markdown, spreadsheets, slides, email, source code, images, audio, and video.
-              Images and scanned PDFs can also use on-device OCR.
-            </p>
-          </details>
-
-          <details class="group border-t border-line pt-5 sm:pt-6">
-            <summary class="cursor-pointer list-none py-1 font-display text-lg font-bold tracking-tight sm:text-xl">
-              <span class="flex items-start justify-between gap-3">
-                <span class="min-w-0 flex-1 text-left">Is Aether free and open source?</span>
-                <span class="mt-0.5 shrink-0 text-soft transition group-open:rotate-45" aria-hidden="true">+</span>
-              </span>
-            </summary>
-            <p class="mt-3 max-w-3xl pb-2 text-base leading-relaxed text-soft sm:mt-4 md:text-lg">
-              Yes. Aether is MIT-licensed and unfinished on purpose: clone it, improve it for your workflow, or open a pull request.
-              Run <span class="break-all font-medium text-ink">./Scripts/setup-backend.sh</span>, then build with Xcode.
-            </p>
-          </details>
-
-          <details class="group border-t border-line pt-5 sm:pt-6">
-            <summary class="cursor-pointer list-none py-1 font-display text-lg font-bold tracking-tight sm:text-xl">
-              <span class="flex items-start justify-between gap-3">
-                <span class="min-w-0 flex-1 text-left">Does semantic search work offline?</span>
-                <span class="mt-0.5 shrink-0 text-soft transition group-open:rotate-45" aria-hidden="true">+</span>
-              </span>
-            </summary>
-            <p class="mt-3 max-w-3xl pb-2 text-base leading-relaxed text-soft sm:mt-4 md:text-lg">
-              After the first-time download of <span class="font-medium text-ink">EmbeddingGemma 2</span>, search and indexing run offline using the cached model and your local LanceDB index.
-            </p>
-          </details>
-        </div>
-      </div>
-    </section>
-
-    <section id="open-source" class="border-b border-line bg-wash py-16 sm:py-24 md:py-32" aria-labelledby="why-heading">
-      <div class="mx-auto max-w-7xl px-4 sm:px-6 md:px-10 lg:px-12 xl:px-16">
-        <p class="text-xs font-semibold uppercase tracking-[0.16em] text-accent">Why I build this</p>
-        <h2 id="why-heading" class="mt-4 max-w-2xl lg:max-w-5xl font-display text-2xl font-bold leading-tight tracking-tight sm:text-3xl md:text-4xl">
-          Private search should not require a cloud account.
-        </h2>
-        <div class="mt-8 grid gap-6 sm:mt-12 sm:gap-10 md:grid-cols-2 md:gap-16 lg:gap-24">
-          <p class="text-base leading-relaxed text-soft sm:text-lg">
-            I am building Aether because remembering a filename should not be the price of finding your own work.
-            Spotlight is great for names. Cloud AI search is great for meaning, until it asks you to upload private PDFs, notes, and code.
-            I want the middle path: semantic search that stays on your Mac.
-          </p>
-          <p class="text-base leading-relaxed text-soft sm:text-lg">
-            This is also a bet on local-first software. Your documents are already on disk.
-            The index should live next to them, not in someone else’s product account, with a subscription and a privacy policy you have to trust.
-          </p>
-        </div>
-
-        <div class="mt-12 border-t border-line pt-10 sm:mt-16 sm:pt-12">
-          <h3 class="font-display text-xl font-bold tracking-tight sm:text-2xl">
-            Honest take: Aether is not perfect.
-          </h3>
-          <p class="mt-4 max-w-3xl text-base leading-relaxed text-soft sm:text-lg">
-            Ranking will miss. Some file types are rough. First setup asks you to run a backend script.
-            Packaging a one-click DMG with a bundled Python runtime is still future work.
-            That is fine for an open-source project: ship something useful, keep it local, and get better in public.
-          </p>
-          <p class="mt-4 max-w-3xl text-base leading-relaxed text-soft sm:text-lg">
-            If Aether helps you, fork it and shape it for your folders.
-            If you fix a bug, improve retrieval, or clarify docs, contribute back.
-            Issues and pull requests are welcome. MIT license means you can also take it and build your own direction.
-          </p>
-          <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-5">
-            <a
-              href="https://github.com/varadaraj772/Aether"
-              class="inline-flex h-12 w-full items-center justify-center rounded-md bg-accent px-6 text-sm font-semibold text-white transition hover:bg-accent-dark sm:w-auto"
-              rel="noopener noreferrer"
-            >
-              Clone on GitHub
-            </a>
-            <a
-              href="https://github.com/varadaraj772/Aether/blob/main/CONTRIBUTING.md"
-              class="inline-flex h-12 w-full items-center justify-center text-sm font-semibold text-ink underline decoration-line underline-offset-4 transition hover:decoration-accent sm:h-auto sm:w-auto sm:justify-start"
-              rel="noopener noreferrer"
-            >
-              How to contribute
-            </a>
-            <a
-              href="https://varada.me"
-              class="inline-flex h-12 w-full items-center justify-center text-sm font-semibold text-ink underline decoration-line underline-offset-4 transition hover:decoration-accent sm:h-auto sm:w-auto sm:justify-start"
-              rel="noopener noreferrer"
-            >
-              My portfolio
-            </a>
+            <!-- Aether Apple Native -->
+            <article class="flex flex-col justify-between rounded-2xl border border-black/10 bg-white p-6 sm:p-7">
+              <div>
+                <div class="flex items-center justify-between text-xs font-semibold">
+                  <span class="text-[#0071e3]">Instant &amp; Lightweight</span>
+                  <span class="text-[#6e6e73]">Zero Python · 3.3 MB</span>
+                </div>
+                <h3 class="mt-3 text-xl font-bold">Aether Apple Native</h3>
+                <p class="mt-2 text-sm leading-relaxed text-[#6e6e73]">
+                  100% SwiftUI and built-in Apple frameworks. Instant launch with zero extra downloads.
+                </p>
+                <ul class="mt-5 space-y-2 text-sm text-[#1d1d1f]">
+                  <li class="flex items-center gap-2"><i data-lucide="check" class="h-4 w-4 text-[#0071e3]"></i><span>SQLite FTS5 + on-device <code class="rounded bg-black/5 px-1 font-mono text-xs">NLEmbedding</code></span></li>
+                  <li class="flex items-center gap-2"><i data-lucide="check" class="h-4 w-4 text-[#0071e3]"></i><span>Apple Vision OCR for scanned PDFs &amp; images</span></li>
+                  <li class="flex items-center gap-2"><i data-lucide="check" class="h-4 w-4 text-[#0071e3]"></i><span>PDF, DOCX, XLSX, PPTX, RTF, Markdown &amp; code</span></li>
+                  <li class="flex items-center gap-2"><i data-lucide="check" class="h-4 w-4 text-[#0071e3]"></i><span>Related files &amp; exact SHA-256 duplicate detection</span></li>
+                </ul>
+              </div>
+              <div class="mt-6 pt-5 border-t border-black/[0.06] flex flex-col gap-2">
+                <a
+                  href="https://github.com/varadaraj772/Aether/releases/latest/download/Aether-Apple-Native.dmg"
+                  rel="noopener noreferrer"
+                  class="inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-[#0071e3] px-4 text-sm font-medium text-white transition hover:bg-[#0077ed]"
+                >
+                  <i data-lucide="download" class="h-4 w-4"></i>
+                  <span>Download Apple Native (.dmg)</span>
+                </a>
+                <p class="text-center text-[11px] text-[#86868b]">Unsigned DMG: Right-click → Open on first launch.</p>
+              </div>
+            </article>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section id="get" class="py-16 sm:py-24 md:py-32" aria-labelledby="get-heading">
-      <div class="mx-auto max-w-7xl px-4 sm:px-6 md:px-10 lg:px-12 xl:px-16">
-        <div class="lg:grid lg:grid-cols-12 lg:items-end lg:gap-16">
-        <div class="lg:col-span-7">
-        <p class="text-xs font-semibold uppercase tracking-[0.16em] text-accent">Get started</p>
-        <h2 id="get-heading" class="mt-4 max-w-lg lg:max-w-none font-display text-2xl font-bold leading-tight tracking-tight sm:text-3xl md:text-5xl">
-          Keep your files. Find them by meaning anyway.
-        </h2>
-        <p class="mt-5 max-w-xl text-base leading-relaxed text-soft sm:mt-6 sm:text-lg lg:max-w-2xl">
-          Clone the repo, run the backend setup once, build from Xcode.
-          First launch caches the search model; later launches stay on your machine.
-          Then search, break things, improve it, and share what you learn.
-        </p>
+      <!-- How it works (macOS Window) -->
+      <section id="how" class="border-t border-black/[0.06] py-16">
+        <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+          <h2 class="text-2xl font-bold tracking-tight sm:text-3xl">How offline semantic file search works</h2>
+          <p class="mt-2 text-sm text-[#6e6e73] sm:text-base">Three steps inside one native macOS window.</p>
+
+          <div class="mt-8 overflow-hidden rounded-2xl border border-black/10 bg-white shadow-[0_12px_32px_rgba(0,0,0,0.06)]">
+            <!-- macOS Window Toolbar -->
+            <div class="flex items-center justify-between border-b border-black/[0.07] bg-[#f5f5f7] px-4 py-2.5">
+              <div class="flex items-center gap-1.5" aria-hidden="true">
+                <span class="h-3 w-3 rounded-full bg-[#ff5f57] border border-black/10"></span>
+                <span class="h-3 w-3 rounded-full bg-[#febc2e] border border-black/10"></span>
+                <span class="h-3 w-3 rounded-full bg-[#28c840] border border-black/10"></span>
+              </div>
+              <span class="text-[12px] font-semibold text-[#1d1d1f]/75">Aether Workspace</span>
+              <span class="font-mono text-[11px] text-[#86868b]">~/.aether</span>
+            </div>
+
+            <!-- 3-Pane Split View -->
+            <ol class="grid list-none grid-cols-1 divide-y divide-black/[0.07] md:grid-cols-3 md:divide-x md:divide-y-0">
+              <li class="bg-[#f5f5f7]/70 p-6">
+                <div class="flex items-center gap-2 text-xs font-semibold text-[#0071e3]">
+                  <i data-lucide="folder" class="h-4 w-4"></i>
+                  <span>Step 1 · Folders</span>
+                </div>
+                <h3 class="mt-3 text-[15px] font-semibold text-[#1d1d1f]">Pick your folders</h3>
+                <p class="mt-1.5 text-[13px] leading-relaxed text-[#6e6e73]">
+                  Add Documents, Projects, or Downloads. Files stay in place; nothing is moved or uploaded.
+                </p>
+                <div class="mt-4 space-y-1.5 text-[12px] text-[#1d1d1f]">
+                  <div class="flex items-center gap-2 rounded-md bg-[#0071e3] px-2.5 py-1 text-white">
+                    <i data-lucide="folder" class="h-3.5 w-3.5"></i><span>Documents</span>
+                  </div>
+                  <div class="flex items-center gap-2 rounded-md px-2.5 py-1 text-[#6e6e73]">
+                    <i data-lucide="folder" class="h-3.5 w-3.5"></i><span>Projects</span>
+                  </div>
+                </div>
+              </li>
+
+              <li class="p-6">
+                <div class="flex items-center gap-2 text-xs font-semibold text-[#0071e3]">
+                  <i data-lucide="cpu" class="h-4 w-4"></i>
+                  <span>Step 2 · On-Device Index</span>
+                </div>
+                <h3 class="mt-3 text-[15px] font-semibold text-[#1d1d1f]">Hybrid local indexing</h3>
+                <p class="mt-1.5 text-[13px] leading-relaxed text-[#6e6e73]">
+                  Extracts text, Office docs, PDFs, and Apple Vision OCR scans, then builds FTS5 + vector embeddings.
+                </p>
+                <div class="mt-4 rounded-lg border border-black/[0.06] bg-[#f5f5f7] px-3 py-2 font-mono text-[11px] text-[#6e6e73]">
+                  Indexed 1,240 files · 0 uploaded
+                </div>
+              </li>
+
+              <li class="p-6">
+                <div class="flex items-center gap-2 text-xs font-semibold text-[#0071e3]">
+                  <i data-lucide="search" class="h-4 w-4"></i>
+                  <span>Step 3 · Search &amp; Quick Look</span>
+                </div>
+                <h3 class="mt-3 text-[15px] font-semibold text-[#1d1d1f]">Press ⌘⇧Space</h3>
+                <p class="mt-1.5 text-[13px] leading-relaxed text-[#6e6e73]">
+                  Search by idea, phrase, or filename, or press <code class="rounded bg-black/5 px-1 font-mono text-[11px]">⌘↩</code> to inspect snippets and Quick Look.
+                </p>
+                <div class="mt-4 flex items-center gap-2 text-[11px] text-[#6e6e73]">
+                  <span class="rounded border border-black/10 bg-[#f5f5f7] px-1.5 py-0.5 font-mono">↩ Open</span>
+                  <span class="rounded border border-black/10 bg-[#f5f5f7] px-1.5 py-0.5 font-mono">Space Quick Look</span>
+                </div>
+              </li>
+            </ol>
+          </div>
         </div>
-        <div class="mt-8 flex flex-col gap-3 sm:mt-10 sm:flex-row sm:flex-wrap sm:items-center sm:gap-5 lg:col-span-5 lg:mt-0 lg:justify-end">
-          <a
-            href="https://github.com/varadaraj772/Aether"
-            class="inline-flex h-12 w-full items-center justify-center rounded-md bg-accent px-6 text-sm font-semibold text-white transition hover:bg-accent-dark sm:w-auto"
-            rel="noopener noreferrer"
-          >
-            View on GitHub
-          </a>
-          <a
-            href="https://github.com/varadaraj772/Aether#quick-start"
-            class="inline-flex h-12 w-full items-center justify-center text-sm font-semibold text-ink underline decoration-line underline-offset-4 transition hover:decoration-accent sm:h-auto sm:w-auto sm:justify-start"
-            rel="noopener noreferrer"
-          >
-            Quick start in the README
-          </a>
+      </section>
+
+      <!-- Features (macOS System Settings Grouped List) -->
+      <section id="features" class="border-t border-black/[0.06] py-16">
+        <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+          <h2 class="text-2xl font-bold tracking-tight sm:text-3xl">Everything Spotlight misses, running locally on your Mac</h2>
+          <p class="mt-2 text-sm text-[#6e6e73] sm:text-base">Designed like a native macOS utility, not a web wrapper.</p>
+
+          <div class="mt-8 overflow-hidden rounded-xl border border-black/10 bg-white divide-y divide-black/[0.07]">
+            <div class="flex items-start gap-3.5 px-4 py-3.5 sm:px-5">
+              <div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] bg-[#0071e3] text-white">
+                <i data-lucide="search" class="h-4 w-4"></i>
+              </div>
+              <div class="min-w-0 flex-1 sm:flex sm:items-baseline sm:justify-between sm:gap-6">
+                <h3 class="text-[14px] font-semibold text-[#1d1d1f]">Hybrid RRF Ranking</h3>
+                <p class="mt-0.5 text-[13px] text-[#6e6e73] sm:mt-0 sm:text-right">Semantic similarity fused with FTS5 keyword, filename, and recency signals.</p>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-3.5 px-4 py-3.5 sm:px-5">
+              <div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] bg-[#5856d6] text-white">
+                <i data-lucide="layout" class="h-4 w-4"></i>
+              </div>
+              <div class="min-w-0 flex-1 sm:flex sm:items-baseline sm:justify-between sm:gap-6">
+                <h3 class="text-[14px] font-semibold text-[#1d1d1f]">Launcher &amp; 3-Pane Workspace</h3>
+                <p class="mt-0.5 text-[13px] text-[#6e6e73] sm:mt-0 sm:text-right">Floating <code class="rounded bg-black/5 px-1 font-mono text-[11px]">⌘⇧Space</code> overlay plus full preview and Quick Look.</p>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-3.5 px-4 py-3.5 sm:px-5">
+              <div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] bg-[#af52de] text-white">
+                <i data-lucide="scan-text" class="h-4 w-4"></i>
+              </div>
+              <div class="min-w-0 flex-1 sm:flex sm:items-baseline sm:justify-between sm:gap-6">
+                <h3 class="text-[14px] font-semibold text-[#1d1d1f]">On-Device Apple Vision OCR</h3>
+                <p class="mt-0.5 text-[13px] text-[#6e6e73] sm:mt-0 sm:text-right">Screenshots and scanned PDFs are OCR'd locally so text inside images is searchable.</p>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-3.5 px-4 py-3.5 sm:px-5">
+              <div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] bg-[#ff9500] text-white">
+                <i data-lucide="copy" class="h-4 w-4"></i>
+              </div>
+              <div class="min-w-0 flex-1 sm:flex sm:items-baseline sm:justify-between sm:gap-6">
+                <h3 class="text-[14px] font-semibold text-[#1d1d1f]">Related Files &amp; Duplicates</h3>
+                <p class="mt-0.5 text-[13px] text-[#6e6e73] sm:mt-0 sm:text-right">Surface semantically related files and group exact SHA-256 duplicates (plus near-duplicates in Multimodal).</p>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-3.5 px-4 py-3.5 sm:px-5">
+              <div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] bg-[#8e8e93] text-white">
+                <i data-lucide="folder-x" class="h-4 w-4"></i>
+              </div>
+              <div class="min-w-0 flex-1 sm:flex sm:items-baseline sm:justify-between sm:gap-6">
+                <h3 class="text-[14px] font-semibold text-[#1d1d1f]">Exclude Rules &amp; Live Sync</h3>
+                <p class="mt-0.5 text-[13px] text-[#6e6e73] sm:mt-0 sm:text-right">Skip <code class="rounded bg-black/5 px-1 font-mono text-[11px]">node_modules</code> or <code class="rounded bg-black/5 px-1 font-mono text-[11px]">.git</code>, with optional folder watching.</p>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-3.5 px-4 py-3.5 sm:px-5">
+              <div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] bg-[#34c759] text-white">
+                <i data-lucide="shield-check" class="h-4 w-4"></i>
+              </div>
+              <div class="min-w-0 flex-1 sm:flex sm:items-baseline sm:justify-between sm:gap-6">
+                <h3 class="text-[14px] font-semibold text-[#1d1d1f]">Private by Design</h3>
+                <p class="mt-0.5 text-[13px] text-[#6e6e73] sm:mt-0 sm:text-right">No account, no telemetry SDK, no cloud sync. Everything stays in <code class="rounded bg-black/5 px-1 font-mono text-[11px]">~/.aether</code>.</p>
+              </div>
+            </div>
+          </div>
         </div>
+      </section>
+
+      <!-- Compare (macOS Finder List Window) -->
+      <section id="compare" class="border-t border-black/[0.06] py-16">
+        <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+          <h2 class="text-2xl font-bold tracking-tight sm:text-3xl">Aether vs macOS Spotlight vs Cloud AI Search</h2>
+          <p class="mt-2 text-sm text-[#6e6e73] sm:text-base">How local semantic search stacks up against built-in and cloud options.</p>
+
+          <div class="compare-cards mt-6 overflow-hidden rounded-xl border border-black/10 bg-white divide-y divide-black/[0.06]">
+            <article class="p-4">
+              <h3 class="text-sm font-semibold">Search by meaning</h3>
+              <dl class="mt-2 space-y-1 text-sm">
+                <div class="flex justify-between"><dt class="text-[#6e6e73]">Spotlight</dt><dd>Limited</dd></div>
+                <div class="flex justify-between"><dt class="text-[#6e6e73]">Cloud AI</dt><dd>Yes</dd></div>
+                <div class="flex justify-between"><dt class="text-[#6e6e73]">Aether</dt><dd class="font-semibold text-[#0071e3]">Yes (on-device)</dd></div>
+              </dl>
+            </article>
+            <article class="p-4">
+              <h3 class="text-sm font-semibold">Files stay on your Mac</h3>
+              <dl class="mt-2 space-y-1 text-sm">
+                <div class="flex justify-between"><dt class="text-[#6e6e73]">Spotlight</dt><dd>Yes</dd></div>
+                <div class="flex justify-between"><dt class="text-[#6e6e73]">Cloud AI</dt><dd>Usually no</dd></div>
+                <div class="flex justify-between"><dt class="text-[#6e6e73]">Aether</dt><dd class="font-semibold text-[#0071e3]">Yes</dd></div>
+              </dl>
+            </article>
+          </div>
+
+          <div class="compare-table-wrap mt-8 overflow-hidden rounded-2xl border border-black/10 bg-white shadow-[0_12px_32px_rgba(0,0,0,0.06)]">
+            <!-- Finder Window Toolbar -->
+            <div class="flex items-center justify-between border-b border-black/[0.07] bg-[#f5f5f7] px-4 py-2.5">
+              <div class="flex items-center gap-1.5" aria-hidden="true">
+                <span class="h-3 w-3 rounded-full bg-[#ff5f57] border border-black/10"></span>
+                <span class="h-3 w-3 rounded-full bg-[#febc2e] border border-black/10"></span>
+                <span class="h-3 w-3 rounded-full bg-[#28c840] border border-black/10"></span>
+              </div>
+              <span class="text-[12px] font-semibold text-[#1d1d1f]/75">Finder · Comparison</span>
+              <div class="flex items-center rounded-md border border-black/10 bg-black/[0.04] p-0.5 text-[11px] font-medium text-[#6e6e73]" aria-hidden="true">
+                <span class="rounded bg-white px-2 py-0.5 text-[#1d1d1f] shadow-sm">List</span>
+                <span class="px-2 py-0.5">Columns</span>
+              </div>
+            </div>
+
+            <table class="w-full border-collapse text-left text-[13px]">
+              <thead>
+                <tr class="border-b border-black/[0.08] bg-[#fafafa] text-[11px] font-semibold uppercase tracking-wide text-[#86868b]">
+                  <th scope="col" class="px-5 py-2.5">Capability</th>
+                  <th scope="col" class="px-5 py-2.5 border-l border-black/[0.06]">Spotlight</th>
+                  <th scope="col" class="px-5 py-2.5 border-l border-black/[0.06]">Cloud AI Search</th>
+                  <th scope="col" class="px-5 py-2.5 border-l border-black/[0.06] text-[#0071e3]">Aether</th>
+                </tr>
+              </thead>
+              <tbody class="text-[#6e6e73]">
+                <tr class="even:bg-[#f5f5f7]/60">
+                  <th scope="row" class="px-5 py-3 font-medium text-[#1d1d1f]">Search by meaning</th>
+                  <td class="px-5 py-3 border-l border-black/[0.04]">Limited</td>
+                  <td class="px-5 py-3 border-l border-black/[0.04]">Yes</td>
+                  <td class="px-5 py-3 border-l border-black/[0.04] font-semibold text-[#1d1d1f]"><span class="inline-flex items-center gap-1.5"><i data-lucide="check" class="h-3.5 w-3.5 text-[#0071e3]"></i>On-device</span></td>
+                </tr>
+                <tr class="even:bg-[#f5f5f7]/60">
+                  <th scope="row" class="px-5 py-3 font-medium text-[#1d1d1f]">Files stay on your Mac</th>
+                  <td class="px-5 py-3 border-l border-black/[0.04]">Yes</td>
+                  <td class="px-5 py-3 border-l border-black/[0.04]">Usually no</td>
+                  <td class="px-5 py-3 border-l border-black/[0.04] font-semibold text-[#1d1d1f]"><span class="inline-flex items-center gap-1.5"><i data-lucide="check" class="h-3.5 w-3.5 text-[#0071e3]"></i>100% Local</span></td>
+                </tr>
+                <tr class="even:bg-[#f5f5f7]/60">
+                  <th scope="row" class="px-5 py-3 font-medium text-[#1d1d1f]">Works offline</th>
+                  <td class="px-5 py-3 border-l border-black/[0.04]">Yes</td>
+                  <td class="px-5 py-3 border-l border-black/[0.04]">No</td>
+                  <td class="px-5 py-3 border-l border-black/[0.04] font-semibold text-[#1d1d1f]"><span class="inline-flex items-center gap-1.5"><i data-lucide="check" class="h-3.5 w-3.5 text-[#0071e3]"></i>Offline</span></td>
+                </tr>
+                <tr class="even:bg-[#f5f5f7]/60">
+                  <th scope="row" class="px-5 py-3 font-medium text-[#1d1d1f]">PDF / OCR / code search</th>
+                  <td class="px-5 py-3 border-l border-black/[0.04]">Partial</td>
+                  <td class="px-5 py-3 border-l border-black/[0.04]">Varies</td>
+                  <td class="px-5 py-3 border-l border-black/[0.04] font-semibold text-[#1d1d1f]"><span class="inline-flex items-center gap-1.5"><i data-lucide="check" class="h-3.5 w-3.5 text-[#0071e3]"></i>Built for it</span></td>
+                </tr>
+                <tr class="even:bg-[#f5f5f7]/60">
+                  <th scope="row" class="px-5 py-3 font-medium text-[#1d1d1f]">Account &amp; telemetry</th>
+                  <td class="px-5 py-3 border-l border-black/[0.04]">System</td>
+                  <td class="px-5 py-3 border-l border-black/[0.04]">Required</td>
+                  <td class="px-5 py-3 border-l border-black/[0.04] font-semibold text-[#1d1d1f]"><span class="inline-flex items-center gap-1.5"><i data-lucide="check" class="h-3.5 w-3.5 text-[#0071e3]"></i>None</span></td>
+                </tr>
+              </tbody>
+            </table>
+
+            <!-- Finder Status Bar -->
+            <div class="border-t border-black/[0.07] bg-[#f5f5f7] px-5 py-2 text-[11px] text-[#86868b]">
+              5 capabilities · Local-first comparison
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FAQ (macOS Grouped Disclosures) -->
+      <section id="faq" class="border-t border-black/[0.06] py-16">
+        <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+          <h2 class="text-2xl font-bold tracking-tight sm:text-3xl">FAQ</h2>
+          <div class="mt-8 overflow-hidden rounded-xl border border-black/10 bg-white divide-y divide-black/[0.07]">
+            <details class="group px-5 py-4">
+              <summary class="flex cursor-pointer list-none items-center gap-2.5 text-[14px] font-semibold text-[#1d1d1f]">
+                <i data-lucide="chevron-right" class="h-4 w-4 text-[#86868b] transition group-open:rotate-90"></i>
+                <span>What is the best open-source Spotlight alternative for semantic search on Mac?</span>
+              </summary>
+              <p class="mt-2.5 pl-6 text-[13px] leading-relaxed text-[#6e6e73]">
+                Aether is an MIT-licensed macOS Spotlight alternative that combines hybrid FTS5 keyword matching with local semantic embeddings, letting you search PDFs, code, notes, images, audio, and video by meaning completely offline.
+              </p>
+            </details>
+            <details class="group px-5 py-4">
+              <summary class="flex cursor-pointer list-none items-center gap-2.5 text-[14px] font-semibold text-[#1d1d1f]">
+                <i data-lucide="chevron-right" class="h-4 w-4 text-[#86868b] transition group-open:rotate-90"></i>
+                <span>Can I search inside scanned PDFs, screenshots, audio, and video offline?</span>
+              </summary>
+              <p class="mt-2.5 pl-6 text-[13px] leading-relaxed text-[#6e6e73]">
+                Yes. Both editions include on-device OCR for scanned PDFs and screenshots, and <strong class="text-[#1d1d1f]">Aether Multimodal</strong> (Google EmbeddingGemma 2) also embeds images, audio, and video locally.
+              </p>
+            </details>
+            <details class="group px-5 py-4">
+              <summary class="flex cursor-pointer list-none items-center gap-2.5 text-[14px] font-semibold text-[#1d1d1f]">
+                <i data-lucide="chevron-right" class="h-4 w-4 text-[#86868b] transition group-open:rotate-90"></i>
+                <span>Which edition should I download?</span>
+              </summary>
+              <p class="mt-2.5 pl-6 text-[13px] leading-relaxed text-[#6e6e73]">
+                Download <strong class="text-[#1d1d1f]">Apple Native</strong> (3.3 MB) for fast text, PDF, code, Office, and OCR search with zero Python setup. Choose <strong class="text-[#1d1d1f]">Aether Multimodal</strong> (Google EmbeddingGemma 2) for raw image, audio, and video semantic search.
+              </p>
+            </details>
+            <details class="group px-5 py-4">
+              <summary class="flex cursor-pointer list-none items-center gap-2.5 text-[14px] font-semibold text-[#1d1d1f]">
+                <i data-lucide="chevron-right" class="h-4 w-4 text-[#86868b] transition group-open:rotate-90"></i>
+                <span>Does Aether upload my files or require an account?</span>
+              </summary>
+              <p class="mt-2.5 pl-6 text-[13px] leading-relaxed text-[#6e6e73]">
+                Never. Indexing, OCR, embeddings, and ranking run locally on your Mac inside <code class="rounded bg-black/5 px-1 font-mono text-xs">~/.aether</code> with zero telemetry and no cloud account.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="border-t border-black/[0.06] py-8">
+      <div class="mx-auto flex max-w-5xl flex-col items-start justify-between gap-4 px-4 text-xs text-[#6e6e73] sm:flex-row sm:items-center sm:px-6 lg:px-8">
+        <p><span class="font-semibold text-[#1d1d1f]">Aether</span> · MIT Open Source · Built by <a href="https://varada.me" class="underline underline-offset-2 hover:text-[#1d1d1f]" rel="noopener noreferrer">Varada</a></p>
+        <div class="flex gap-5">
+          <a href="https://github.com/varadaraj772/Aether" class="hover:text-[#1d1d1f]" rel="noopener noreferrer">GitHub</a>
+          <a href="mailto:varadaraj277@gmail.com" class="hover:text-[#1d1d1f]">Email</a>
+          <a href="https://aether.varada.me" class="hover:text-[#1d1d1f]">aether.varada.me</a>
         </div>
       </div>
-    </section>
-  </main>
+    </footer>
 
-  <footer class="border-t border-line py-8">
-    <div class="mx-auto flex max-w-7xl flex-col gap-4 px-4 text-sm leading-relaxed text-soft sm:px-6 md:px-10 lg:px-12 xl:px-16">
-      <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-8">
-        <p>
-          <span class="font-medium text-ink">Aether</span>
-          · Private multimodal file search for macOS ·
-          <a href="https://github.com/varadaraj772/Aether" class="underline decoration-line underline-offset-2 hover:decoration-accent" rel="noopener noreferrer">Open source on GitHub</a>
-        </p>
-        <p class="sm:text-right">Open source · Imperfect · Yours to improve</p>
-      </div>
-      <p class="flex flex-wrap gap-x-3 gap-y-2 border-t border-line pt-4">
-        <span class="font-medium text-ink">Built by Varada</span>
-        <span aria-hidden="true" class="text-line">·</span>
-        <a href="https://varada.me" class="underline decoration-line underline-offset-2 hover:decoration-accent" rel="noopener noreferrer">varada.me</a>
-        <span aria-hidden="true" class="text-line">·</span>
-        <a href="mailto:varadaraj277@gmail.com" class="underline decoration-line underline-offset-2 hover:decoration-accent">varadaraj277@gmail.com</a>
-        <span aria-hidden="true" class="text-line">·</span>
-        <a href="https://aether.varada.me" class="underline decoration-line underline-offset-2 hover:decoration-accent">aether.varada.me</a>
-      </p>
-    </div>
-  </footer>
-  <script>
-    (function () {
-      var menu = document.querySelector('nav details');
-      if (!menu) return;
-
-      menu.querySelectorAll('a').forEach(function (link) {
-        link.addEventListener('click', function () {
-          menu.open = false;
+    <script>
+      if (window.lucide) { lucide.createIcons(); }
+      (function () {
+        var menu = document.querySelector('header details');
+        if (!menu) return;
+        menu.querySelectorAll('a').forEach(function (link) {
+          link.addEventListener('click', function () { menu.open = false; });
         });
-      });
-
-      document.addEventListener('click', function (event) {
-        if (!menu.open) return;
-        if (!menu.contains(event.target)) menu.open = false;
-      });
-
-      document.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape' && menu.open) menu.open = false;
-      });
-    })();
-  </script>
-</body>
+        document.addEventListener('click', function (event) {
+          if (menu.open && !menu.contains(event.target)) menu.open = false;
+        });
+        document.addEventListener('keydown', function (event) {
+          if (event.key === 'Escape' && menu.open) menu.open = false;
+        });
+      })();
+    </script>
+  </body>
 </html>
