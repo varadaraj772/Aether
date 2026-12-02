@@ -161,19 +161,19 @@ actor NativeBackend {
             let stats = store.folderStats(for: folder)
             return ["indexed": stats.indexed]
 
-        case "start_index_folder":
+        case "index_folder", "start_index_folder":
             let folder = args["folder"] as? String ?? ""
             let force = args["force"] as? Bool ?? false
             let excludes = Set((args["excluded_dir_names"] as? [String]) ?? loadConfig().excluded_dir_names)
             startIndexing(folders: [folder], force: force, excludes: excludes)
-            return ["ok": true]
+            return ["started": true, "async": true]
 
-        case "start_index_all":
+        case "index_all", "start_index_all":
             let folders = (args["folders"] as? [String]) ?? loadConfig().folders
             let force = args["force"] as? Bool ?? false
             let excludes = Set((args["excluded_dir_names"] as? [String]) ?? loadConfig().excluded_dir_names)
             startIndexing(folders: folders, force: force, excludes: excludes)
-            return ["ok": true]
+            return ["started": true, "async": true]
 
         case "index_status":
             var dict: [String: Any] = [
