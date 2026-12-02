@@ -1,4 +1,6 @@
 import os
+import sys
+import threading
 import time
 
 from watchdog.observers import Observer
@@ -11,15 +13,26 @@ from indexer import (
     should_skip_path,
 )
 
+_state_lock = threading.Lock()
+_MAX_TRACKED_PATHS = 5000
 last_indexed = {}
 
 
 def should_index(path):
     now = time.time()
-    if path in last_indexed and now - last_indexed[path] < 2:
-        return False
-    last_indexed[path] = now
-    return True
+    with _state_lock:
+        if path in last_indexed and now - last_indexed[path] < 2:
+            return False
+        last_indexed[path] = now
+        if len(last_indexed) > _MAX_TRACKED_PATHS:
+            cutoff = now - 60
+            stale = [k for k, ts in last_indexed.items() if ts < cutoff]
+            for k in stale:
+                del last_indexed[k]
+            if len(last_indexed) > _MAX_TRACKED_PATHS:
+                last_indexed.clear()
+                last_indexed[path] = now
+        return True
 
 
 class FileChangeHandler(FileSystemEventHandler):
@@ -37,13 +50,13 @@ class FileChangeHandler(FileSystemEventHandler):
             if not should_index(path):
                 return
 
-            print(f"INDEXING: {path}")
+            print(f"INDEXING: {path}", file=sys.stderr, flush=True)
             index_single_file(path)
-            print(f"INDEXED: {path}")
+            print(f"INDEXED: {path}", file=sys.stderr, flush=True)
 
         except Exception as e:
-            print(f"INDEX ERROR: {path}")
-            print(e)
+            print(f"INDEX ERROR: {path}", file=sys.stderr, flush=True)
+            print(e, file=sys.stderr, flush=True)
 
     def on_created(self, event):
         if event.is_directory:

@@ -1,3 +1,4 @@
+import gc
 import os
 import sys
 import threading
@@ -5,6 +6,7 @@ from pathlib import Path
 
 _model = None
 _model_lock = threading.Lock()
+_encode_lock = threading.Lock()
 # EmbeddingGemma 2 gives Aether a stronger semantic space and a path to
 # text-to-image search while remaining local.  Text-only loading keeps the
 # normal document-search launch lightweight; the multimodal encoders can be
@@ -133,9 +135,41 @@ def get_model():
 
             # Load every encoder: Aether uses the shared space for text,
             # images, audio, and video. This is intentionally the full model.
-            _model = SentenceTransformer(model_id, local_files_only=local_files_only)
+            model = SentenceTransformer(model_id, local_files_only=local_files_only)
+            _wrap_encode_thread_safe(model)
+            _model = model
 
     return _model
+
+
+def _wrap_encode_thread_safe(model) -> None:
+    """Serialize SentenceTransformer.encode() across indexing and search threads."""
+    orig_encode = getattr(model, "encode", None)
+    if orig_encode is None:
+        return
+
+    def locked_encode(*args, **kwargs):
+        with _encode_lock:
+            torch_mod = sys.modules.get("torch")
+            if torch_mod is not None and hasattr(torch_mod, "inference_mode"):
+                with torch_mod.inference_mode():
+                    return orig_encode(*args, **kwargs)
+            return orig_encode(*args, **kwargs)
+
+    model.encode = locked_encode
+
+
+def release_device_cache() -> None:
+    """Release cached PyTorch MPS/CPU tensors after heavy indexing runs."""
+    torch_mod = sys.modules.get("torch")
+    if torch_mod is None:
+        return
+    gc.collect()
+    try:
+        if hasattr(torch_mod, "mps") and torch_mod.backends.mps.is_available():
+            torch_mod.mps.empty_cache()
+    except Exception:
+        pass
 
 
 def warmup_model():

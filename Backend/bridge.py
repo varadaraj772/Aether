@@ -133,6 +133,11 @@ def _start_index_job(target, *args, **kwargs):
         finally:
             with _index_lock:
                 _index_thread = None
+            try:
+                from models import release_device_cache
+                release_device_cache()
+            except Exception:
+                pass
 
     thread = threading.Thread(target=worker, daemon=True, name="aether-index")
     with _index_lock:
