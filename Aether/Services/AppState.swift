@@ -373,6 +373,7 @@ final class AppState: ObservableObject {
 
   func openWorkspace() {
     appMode = .workspace
+    NSApp.activate(ignoringOtherApps: true)
     scheduleWindowResize(for: .workspace)
     NSApp.windows.first(where: { $0.canBecomeMain })?.makeKeyAndOrderFront(nil)
     let trimmed = searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
