@@ -1,6 +1,7 @@
 import Foundation
 import AppKit
 import Combine
+import ServiceManagement
 import UniformTypeIdentifiers
 
 @MainActor
@@ -47,6 +48,10 @@ final class AppState: ObservableObject {
   @Published var isInstallingMultimodal = false
   @Published var multimodalInstallStatus: String?
   @Published var multimodalInstallError: String?
+  @Published var hotKeyPreset: HotKeyPreset = HotKeyPreset(
+    rawValue: UserDefaults.standard.string(forKey: "hotKeyPreset") ?? ""
+  ) ?? .cmdShiftSpace
+  @Published var launchAtLogin: Bool = (SMAppService.mainApp.status == .enabled)
 
   let folderStore = FolderStore()
   private let quickLookPreview = QuickLookPreviewCoordinator()
@@ -181,9 +186,11 @@ final class AppState: ObservableObject {
 
     updateTheme()
     statusBar.install(appState: self)
-    hotKey.register { [weak self] in
+    hotKey.register(preset: hotKeyPreset) { [weak self] in
       self?.toggleWindow()
     }
+    AppLauncherService.shared.refreshIfNeeded()
+    ClipboardHistoryStore.shared.startMonitoring()
 
     NotificationCenter.default.publisher(for: .aetherIndexProgress)
       .receive(on: RunLoop.main)
@@ -248,7 +255,74 @@ final class AppState: ObservableObject {
     watcher.stop()
     hotKey.unregister()
     statusBar.uninstall()
+    ClipboardHistoryStore.shared.stopMonitoring()
     Task { await backend.stop() }
+  }
+
+  func setHotKeyPreset(_ preset: HotKeyPreset) {
+    hotKeyPreset = preset
+    UserDefaults.standard.set(preset.rawValue, forKey: "hotKeyPreset")
+    hotKey.register(preset: preset) { [weak self] in
+      self?.toggleWindow()
+    }
+  }
+
+  func setLaunchAtLogin(_ enabled: Bool) {
+    do {
+      if enabled {
+        try SMAppService.mainApp.register()
+      } else {
+        try SMAppService.mainApp.unregister()
+      }
+      launchAtLogin = (SMAppService.mainApp.status == .enabled)
+    } catch {
+      launchAtLogin = (SMAppService.mainApp.status == .enabled)
+      statusMessage = "Launch at login: \(error.localizedDescription)"
+    }
+  }
+
+  var quickCalcResult: QuickCalcResult? {
+    QuickCalculator.evaluate(searchQuery)
+  }
+
+  var matchingApps: [InstalledApp] {
+    AppLauncherService.shared.matching(searchQuery, limit: 3)
+  }
+
+  var matchingCommands: [SystemCommandItem] {
+    SystemCommandItem.matching(searchQuery)
+  }
+
+  var matchingClipboardEntries: [ClipboardEntry] {
+    let trimmed = searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
+    let lower = trimmed.lowercased()
+    if lower == "cb" || lower == "clip" || lower == "clipboard" {
+      return ClipboardHistoryStore.shared.search("", limit: 8)
+    }
+    if lower.hasPrefix("cb ") {
+      return ClipboardHistoryStore.shared.search(String(trimmed.dropFirst(3)), limit: 8)
+    }
+    return []
+  }
+
+  func executeSystemCommand(_ cmd: SystemCommandItem) {
+    switch cmd.kind {
+    case .openWorkspace:
+      openWorkspace()
+    case .findDuplicates:
+      Task { await loadDuplicates() }
+    case .toggleDarkMode:
+      isDark.toggle()
+      colors = ThemeColors.palette(isDark: isDark)
+    case .openSettings:
+      NSApp.activate(ignoringOtherApps: true)
+      NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil)
+    case .lockScreen:
+      let task = Process()
+      task.executableURL = URL(fileURLWithPath: "/usr/bin/pmset")
+      task.arguments = ["displaysleepnow"]
+      try? task.run()
+    }
   }
 
   var hasIndexedFolders: Bool {

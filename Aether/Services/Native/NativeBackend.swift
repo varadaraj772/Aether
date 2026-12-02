@@ -452,12 +452,15 @@ actor NativeBackend {
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return [] }
 
-        let lexical = store.searchLexical(query: trimmed, folder: folder, limit: 80)
-        let queryVec = embedder.embed(trimmed)
+        let spec = Self.parseSearchQuery(trimmed)
+        let effectiveQuery = spec.cleanQuery.isEmpty ? trimmed : spec.cleanQuery
+
+        let lexical = store.searchLexical(query: effectiveQuery, folder: folder, limit: 80)
+        let queryVec = embedder.embed(effectiveQuery)
         let semantic = queryVec.map { store.searchSemantic(queryVector: $0, folder: folder, limit: 80) } ?? []
 
         let rrfK = 60.0
-        let tokens = trimmed.lowercased().split { !$0.isLetter && !$0.isNumber }.map { String($0) }
+        let tokens = effectiveQuery.lowercased().split { !$0.isLetter && !$0.isNumber }.map { String($0) }
         let now = Date().timeIntervalSince1970
 
         struct CandidateAcc {
@@ -501,9 +504,30 @@ actor NativeBackend {
         // Deduplicate by file path, keeping highest-scoring chunk
         var bestByPath: [String: (score: Double, acc: CandidateAcc)] = [:]
         for (_, var acc) in byChunkKey {
-            if let fileType, fileType != "all" {
-                let ext = (acc.fileName as NSString).pathExtension.lowercased()
-                if !matchesFileType(ext: ext, filter: fileType) { continue }
+            let ext = (acc.fileName as NSString).pathExtension.lowercased()
+            if let fileType, fileType != "all", !matchesFileType(ext: ext, filter: fileType) {
+                continue
+            }
+            if let kindFilter = spec.kind {
+                if ["docs", "code", "data", "images"].contains(kindFilter) {
+                    if !matchesFileType(ext: ext, filter: kindFilter) { continue }
+                } else if ext != kindFilter {
+                    continue
+                }
+            }
+            if let inFolder = spec.inFolder, !acc.path.lowercased().contains("/\(inFolder)") {
+                continue
+            }
+            if let afterTimestamp = spec.afterTimestamp, acc.modifiedAt < afterTimestamp {
+                continue
+            }
+            if !spec.exactPhrases.isEmpty {
+                let hayContent = acc.content.lowercased()
+                let hayName = acc.fileName.lowercased()
+                let allMatch = spec.exactPhrases.allSatisfy { phrase in
+                    hayContent.contains(phrase) || hayName.contains(phrase)
+                }
+                if !allMatch { continue }
             }
 
             let lowerName = acc.fileName.lowercased()
@@ -612,6 +636,56 @@ actor NativeBackend {
             }
         }
         return map
+    }
+
+    private struct SearchQuerySpec {
+        let cleanQuery: String
+        let kind: String?
+        let inFolder: String?
+        let afterTimestamp: TimeInterval?
+        let exactPhrases: [String]
+    }
+
+    private static func parseSearchQuery(_ raw: String) -> SearchQuerySpec {
+        var remaining = raw
+        var phrases: [String] = []
+
+        // Extract quoted phrases "..."
+        while let start = remaining.firstIndex(of: "\"") {
+            let afterStart = remaining.index(after: start)
+            guard let end = remaining[afterStart...].firstIndex(of: "\"") else { break }
+            let phrase = String(remaining[afterStart..<end]).trimmingCharacters(in: .whitespaces).lowercased()
+            if !phrase.isEmpty { phrases.append(phrase) }
+            remaining.replaceSubrange(start...end, with: " ")
+        }
+
+        var kind: String?
+        var inFolder: String?
+        var afterTs: TimeInterval?
+        var terms: [String] = []
+
+        let dateFmt = DateFormatter()
+        dateFmt.locale = Locale(identifier: "en_US_POSIX")
+        dateFmt.dateFormat = "yyyy-MM-dd"
+
+        for token in remaining.split(whereSeparator: \.isWhitespace).map(String.init) {
+            let lower = token.lowercased()
+            if lower.hasPrefix("kind:"), lower.count > 5 {
+                kind = String(lower.dropFirst(5))
+            } else if lower.hasPrefix("in:"), lower.count > 3 {
+                inFolder = String(lower.dropFirst(3))
+            } else if lower.hasPrefix("after:"), lower.count > 6 {
+                let dateStr = String(lower.dropFirst(6))
+                if let date = dateFmt.date(from: dateStr) {
+                    afterTs = date.timeIntervalSince1970
+                }
+            } else {
+                terms.append(token)
+            }
+        }
+
+        let clean = (terms + phrases).joined(separator: " ")
+        return SearchQuerySpec(cleanQuery: clean, kind: kind, inFolder: inFolder, afterTimestamp: afterTs, exactPhrases: phrases)
     }
 
     private func matchesFileType(ext: String, filter: String) -> Bool {

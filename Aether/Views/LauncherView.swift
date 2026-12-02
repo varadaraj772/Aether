@@ -132,14 +132,22 @@ struct LauncherView: View {
   }
 
   @ViewBuilder
+  private var hasSpotlightUtilities: Bool {
+    appState.quickCalcResult != nil
+      || !appState.matchingApps.isEmpty
+      || !appState.matchingCommands.isEmpty
+      || !appState.matchingClipboardEntries.isEmpty
+  }
+
+  @ViewBuilder
   private var contentArea: some View {
     let query = appState.searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
-    if query.count >= 2 {
-      if appState.isSearching && appState.filteredResults.isEmpty {
+    if query.count >= 2 || hasSpotlightUtilities {
+      if appState.isSearching && appState.filteredResults.isEmpty && !hasSpotlightUtilities {
         loadingState
-      } else if appState.lastSearchError != nil && appState.filteredResults.isEmpty {
+      } else if appState.lastSearchError != nil && appState.filteredResults.isEmpty && !hasSpotlightUtilities {
         searchErrorState
-      } else if appState.filteredResults.isEmpty {
+      } else if appState.filteredResults.isEmpty && !hasSpotlightUtilities {
         emptyResults
       } else {
         resultsList
@@ -189,6 +197,60 @@ struct LauncherView: View {
     ScrollViewReader { proxy in
       ScrollView {
         LazyVStack(spacing: 0) {
+          if let calc = appState.quickCalcResult {
+            utilityRow(
+              icon: "equal.circle.fill",
+              tint: .blue,
+              title: calc.formattedValue,
+              subtitle: calc.subtitle
+            ) {
+              NSPasteboard.general.clearContents()
+              NSPasteboard.general.setString(calc.formattedValue, forType: .string)
+              dismissLauncher()
+            }
+          }
+
+          if !appState.matchingClipboardEntries.isEmpty {
+            launcherSectionHeader("Clipboard")
+            ForEach(appState.matchingClipboardEntries) { entry in
+              utilityRow(
+                icon: "doc.on.clipboard",
+                tint: .secondary,
+                title: entry.preview,
+                subtitle: "Return to copy"
+              ) {
+                ClipboardHistoryStore.copyToPasteboard(entry)
+                dismissLauncher()
+              }
+            }
+          }
+
+          if !appState.matchingApps.isEmpty {
+            launcherSectionHeader("Applications")
+            ForEach(appState.matchingApps) { app in
+              appRow(app)
+            }
+          }
+
+          if !appState.matchingCommands.isEmpty {
+            launcherSectionHeader("Commands")
+            ForEach(appState.matchingCommands) { cmd in
+              utilityRow(
+                icon: cmd.systemImage,
+                tint: .accentColor,
+                title: cmd.title,
+                subtitle: cmd.subtitle
+              ) {
+                dismissLauncher()
+                appState.executeSystemCommand(cmd)
+              }
+            }
+          }
+
+          if !appState.filteredResults.isEmpty && hasSpotlightUtilities {
+            launcherSectionHeader("Files")
+          }
+
           ForEach(Array(appState.filteredResults.enumerated()), id: \.element.id) { index, item in
             resultRow(item, selected: index == appState.launcherSelectionIndex)
               .contentShape(Rectangle())
@@ -482,7 +544,92 @@ struct LauncherView: View {
     Task { await appState.selectResult(item) }
   }
 
+  private func appRow(_ app: InstalledApp) -> some View {
+    Button {
+      AppLauncherService.launch(app)
+      dismissLauncher()
+    } label: {
+      HStack(spacing: 12) {
+        Image(nsImage: NSWorkspace.shared.icon(forFile: app.path))
+          .resizable()
+          .frame(width: 24, height: 24)
+        VStack(alignment: .leading, spacing: 1) {
+          Text(app.name)
+            .font(.system(size: 13, weight: .medium))
+            .foregroundStyle(.primary)
+            .lineLimit(1)
+          Text("Application")
+            .font(.system(size: 10))
+            .foregroundStyle(.tertiary)
+        }
+        Spacer(minLength: 0)
+        Text("Open")
+          .font(.system(size: 11))
+          .foregroundStyle(.tertiary)
+      }
+      .padding(.horizontal, 12)
+      .padding(.vertical, 7)
+      .padding(.horizontal, 8)
+    }
+    .buttonStyle(.plain)
+  }
+
+  private func utilityRow(
+    icon: String,
+    tint: Color,
+    title: String,
+    subtitle: String,
+    action: @escaping () -> Void
+  ) -> some View {
+    Button(action: action) {
+      HStack(spacing: 12) {
+        Image(systemName: icon)
+          .font(.system(size: 15, weight: .medium))
+          .foregroundStyle(tint)
+          .frame(width: 24, height: 24)
+        VStack(alignment: .leading, spacing: 1) {
+          Text(title)
+            .font(.system(size: 13, weight: .semibold))
+            .foregroundStyle(.primary)
+            .lineLimit(1)
+          Text(subtitle)
+            .font(.system(size: 10))
+            .foregroundStyle(.tertiary)
+            .lineLimit(1)
+        }
+        Spacer(minLength: 0)
+      }
+      .padding(.horizontal, 12)
+      .padding(.vertical, 7)
+      .padding(.horizontal, 8)
+    }
+    .buttonStyle(.plain)
+  }
+
   private func openSelectionAndDismiss() {
+    if let calc = appState.quickCalcResult {
+      NSPasteboard.general.clearContents()
+      NSPasteboard.general.setString(calc.formattedValue, forType: .string)
+      dismissLauncher()
+      return
+    }
+    if appState.filteredResults.isEmpty {
+      if let entry = appState.matchingClipboardEntries.first {
+        ClipboardHistoryStore.copyToPasteboard(entry)
+        dismissLauncher()
+        return
+      }
+      if let app = appState.matchingApps.first {
+        AppLauncherService.launch(app)
+        dismissLauncher()
+        return
+      }
+      if let cmd = appState.matchingCommands.first {
+        dismissLauncher()
+        appState.executeSystemCommand(cmd)
+        return
+      }
+    }
     openItem(at: appState.launcherSelectionIndex)
   }
 

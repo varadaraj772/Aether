@@ -1,13 +1,40 @@
 import AppKit
 import Carbon
 
+enum HotKeyPreset: String, CaseIterable, Identifiable {
+  case cmdShiftSpace = "cmd_shift_space"
+  case optionSpace = "option_space"
+  case controlSpace = "control_space"
+  case cmdOptionSpace = "cmd_option_space"
+
+  var id: String { rawValue }
+
+  var label: String {
+    switch self {
+    case .cmdShiftSpace: "⌘⇧Space"
+    case .optionSpace: "⌥Space"
+    case .controlSpace: "⌃Space"
+    case .cmdOptionSpace: "⌘⌥Space"
+    }
+  }
+
+  var carbonModifiers: UInt32 {
+    switch self {
+    case .cmdShiftSpace: UInt32(cmdKey | shiftKey)
+    case .optionSpace: UInt32(optionKey)
+    case .controlSpace: UInt32(controlKey)
+    case .cmdOptionSpace: UInt32(cmdKey | optionKey)
+    }
+  }
+}
+
 @MainActor
 final class HotKeyManager {
   private var hotKeyRef: EventHotKeyRef?
   private var eventHandler: EventHandlerRef?
   private var callback: (() -> Void)?
 
-  func register(callback: @escaping () -> Void) {
+  func register(preset: HotKeyPreset = .cmdShiftSpace, callback: @escaping () -> Void) {
     unregister()
     self.callback = callback
 
@@ -44,7 +71,7 @@ final class HotKeyManager {
     let hotKeyID = EventHotKeyID(signature: OSType(0x41455448), id: 1) // 'AETH'
     RegisterEventHotKey(
       UInt32(kVK_Space),
-      UInt32(cmdKey | shiftKey),
+      preset.carbonModifiers,
       hotKeyID,
       GetApplicationEventTarget(),
       0,

@@ -328,6 +328,23 @@ struct ResultsPanelView: View {
         appState.openSelectedResult()
       }
     )
+    .contextMenu {
+      Button("Open") {
+        appState.selectedResult = item
+        appState.openSelectedResult()
+      }
+      Button("Reveal in Finder") {
+        NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: item.path)])
+      }
+      Button("Copy Path") {
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(item.path, forType: .string)
+      }
+      Divider()
+      Button("Move to Trash", role: .destructive) {
+        NSWorkspace.shared.recycle([URL(fileURLWithPath: item.path)]) { _, _ in }
+      }
+    }
     .accessibilityLabel("\(item.fileName), \(item.relevancePercent) percent match")
     .accessibilityValue(appState.selectedResult?.id == item.id ? "Selected" : "Not selected")
     .accessibilityHint("Select to preview. Press Space for Quick Look. Double-click to open")

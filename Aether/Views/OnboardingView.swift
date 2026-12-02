@@ -92,6 +92,30 @@ struct SettingsView: View {
   var body: some View {
     Form {
       Section {
+        Toggle(
+          "Launch at login",
+          isOn: Binding(
+            get: { appState.launchAtLogin },
+            set: { appState.setLaunchAtLogin($0) }
+          )
+        )
+
+        Picker(
+          "Launcher shortcut",
+          selection: Binding(
+            get: { appState.hotKeyPreset },
+            set: { appState.setHotKeyPreset($0) }
+          )
+        ) {
+          ForEach(HotKeyPreset.allCases) { preset in
+            Text(preset.label).tag(preset)
+          }
+        }
+      } header: {
+        Text("General")
+      }
+
+      Section {
         Toggle("Automatically index new folders on launch", isOn: $appState.autoIndexOnLaunch)
         Text("When enabled, Aether indexes any folders that are not yet indexed after startup.")
           .font(.caption)

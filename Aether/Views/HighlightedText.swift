@@ -14,10 +14,17 @@ struct HighlightedText: View {
 
   private var attributedString: AttributedString {
     var result = AttributedString(text)
-    let terms = query
+    let cleaned = query.replacingOccurrences(of: "\"", with: " ")
+    let terms = cleaned
       .split(whereSeparator: \.isWhitespace)
       .map { String($0) }
-      .filter { $0.count >= 2 }
+      .filter { token in
+        let lower = token.lowercased()
+        if lower.hasPrefix("kind:") || lower.hasPrefix("in:") || lower.hasPrefix("after:") {
+          return false
+        }
+        return token.count >= 2
+      }
 
     for term in terms {
       var searchStart = text.startIndex
