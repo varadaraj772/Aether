@@ -59,11 +59,12 @@
           "codeRepository": "https://github.com/varadaraj772/Aether",
           "description": "Private, local-first semantic and multimodal file search for macOS. Available as Aether Multimodal (Google EmbeddingGemma 2 + LanceDB) and Aether Apple Native (3.3 MB SwiftUI + NLEmbedding + SQLite FTS5 + Apple Vision OCR).",
           "featureList": [
-            "Hybrid semantic and keyword RRF search",
+            "Hybrid semantic and keyword RRF search with kind:, in:, after:, and exact-phrase operators",
             "Multimodal search across text, code, PDF, images, audio, and video via Google EmbeddingGemma 2",
-            "3.3 MB Apple Native edition using NLEmbedding, SQLite FTS5, and Apple Vision OCR",
-            "Floating Spotlight-style launcher and 3-pane workspace with Quick Look",
-            "Exact SHA-256 and vector near-duplicate detection",
+            "Apple Native edition using NLEmbedding, SQLite FTS5, and Apple Vision OCR",
+            "macOS app launching, inline math calculator, unit converter, system commands, and local clipboard history",
+            "Menu-bar agent mode with customizable global hotkey and Launch at Login",
+            "Native 3-pane workspace with Quick Look, related files, and duplicate detection",
             "100% local indexing with zero telemetry or cloud accounts"
           ],
           "author": { "@type": "Person", "name": "Varada", "url": "https://varada.me" },
@@ -361,6 +362,7 @@
                   <li class="flex items-center gap-2"><i data-lucide="check" class="h-4 w-4 text-[#0071e3]"></i><span>SQLite FTS5 + on-device <code class="rounded bg-black/5 px-1 font-mono text-xs">NLEmbedding</code></span></li>
                   <li class="flex items-center gap-2"><i data-lucide="check" class="h-4 w-4 text-[#0071e3]"></i><span>Apple Vision OCR for scanned PDFs &amp; images</span></li>
                   <li class="flex items-center gap-2"><i data-lucide="check" class="h-4 w-4 text-[#0071e3]"></i><span>PDF, DOCX, XLSX, PPTX, RTF, Markdown &amp; code</span></li>
+                  <li class="flex items-center gap-2"><i data-lucide="check" class="h-4 w-4 text-[#0071e3]"></i><span>App launcher, calculator, clipboard history &amp; <code class="rounded bg-black/5 px-1 font-mono text-xs">kind:</code>/<code class="rounded bg-black/5 px-1 font-mono text-xs">in:</code>/<code class="rounded bg-black/5 px-1 font-mono text-xs">after:</code> operators</span></li>
                   <li class="flex items-center gap-2"><i data-lucide="check" class="h-4 w-4 text-[#0071e3]"></i><span>Related files &amp; exact SHA-256 duplicate detection</span></li>
                 </ul>
               </div>
@@ -474,8 +476,8 @@
                 <i data-lucide="layout" class="h-4 w-4"></i>
               </div>
               <div class="min-w-0 flex-1 sm:flex sm:items-baseline sm:justify-between sm:gap-6">
-                <h3 class="text-[14px] font-semibold text-[#1d1d1f]">Launcher &amp; 3-Pane Workspace</h3>
-                <p class="mt-0.5 text-[13px] text-[#6e6e73] sm:mt-0 sm:text-right">Floating <code class="rounded bg-black/5 px-1 font-mono text-[11px]">⌘⇧Space</code> overlay plus full preview and Quick Look.</p>
+                <h3 class="text-[14px] font-semibold text-[#1d1d1f]">Apps, Calculator &amp; Clipboard History</h3>
+                <p class="mt-0.5 text-[13px] text-[#6e6e73] sm:mt-0 sm:text-right">Launch Mac apps, evaluate math/units, run system commands, and search local clipboard history (<code class="rounded bg-black/5 px-1 font-mono text-[11px]">cb</code>).</p>
               </div>
             </div>
 

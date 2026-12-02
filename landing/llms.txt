@@ -12,7 +12,10 @@ Aether indexes folders on your Mac locally so you can search by meaning, keyword
 ## Key Features
 
 - Hybrid Reciprocal Rank Fusion (RRF) combining semantic similarity with FTS5 lexical, filename, path, and recency signals.
-- Floating Spotlight-style launcher (`Cmd+Shift+Space`) and 3-pane workspace (`Cmd+Return`) with Quick Look (`Space`).
+- Search operators: `kind:`, `in:`, `after:YYYY-MM-DD`, and `"exact phrase"`.
+- Menu-bar agent mode (`LSUIElement`) with customizable global hotkey (`Cmd+Shift+Space`, `Option+Space`, `Control+Space`, `Cmd+Option+Space`) and Launch at Login.
+- Built-in macOS app launching, safe inline math calculator & unit converter, system commands, and local SQLite clipboard history (`cb <query>`).
+- Native 3-pane `NavigationSplitView` workspace (`Cmd+Return`) with `.searchable` toolbar, preview, and Quick Look (`Space`).
 - On-device OCR for scanned PDFs and images (Apple Vision in Apple Native; RapidOCR in Multimodal).
 - Related-file discovery and exact SHA-256 duplicate detection.
 - Configurable exclude rules (`node_modules`, `.git`, etc.) and optional live folder sync.

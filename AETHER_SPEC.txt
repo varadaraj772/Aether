@@ -79,6 +79,10 @@ CURRENT FEATURES
 Search
   - Hybrid RRF ranking (k=60) combining semantic similarity with FTS5 / lexical,
     filename, path, recency, and decayed recent-open signals
+  - Search operators: kind:<ext|docs|code|data|images>, in:<folder>,
+    after:YYYY-MM-DD, and "exact phrase"
+  - App launching (/Applications), inline math calculator & unit converter,
+    system commands, and local clipboard history (cb <query>)
   - Debounced live search as you type
   - Filter by type: All, Documents, Code, Data, Images
   - Sort by relevance, name, or date modified
@@ -149,6 +153,7 @@ DATA & PRIVACY
 --------------
 
   ~/.aether/aether_index.sqlite  - Apple Native SQLite FTS5 + vector index
+  ~/.aether/clipboard.sqlite     - Local clipboard history (capped at 100 items)
   ~/.aether/folders.json         - Folder list, recent/saved searches, metadata
   ~/.aether/db/                  - LanceDB vector index (Multimodal)
   ~/.aether/venv/                - Optional in-app Multimodal Python venv

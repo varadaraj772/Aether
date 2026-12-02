@@ -26,13 +26,14 @@ Product overview: [`AETHER_SPEC.txt`](AETHER_SPEC.txt) · Site: [aether.varada.m
 ## Features
 
 - **Two search engines:** Instant **Apple Native** (`NLEmbedding` + SQLite FTS5 + Apple `Vision` OCR) or **Multimodal** (`google/embeddinggemma-2` + LanceDB for text, code, documents, images, audio, and video)
-- Launcher (`⌘⇧Space`) and three-pane workspace
+- **Spotlight-style launcher (`⌘⇧Space` or custom hotkey):** Search files, launch macOS apps, evaluate math/unit conversions, run system commands, and search local clipboard history (`cb <query>`)
+- **Search operators:** Filter with `kind:`, `in:`, `after:YYYY-MM-DD`, and `"exact phrase"`
+- Three-pane native `NavigationSplitView` workspace with `.searchable` toolbar, preview, and Quick Look
 - Folder browse, smart collections, folder-scoped search
 - Indexing with progress, cancel, background jobs, and index health in Settings
 - On-device OCR for images and scanned PDFs
 - Related files, exact SHA-256 duplicate detection (plus near-duplicates in Multimodal), live sync
-- User-configurable exclude paths
-- Menu bar access
+- User-configurable exclude paths, Launch at Login, and menu-bar agent mode (`LSUIElement`)
 - 100% local - no account, no telemetry
 
 ## Quick start
@@ -101,6 +102,7 @@ export AETHER_PYTHON=/path/to/python3
 
 ```text
 ~/.aether/aether_index.sqlite   Apple Native SQLite FTS5 + vector index
+~/.aether/clipboard.sqlite      Local clipboard history (last 100 items)
 ~/.aether/folders.json          Folders, recent/saved searches, excludes, meta
 ~/.aether/db/                   LanceDB vector index (Multimodal)
 ~/.aether/venv/                 Optional in-app Multimodal Python venv
