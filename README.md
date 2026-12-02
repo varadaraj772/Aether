@@ -1,8 +1,12 @@
 # Aether
 
-**Local semantic file search for macOS.**
+**Private local-first semantic and multimodal file search for macOS.**
 
 Index folders on your Mac and search by name, content, or meaning - nothing leaves your machine.
+
+Choose between two editions in one app:
+- **Aether Apple Native** (`~2-3 MB` `.dmg`): 100% SwiftUI with SQLite FTS5, `NLEmbedding`, `PDFKit`, and Apple `Vision` OCR. Instant launch, zero Python required.
+- **Aether Multimodal** (`EmbeddingGemma 2`): Local `google/embeddinggemma-2` + LanceDB for text, code, documents, `.pages`, images, audio, and video in one shared 768-d vector space.
 
 ![Platform](https://img.shields.io/badge/platform-macOS-black)
 ![License](https://img.shields.io/badge/license-MIT-blue)
@@ -21,24 +25,29 @@ Product overview: [`AETHER_SPEC.txt`](AETHER_SPEC.txt) · Site: [aether.varada.m
 
 ## Features
 
-- Semantic + keyword hybrid search across text, code, documents, images, audio, and video (local `EmbeddingGemma 2`)
+- **Two search engines:** Instant **Apple Native** (`NLEmbedding` + SQLite FTS5 + Apple `Vision` OCR) or **Multimodal** (`google/embeddinggemma-2` + LanceDB for text, code, documents, images, audio, and video)
 - Launcher (`⌘⇧Space`) and three-pane workspace
 - Folder browse, smart collections, folder-scoped search
 - Indexing with progress, cancel, background jobs, and index health in Settings
-- OCR for images; scanned PDF OCR fallback
-- Related files, duplicate detection, live sync
+- On-device OCR for images and scanned PDFs
+- Related files, exact SHA-256 duplicate detection (plus near-duplicates in Multimodal), live sync
 - User-configurable exclude paths
 - Menu bar access
 - 100% local - no account, no telemetry
 
-## Requirements
-
-- macOS (developed against recent macOS / Xcode toolchains)
-- Xcode
-- Python **3.10+**
-- A local Hugging Face cache containing `google/embeddinggemma-2` after first setup (the first setup requires network access)
-
 ## Quick start
+
+### Option 1: Apple Native (`.dmg`, zero Python)
+
+1. Download `Aether-Apple-Native.dmg` from [GitHub Releases](https://github.com/varadaraj772/Aether/releases/latest) (or build it locally with `./Scripts/package-dmg.sh`).
+2. Drag `Aether.app` to Applications.
+3. On first launch (unsigned/ad-hoc signed), **Right-click `Aether.app` → Open**.
+
+### Option 2: Multimodal (`EmbeddingGemma 2`)
+
+You can enable **Use EmbeddingGemma 2 (Multimodal)** directly inside **Settings → Search Engine**, or set up the Python backend from source:
+
+- **Requirements:** macOS, Xcode, Python **3.10+**, and network access for the first-time `google/embeddinggemma-2` download from Hugging Face.
 
 ```bash
 git clone https://github.com/varadaraj772/Aether.git
@@ -90,11 +99,13 @@ export AETHER_PYTHON=/path/to/python3
 
 ## Data locations
 
-| Path | Purpose |
-|------|---------|
-| `~/.aether/folders.json` | Folders, recent/saved searches, excludes, meta |
-| `~/.aether/db/` | LanceDB vector index |
-| `~/.cache/huggingface/` | Embedding model cache (via Hugging Face Hub) |
+```text
+~/.aether/aether_index.sqlite   Apple Native SQLite FTS5 + vector index
+~/.aether/folders.json          Folders, recent/saved searches, excludes, meta
+~/.aether/db/                   LanceDB vector index (Multimodal)
+~/.aether/venv/                 Optional in-app Multimodal Python venv
+~/.cache/huggingface/           EmbeddingGemma 2 model cache (Multimodal)
+```
 
 ## Project layout
 
@@ -109,19 +120,15 @@ AETHER_SPEC.txt         Product / architecture overview
 ## Development
 
 ```bash
-# Backend tests
+# Backend tests (Multimodal Python engine)
 cd Backend
 ./venv/bin/python -m unittest discover -s tests -v
 
-# Package unsigned Release .app (Python, dependencies, and model cache remain external)
-./Scripts/package-app.sh
+# Package unsigned Apple Native .app and .dmg
+./Scripts/package-dmg.sh
 ```
 
-The package script has not produced a verified app in the current environment:
-the installed Xcode Swift macro plugin reports malformed responses while
-compiling SwiftUI. It also does not sign, notarize, or embed Python,
-site-packages, or model weights. A recipient must install the prerequisites
-above and run the backend setup separately.
+`Scripts/package-dmg.sh` builds a self-contained, ad-hoc signed `build/Aether-Apple-Native.dmg` that runs without Python. The optional Multimodal (`EmbeddingGemma 2`) engine remains external (`~/.aether/venv` or `Backend/venv`).
 
 Manual QA: [`Scripts/QA_SMOKE_CHECKLIST.txt`](Scripts/QA_SMOKE_CHECKLIST.txt)
 
@@ -147,12 +154,8 @@ Check Console for `[Aether backend]` logs. The app attempts auto-recovery; re-in
 
 **Release status**
 
-The backend test suite, real bridge-process recovery, and isolated offline
-backend smoke test are verified. Aether is suitable for an early **open-source
-source release**, with the documented Python/model prerequisites. A packaged
-macOS binary is not release-ready in the current environment because the local
-Xcode toolchain's `swift-plugin-server` fails on SwiftUI macros and the runtime
-is not self-contained.
+- **Apple Native (`Aether-Apple-Native.dmg`):** Self-contained, ad-hoc signed Release `.dmg` verified via `./Scripts/package-dmg.sh`.
+- **Multimodal (`EmbeddingGemma 2`):** Verified via the 57-test backend suite, real bridge-process recovery, and isolated offline backend smoke test. Requires Python 3.10+ and the Hugging Face model cache.
 
 ## Privacy
 
