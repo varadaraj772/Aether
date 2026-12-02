@@ -313,11 +313,11 @@ actor NativeBackend {
                               NativeExtractor.isSupportedFile(at: item)
                         else { continue }
 
-                        let path = item.path
+                        let path = (item.path as NSString).standardizingPath
                         currentInFolder.insert(path)
                         if !seenPaths.contains(path) {
                             seenPaths.insert(path)
-                            allFiles.append((item, folder))
+                            allFiles.append((item, (folder as NSString).standardizingPath))
                         }
                     }
                 }
@@ -392,7 +392,8 @@ actor NativeBackend {
         store: NativeIndexStore,
         embedder: NativeEmbedder
     ) -> (chunks: Int, updated: Bool, skipped: Bool, failed: Bool) {
-        let path = url.path
+        let path = (url.path as NSString).standardizingPath
+        let normFolder = (folder as NSString).standardizingPath
         if !force,
            let vals = try? url.resourceValues(forKeys: [.contentModificationDateKey]),
            let mtime = vals.contentModificationDate?.timeIntervalSince1970,
@@ -424,7 +425,7 @@ actor NativeBackend {
             records.append(StoredChunkRecord(
                 path: path,
                 fileName: fileName,
-                folder: folder,
+                folder: normFolder,
                 chunkId: i,
                 content: chunk,
                 fileKind: doc.fileKind,
