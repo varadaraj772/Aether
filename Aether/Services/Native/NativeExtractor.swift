@@ -71,6 +71,7 @@ enum NativeExtractor {
             text = extractRTF(url: url)
         } else if officeExtensions.contains(ext) {
             kind = ext
+            guard size <= 50 * 1024 * 1024 else { return nil }
             text = extractOffice(url: url, ext: ext)
         } else if imageExtensions.contains(ext) {
             kind = "image"
@@ -159,15 +160,17 @@ enum NativeExtractor {
         var usedOCR = false
 
         for index in 0..<doc.pageCount {
-            guard let page = doc.page(at: index) else { continue }
-            let raw = (page.string ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-            if raw.count >= 20 {
-                pages.append(raw)
-            } else if let ocr = ocrPDFPage(page), !ocr.isEmpty {
-                pages.append(ocr)
-                usedOCR = true
-            } else if !raw.isEmpty {
-                pages.append(raw)
+            autoreleasepool {
+                guard let page = doc.page(at: index) else { return }
+                let raw = (page.string ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+                if raw.count >= 20 {
+                    pages.append(raw)
+                } else if let ocr = ocrPDFPage(page), !ocr.isEmpty {
+                    pages.append(ocr)
+                    usedOCR = true
+                } else if !raw.isEmpty {
+                    pages.append(raw)
+                }
             }
         }
         return (pages.joined(separator: "\n\n"), usedOCR)
@@ -255,7 +258,8 @@ enum NativeExtractor {
     private static func listZipEntries(zipPath: String) -> [String] {
         let proc = Process()
         proc.executableURL = URL(fileURLWithPath: "/usr/bin/unzip")
-        proc.arguments = ["-Z1", zipPath]
+        proc.arguments = ["-P", "", "-Z1", zipPath]
+        proc.standardInput = FileHandle.nullDevice
         let pipe = Pipe()
         proc.standardOutput = pipe
         proc.standardError = FileHandle.nullDevice
@@ -269,7 +273,8 @@ enum NativeExtractor {
     private static func unzipEntry(zipPath: String, entry: String) -> Data? {
         let proc = Process()
         proc.executableURL = URL(fileURLWithPath: "/usr/bin/unzip")
-        proc.arguments = ["-p", zipPath, entry]
+        proc.arguments = ["-P", "", "-p", zipPath, entry]
+        proc.standardInput = FileHandle.nullDevice
         let pipe = Pipe()
         proc.standardOutput = pipe
         proc.standardError = FileHandle.nullDevice

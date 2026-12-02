@@ -198,23 +198,26 @@ final class NativeIndexStore: @unchecked Sendable {
 
     func deleteFolder(_ folder: String) {
         let normalized = (folder as NSString).standardizingPath
+        let prefix = normalized.hasSuffix("/") ? normalized : normalized + "/"
         queue.sync {
             guard let db else { return }
             exec("BEGIN IMMEDIATE TRANSACTION;")
-            let sqlFTS = "DELETE FROM chunks_fts WHERE path = ? OR path LIKE ?;"
+            let sqlFTS = "DELETE FROM chunks_fts WHERE path = ? OR substr(path, 1, length(?)) = ?;"
             var stmtFTS: OpaquePointer?
             if sqlite3_prepare_v2(db, sqlFTS, -1, &stmtFTS, nil) == SQLITE_OK {
                 sqlite3_bind_text(stmtFTS, 1, normalized, -1, SQLITE_TRANSIENT)
-                sqlite3_bind_text(stmtFTS, 2, normalized + "/%", -1, SQLITE_TRANSIENT)
+                sqlite3_bind_text(stmtFTS, 2, prefix, -1, SQLITE_TRANSIENT)
+                sqlite3_bind_text(stmtFTS, 3, prefix, -1, SQLITE_TRANSIENT)
                 sqlite3_step(stmtFTS)
             }
             sqlite3_finalize(stmtFTS)
 
-            let sqlChunks = "DELETE FROM chunks WHERE path = ? OR path LIKE ?;"
+            let sqlChunks = "DELETE FROM chunks WHERE path = ? OR substr(path, 1, length(?)) = ?;"
             var stmtChunks: OpaquePointer?
             if sqlite3_prepare_v2(db, sqlChunks, -1, &stmtChunks, nil) == SQLITE_OK {
                 sqlite3_bind_text(stmtChunks, 1, normalized, -1, SQLITE_TRANSIENT)
-                sqlite3_bind_text(stmtChunks, 2, normalized + "/%", -1, SQLITE_TRANSIENT)
+                sqlite3_bind_text(stmtChunks, 2, prefix, -1, SQLITE_TRANSIENT)
+                sqlite3_bind_text(stmtChunks, 3, prefix, -1, SQLITE_TRANSIENT)
                 sqlite3_step(stmtChunks)
             }
             sqlite3_finalize(stmtChunks)
@@ -243,14 +246,16 @@ final class NativeIndexStore: @unchecked Sendable {
 
     func indexedPaths(in folder: String) -> Set<String> {
         let normalized = (folder as NSString).standardizingPath
+        let prefix = normalized.hasSuffix("/") ? normalized : normalized + "/"
         return queue.sync {
             guard let db else { return [] }
-            let sql = "SELECT DISTINCT path FROM chunks WHERE path = ? OR path LIKE ?;"
+            let sql = "SELECT DISTINCT path FROM chunks WHERE path = ? OR substr(path, 1, length(?)) = ?;"
             var stmt: OpaquePointer?
             guard sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK else { return [] }
             defer { sqlite3_finalize(stmt) }
             sqlite3_bind_text(stmt, 1, normalized, -1, SQLITE_TRANSIENT)
-            sqlite3_bind_text(stmt, 2, normalized + "/%", -1, SQLITE_TRANSIENT)
+            sqlite3_bind_text(stmt, 2, prefix, -1, SQLITE_TRANSIENT)
+            sqlite3_bind_text(stmt, 3, prefix, -1, SQLITE_TRANSIENT)
             var result: Set<String> = []
             while sqlite3_step(stmt) == SQLITE_ROW {
                 if let ptr = sqlite3_column_text(stmt, 0) {
@@ -263,12 +268,13 @@ final class NativeIndexStore: @unchecked Sendable {
 
     func folderStats(for folder: String) -> FolderStats {
         let normalized = (folder as NSString).standardizingPath
+        let prefix = normalized.hasSuffix("/") ? normalized : normalized + "/"
         return queue.sync {
             guard let db else { return FolderStats(indexed: false, fileCount: 0, chunkCount: 0) }
             let sql = """
             SELECT COUNT(DISTINCT path), COUNT(*), MAX(modified_at)
             FROM chunks
-            WHERE path = ? OR path LIKE ?;
+            WHERE path = ? OR substr(path, 1, length(?)) = ?;
             """
             var stmt: OpaquePointer?
             guard sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK else {
@@ -276,7 +282,8 @@ final class NativeIndexStore: @unchecked Sendable {
             }
             defer { sqlite3_finalize(stmt) }
             sqlite3_bind_text(stmt, 1, normalized, -1, SQLITE_TRANSIENT)
-            sqlite3_bind_text(stmt, 2, normalized + "/%", -1, SQLITE_TRANSIENT)
+            sqlite3_bind_text(stmt, 2, prefix, -1, SQLITE_TRANSIENT)
+            sqlite3_bind_text(stmt, 3, prefix, -1, SQLITE_TRANSIENT)
             if sqlite3_step(stmt) == SQLITE_ROW {
                 let files = Int(sqlite3_column_int(stmt, 0))
                 let chunks = Int(sqlite3_column_int(stmt, 1))
@@ -299,7 +306,7 @@ final class NativeIndexStore: @unchecked Sendable {
             WHERE chunks_fts MATCH ?
             """
             if folder != nil {
-                sql += " AND (c.path = ? OR c.path LIKE ?)"
+                sql += " AND (c.path = ? OR substr(c.path, 1, length(?)) = ?)"
             }
             sql += " ORDER BY rank LIMIT ?;"
 
@@ -311,8 +318,10 @@ final class NativeIndexStore: @unchecked Sendable {
             sqlite3_bind_text(stmt, idx, ftsQuery, -1, SQLITE_TRANSIENT); idx += 1
             if let folder {
                 let norm = (folder as NSString).standardizingPath
+                let prefix = norm.hasSuffix("/") ? norm : norm + "/"
                 sqlite3_bind_text(stmt, idx, norm, -1, SQLITE_TRANSIENT); idx += 1
-                sqlite3_bind_text(stmt, idx, norm + "/%", -1, SQLITE_TRANSIENT); idx += 1
+                sqlite3_bind_text(stmt, idx, prefix, -1, SQLITE_TRANSIENT); idx += 1
+                sqlite3_bind_text(stmt, idx, prefix, -1, SQLITE_TRANSIENT); idx += 1
             }
             sqlite3_bind_int(stmt, idx, Int32(limit))
 
@@ -338,13 +347,9 @@ final class NativeIndexStore: @unchecked Sendable {
     func searchSemantic(queryVector: [Float], folder: String?, limit: Int = 60) -> [SemanticCandidate] {
         queue.sync {
             guard let db else { return [] }
-            var sql = """
-            SELECT path, file_name, folder, chunk_id, content, modified_at, vector
-            FROM chunks
-            WHERE vector IS NOT NULL
-            """
+            var sql = "SELECT id, vector FROM chunks WHERE vector IS NOT NULL"
             if folder != nil {
-                sql += " AND (path = ? OR path LIKE ?)"
+                sql += " AND (path = ? OR substr(path, 1, length(?)) = ?)"
             }
 
             var stmt: OpaquePointer?
@@ -353,41 +358,60 @@ final class NativeIndexStore: @unchecked Sendable {
 
             if let folder {
                 let norm = (folder as NSString).standardizingPath
+                let prefix = norm.hasSuffix("/") ? norm : norm + "/"
                 sqlite3_bind_text(stmt, 1, norm, -1, SQLITE_TRANSIENT)
-                sqlite3_bind_text(stmt, 2, norm + "/%", -1, SQLITE_TRANSIENT)
+                sqlite3_bind_text(stmt, 2, prefix, -1, SQLITE_TRANSIENT)
+                sqlite3_bind_text(stmt, 3, prefix, -1, SQLITE_TRANSIENT)
             }
 
-            var scored: [SemanticCandidate] = []
+            var topHits: [(id: Int64, similarity: Double)] = []
+            var scratch = [Float](repeating: 0, count: queryVector.count)
             let expectedBytes = queryVector.count * MemoryLayout<Float>.size
+
             while sqlite3_step(stmt) == SQLITE_ROW {
-                guard let blob = sqlite3_column_blob(stmt, 6) else { continue }
-                let byteCount = Int(sqlite3_column_bytes(stmt, 6))
+                guard let blob = sqlite3_column_blob(stmt, 1) else { continue }
+                let byteCount = Int(sqlite3_column_bytes(stmt, 1))
                 guard byteCount == expectedBytes else { continue }
-                let vec = Array(UnsafeBufferPointer(
-                    start: blob.assumingMemoryBound(to: Float.self),
-                    count: queryVector.count
-                ))
-                let sim = Double(NativeEmbedder.cosineSimilarity(queryVector, vec))
+                _ = scratch.withUnsafeMutableBytes { dst in
+                    memcpy(dst.baseAddress, blob, expectedBytes)
+                }
+                let sim = Double(NativeEmbedder.cosineSimilarity(queryVector, scratch))
                 guard sim > 0.05 else { continue }
-
-                let path = sqlite3_column_text(stmt, 0).map { String(cString: $0) } ?? ""
-                let fileName = sqlite3_column_text(stmt, 1).map { String(cString: $0) } ?? ""
-                let fol = sqlite3_column_text(stmt, 2).map { String(cString: $0) } ?? ""
-                let chunkId = Int(sqlite3_column_int(stmt, 3))
-                let content = sqlite3_column_text(stmt, 4).map { String(cString: $0) } ?? ""
-                let mtime = sqlite3_column_double(stmt, 5)
-                scored.append(SemanticCandidate(
-                    path: path, fileName: fileName, folder: fol,
-                    chunkId: chunkId, content: content, modifiedAt: mtime,
-                    similarity: sim
-                ))
+                let rowID = sqlite3_column_int64(stmt, 0)
+                topHits.append((rowID, sim))
             }
 
-            scored.sort { $0.similarity > $1.similarity }
-            if scored.count > limit {
-                scored.removeLast(scored.count - limit)
+            topHits.sort { $0.similarity > $1.similarity }
+            if topHits.count > limit {
+                topHits.removeLast(topHits.count - limit)
             }
-            return scored
+            guard !topHits.isEmpty else { return [] }
+
+            let fetchSQL = "SELECT path, file_name, folder, chunk_id, content, modified_at FROM chunks WHERE id = ?;"
+            var fetchStmt: OpaquePointer?
+            guard sqlite3_prepare_v2(db, fetchSQL, -1, &fetchStmt, nil) == SQLITE_OK else { return [] }
+            defer { sqlite3_finalize(fetchStmt) }
+
+            var results: [SemanticCandidate] = []
+            results.reserveCapacity(topHits.count)
+            for hit in topHits {
+                sqlite3_reset(fetchStmt)
+                sqlite3_bind_int64(fetchStmt, 1, hit.id)
+                if sqlite3_step(fetchStmt) == SQLITE_ROW {
+                    let path = sqlite3_column_text(fetchStmt, 0).map { String(cString: $0) } ?? ""
+                    let fileName = sqlite3_column_text(fetchStmt, 1).map { String(cString: $0) } ?? ""
+                    let fol = sqlite3_column_text(fetchStmt, 2).map { String(cString: $0) } ?? ""
+                    let chunkId = Int(sqlite3_column_int(fetchStmt, 3))
+                    let content = sqlite3_column_text(fetchStmt, 4).map { String(cString: $0) } ?? ""
+                    let mtime = sqlite3_column_double(fetchStmt, 5)
+                    results.append(SemanticCandidate(
+                        path: path, fileName: fileName, folder: fol,
+                        chunkId: chunkId, content: content, modifiedAt: mtime,
+                        similarity: hit.similarity
+                    ))
+                }
+            }
+            return results
         }
     }
 

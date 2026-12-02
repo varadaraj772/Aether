@@ -9,6 +9,7 @@ actor NativeBackend {
     private let embedder = NativeEmbedder.shared
 
     private var indexTask: Task<Void, Never>?
+    private var indexJobID = 0
     private var indexActive = false
     private var indexDone = false
     private var indexResult: IndexStats?
@@ -271,6 +272,8 @@ actor NativeBackend {
 
     private func startIndexing(folders: [String], force: Bool, excludes: Set<String>) {
         indexTask?.cancel()
+        indexJobID += 1
+        let jobID = indexJobID
         indexActive = true
         indexDone = false
         indexResult = nil
@@ -334,7 +337,7 @@ actor NativeBackend {
 
             for (idx, entry) in allFiles.enumerated() {
                 if Task.isCancelled {
-                    await self?.finishIndexing(result: nil, error: "Cancelled")
+                    await self?.finishIndexing(jobID: jobID, result: nil, error: "Cancelled")
                     return
                 }
 
@@ -366,11 +369,12 @@ actor NativeBackend {
                 failed: failed,
                 failedSample: failedSample
             )
-            await self?.finishIndexing(result: stats, error: nil)
+            await self?.finishIndexing(jobID: jobID, result: stats, error: nil)
         }
     }
 
-    private func finishIndexing(result: IndexStats?, error: String?) {
+    private func finishIndexing(jobID: Int, result: IndexStats?, error: String?) {
+        guard jobID == indexJobID else { return }
         indexResult = result
         indexError = error
         indexActive = false

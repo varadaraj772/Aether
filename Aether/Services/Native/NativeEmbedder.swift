@@ -25,9 +25,21 @@ final class NativeEmbedder: @unchecked Sendable {
     }
 
     func embed(_ text: String) -> [Float]? {
-        warmup()
         let cleaned = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !cleaned.isEmpty else { return nil }
+
+        // NLEmbedding is not guaranteed thread-safe across concurrent vector(for:) calls.
+        lock.lock()
+        defer { lock.unlock() }
+
+        if !loaded {
+            sentenceEmbedding = NLEmbedding.sentenceEmbedding(for: .english)
+            wordEmbedding = NLEmbedding.wordEmbedding(for: .english)
+            if let dim = sentenceEmbedding?.dimension ?? wordEmbedding?.dimension {
+                dimension = dim
+            }
+            loaded = true
+        }
 
         // NLEmbedding sentenceEmbedding works best on <= ~512 chars / single-line text.
         let normalizedInput = cleaned
