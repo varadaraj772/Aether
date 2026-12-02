@@ -36,22 +36,25 @@ writers, anyone drowning in PDFs, notes, and project files.
 HOW IT WORKS (HIGH LEVEL)
 -------------------------
 
-  SwiftUI app (Aether/)  <---- JSON-RPC stdin/stdout ---->  Python backend (bridge.py)
-                                                                      |
-                    +-------------------------+-------------------------+
-                    |                         |                         |
-               indexer.py                 search.py               folders.py
-            (read & chunk files)   (vector + keyword search)   (config, recents)
-                    |                         |
-                    +------------+------------+
-                                 |
-                    LanceDB (~/.aether/db/)
-                    + sentence-transformers (all-MiniLM-L6-v2)
+  SwiftUI app (Aether/)
+         |
+    BackendRouter
+     /          \
+NativeBackend   BackendClient <--- JSON-RPC stdin/stdout ---> Python (bridge.py)
+(default, 0 MB)                                                    |
+  |                                               +----------------+----------------+
+  +- SQLite3 FTS5 + vDSP                          |                |                |
+  +- NLEmbedding (on-device)                 indexer.py        search.py        folders.py
+  +- PDFKit + Vision OCR                          |                |
+  +- ~/.aether/aether_index.sqlite                +-------+--------+
+                                                          |
+                                             LanceDB (~/.aether/db/)
+                                             + google/embeddinggemma-2 (768-d multimodal)
 
-1. Index - Files are read, split into chunks, embedded into vectors, stored in LanceDB.
-2. Search - Your query is embedded; nearest chunks are found, then re-ranked with
-   keyword + filename boosts.
-3. UI - SwiftUI talks to Python over a simple JSON line protocol; no network.
+1. Apple Native (default) - Runs in-process in Swift using SQLite FTS5,
+   NLEmbedding, PDFKit, and Apple Vision OCR. Instant startup, zero Python.
+2. Multimodal (optional in Settings) - Runs Python + LanceDB + EmbeddingGemma 2
+   over JSON-RPC for text, code, docs, .pages, images, audio, and video.
 
 
 TWO MODES
@@ -74,7 +77,8 @@ CURRENT FEATURES
 ----------------
 
 Search
-  - Semantic + keyword hybrid scoring (75% meaning, 25% keyword/filename)
+  - Hybrid RRF ranking (k=60) combining semantic similarity with FTS5 / lexical,
+    filename, path, recency, and decayed recent-open signals
   - Debounced live search as you type
   - Filter by type: All, Documents, Code, Data, Images
   - Sort by relevance, name, or date modified
@@ -144,9 +148,11 @@ Keyboard shortcuts
 DATA & PRIVACY
 --------------
 
-  ~/.aether/folders.json  - Folder list, recent/saved searches, metadata
-  ~/.aether/db/           - LanceDB vector index
-  App UserDefaults        - Bookmarks, onboarding, settings
+  ~/.aether/aether_index.sqlite  - Apple Native SQLite FTS5 + vector index
+  ~/.aether/folders.json         - Folder list, recent/saved searches, metadata
+  ~/.aether/db/                  - LanceDB vector index (Multimodal)
+  ~/.aether/venv/                - Optional in-app Multimodal Python venv
+  App UserDefaults               - Bookmarks, onboarding, settings, engine toggle
 
 No cloud, no analytics, no account. Embeddings are computed locally for search only.
 
@@ -154,23 +160,22 @@ No cloud, no analytics, no account. Embeddings are computed locally for search o
 TECH STACK
 ----------
 
-  UI       - SwiftUI, macOS 26+, glass-style launcher
-  Backend  - Python 3.10+, LanceDB, sentence-transformers
-  Bridge   - JSON-RPC over stdin/stdout
-  Model    - all-MiniLM-L6-v2 (~80MB, loads on first search)
+  UI             - SwiftUI, macOS 26.5+, glass-style launcher
+  Native Engine  - SQLite3 FTS5, NaturalLanguage (NLEmbedding), Accelerate (vDSP),
+                   PDFKit, Vision OCR, CryptoKit
+  Multimodal     - Python 3.10+, LanceDB, sentence-transformers, google/embeddinggemma-2
+  Bridge         - JSON-RPC over stdin/stdout (used only when Multimodal is enabled)
 
 
 LIMITATIONS TODAY
 -----------------
 
-  - First launch is slow - embedding model download + warmup (needs network once)
-  - Phase 1 packaging copies Backend/*.py into the app; Python venv / runtime
-    is still external (./Scripts/setup-backend.sh or AETHER_PYTHON)
-  - App is not notarized by project scripts - Developer ID + notarytool are
-    operator prerequisites if you distribute outside Gatekeeper workarounds
+  - Apple Native edition indexes text, code, Office docs, PDFs, and OCR'd images;
+    audio, video, and .pages require enabling the Multimodal engine
+  - Multimodal first launch downloads ~2 GB (Python deps + EmbeddingGemma 2) once
+  - App is ad-hoc signed (unsigned) - recipients Right-click -> Open on first launch
   - Pages files - exported via AppleScript to PDF to text (needs Pages installed)
-  - Duplicate scan - default cap 2000 files (configurable via max_files)
-  - Scanned PDF OCR needs pypdfium2 installed in the backend venv
+  - Duplicate scan - default cap 2000 files in Multimodal (configurable via max_files)
 
 
 SHIPPED IN PHASES 1-3
