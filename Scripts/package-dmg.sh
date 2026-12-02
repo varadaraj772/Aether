@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build an unsigned (ad-hoc signed) Aether.dmg for local/open-source distribution.
+# Build an unsigned (ad-hoc signed) Aether-Apple-Native.dmg for local/open-source distribution.
 #
 # No Apple Developer account is required. Recipients will see a macOS Gatekeeper
 # prompt on first launch and can open the app via Right-click -> Open (or

@@ -171,6 +171,7 @@ New installs use `google/embeddinggemma-2` with retrieval-specific query/documen
 
 ## Acknowledgments
 
-- [sentence-transformers](https://www.sbert.net/) / `all-MiniLM-L6-v2`
+- [sentence-transformers](https://www.sbert.net/) / `google/embeddinggemma-2`
+- Apple `NaturalLanguage`, `Vision`, `PDFKit`, and `SQLite3` (Apple Native engine)
 - [LanceDB](https://lancedb.github.io/lancedb/)
 - RapidOCR / pypdf / pypdfium2 for extraction and OCR
