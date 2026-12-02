@@ -5,44 +5,44 @@ struct PreviewPanelView: View {
   @State private var hoveredRelatedID: String?
 
   var body: some View {
-    GlassPanel {
-      VStack(alignment: .leading, spacing: 10) {
-        header
+    VStack(alignment: .leading, spacing: 10) {
+      header
 
-        Group {
-          if let item = appState.selectedResult {
-            ScrollView {
-              VStack(alignment: .leading, spacing: 12) {
-                Text(item.fileName)
-                  .font(.system(size: 15, weight: .semibold))
-                  .foregroundStyle(appState.colors.title)
-                  .accessibilityAddTraits(.isHeader)
+      Group {
+        if let item = appState.selectedResult {
+          ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+              Text(item.fileName)
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(appState.colors.title)
+                .accessibilityAddTraits(.isHeader)
 
-                Text(item.path)
-                  .font(.system(size: 10, design: .monospaced))
-                  .foregroundStyle(.tertiary)
-                  .textSelection(.enabled)
-                  .accessibilityLabel("File path")
-                  .accessibilityValue(item.path)
+              Text(item.path)
+                .font(.system(size: 10, design: .monospaced))
+                .foregroundStyle(.tertiary)
+                .textSelection(.enabled)
+                .accessibilityLabel("File path")
+                .accessibilityValue(item.path)
 
-                previewBody(for: item)
+              previewBody(for: item)
 
-                if !appState.relatedResults.isEmpty {
-                  relatedSection
-                }
+              if !appState.relatedResults.isEmpty {
+                relatedSection
               }
             }
-          } else {
-            EmptyStateView(
-              systemImage: "doc.text.magnifyingglass",
-              title: "No selection",
-              message: "Select a result to preview"
-            )
           }
+        } else {
+          EmptyStateView(
+            systemImage: "doc.text.magnifyingglass",
+            title: "No selection",
+            message: "Select a result to preview"
+          )
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
       }
+      .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
+    .padding(14)
+    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
   }
 
   private var header: some View {

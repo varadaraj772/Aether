@@ -57,13 +57,13 @@ struct ResultsPanelView: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   var body: some View {
-    GlassPanel {
-      VStack(alignment: .leading, spacing: 10) {
-        headerRow
-        resultsList
-          .frame(maxWidth: .infinity, maxHeight: .infinity)
-      }
+    VStack(alignment: .leading, spacing: 10) {
+      headerRow
+      resultsList
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
+    .padding(14)
+    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
   }
 
   private var headerRow: some View {

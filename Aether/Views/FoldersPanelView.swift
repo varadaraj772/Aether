@@ -83,10 +83,9 @@ struct FoldersPanelView: View {
   private var browseRoot: String? { browseStack.first }
 
   var body: some View {
-    GlassPanel {
-      VStack(alignment: .leading, spacing: 10) {
-        header
-        collectionsBar
+    VStack(alignment: .leading, spacing: 10) {
+      header
+      collectionsBar
 
         if isBrowsing, let path = currentBrowsePath {
           breadcrumbs(for: path)
@@ -130,8 +129,8 @@ struct FoldersPanelView: View {
           .help("Choose a folder to index, or drag one here")
         }
       }
-      .frame(maxWidth: .infinity, maxHeight: .infinity)
-    }
+      .padding(12)
+      .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     .folderDropTarget(isTargeted: $isDropTargeted)
     .onChange(of: appState.activeSmartCollection) { _, collection in
       Task { @MainActor in reloadCollection(collection) }

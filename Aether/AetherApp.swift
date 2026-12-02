@@ -11,7 +11,6 @@ struct AetherApp: App {
         .environmentObject(appState)
     }
     .defaultSize(width: 1280, height: 820)
-    .windowStyle(.hiddenTitleBar)
     .commands {
       CommandGroup(replacing: .newItem) {}
       CommandMenu("Search") {
