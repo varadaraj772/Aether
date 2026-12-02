@@ -14,7 +14,6 @@ struct ContentView: View {
             .containerBackground(.clear, for: .window)
         case .workspace:
           WorkspaceView()
-            .containerBackground(.clear, for: .window)
         }
       }
     }

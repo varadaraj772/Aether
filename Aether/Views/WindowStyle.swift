@@ -27,12 +27,12 @@ struct WindowConfigurator: NSViewRepresentable {
   }
 
   private func configure(_ window: NSWindow, mode: AppMode, isDark: Bool) {
-    window.isOpaque = false
-    window.hasShadow = false
-    clearViewBackgrounds(window.contentView)
-
     switch mode {
     case .launcher:
+      window.isOpaque = false
+      window.hasShadow = false
+      clearViewBackgrounds(window.contentView)
+
       window.styleMask = [.borderless, .fullSizeContentView]
       window.level = .floating
       window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]
@@ -48,24 +48,24 @@ struct WindowConfigurator: NSViewRepresentable {
       if let frame = (window.screen ?? NSScreen.main)?.visibleFrame {
         window.setFrame(frame, display: true)
       }
+      clearViewBackgrounds(window.contentView)
 
     case .workspace:
+      window.isOpaque = true
       window.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
       window.level = .normal
       window.collectionBehavior = [.managed, .participatesInCycle]
       window.isMovable = true
-      window.titlebarAppearsTransparent = true
-      window.titleVisibility = .hidden
-      window.isMovableByWindowBackground = true
+      window.titlebarAppearsTransparent = false
+      window.titleVisibility = .visible
+      window.isMovableByWindowBackground = false
       window.minSize = NSSize(width: 1100, height: 700)
       window.hasShadow = true
-      window.backgroundColor = .clear
+      window.backgroundColor = .windowBackgroundColor
       window.standardWindowButton(.closeButton)?.isHidden = false
       window.standardWindowButton(.miniaturizeButton)?.isHidden = false
       window.standardWindowButton(.zoomButton)?.isHidden = false
     }
-
-    clearViewBackgrounds(window.contentView)
   }
 
   private func clearViewBackgrounds(_ view: NSView?) {
