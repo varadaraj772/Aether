@@ -65,6 +65,7 @@ final class FileWatcherService: @unchecked Sendable {
       FSEventStreamRelease(stream)
     }
     streams.removeAll()
+    lastIndexed.removeAll()
     onChange = nil
   }
 
@@ -101,6 +102,9 @@ final class FileWatcherService: @unchecked Sendable {
       return false
     }
     lastIndexed[path] = now
+    if lastIndexed.count > 2000 {
+      lastIndexed = lastIndexed.filter { now.timeIntervalSince($0.value) < 60 }
+    }
     return true
   }
 }

@@ -379,6 +379,7 @@ actor NativeBackend {
         indexError = error
         indexActive = false
         indexDone = true
+        store.checkpointWAL()
     }
 
     private func indexSingleFile(url: URL, folder: String, force: Bool) -> (chunks: Int, updated: Bool, skipped: Bool, failed: Bool) {

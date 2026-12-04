@@ -6,8 +6,19 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXContainerItemProxy section */
+		A1TEST072FE29A730074FBD3 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 61377F212FE29A720074FBD3 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 61377F282FE29A720074FBD3;
+			remoteInfo = Aether;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
 		61377F292FE29A720074FBD3 /* Aether.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Aether.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A1TEST012FE29A730074FBD3 /* AetherTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AetherTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -16,10 +27,22 @@
 			path = Aether;
 			sourceTree = "<group>";
 		};
+		A1TEST022FE29A730074FBD3 /* AetherTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = AetherTests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		61377F262FE29A720074FBD3 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1TEST032FE29A730074FBD3 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -33,6 +56,7 @@
 			isa = PBXGroup;
 			children = (
 				61377F2B2FE29A720074FBD3 /* Aether */,
+				A1TEST022FE29A730074FBD3 /* AetherTests */,
 				61377F2A2FE29A720074FBD3 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -41,6 +65,7 @@
 			isa = PBXGroup;
 			children = (
 				61377F292FE29A720074FBD3 /* Aether.app */,
+				A1TEST012FE29A730074FBD3 /* AetherTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -71,6 +96,29 @@
 			productReference = 61377F292FE29A720074FBD3 /* Aether.app */;
 			productType = "com.apple.product-type.application";
 		};
+		A1TEST082FE29A730074FBD3 /* AetherTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A1TEST092FE29A730074FBD3 /* Build configuration list for PBXNativeTarget "AetherTests" */;
+			buildPhases = (
+				A1TEST052FE29A730074FBD3 /* Sources */,
+				A1TEST032FE29A730074FBD3 /* Frameworks */,
+				A1TEST042FE29A730074FBD3 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A1TEST062FE29A730074FBD3 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				A1TEST022FE29A730074FBD3 /* AetherTests */,
+			);
+			name = AetherTests;
+			packageProductDependencies = (
+			);
+			productName = AetherTests;
+			productReference = A1TEST012FE29A730074FBD3 /* AetherTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -83,6 +131,10 @@
 				TargetAttributes = {
 					61377F282FE29A720074FBD3 = {
 						CreatedOnToolsVersion = 26.5;
+					};
+					A1TEST082FE29A730074FBD3 = {
+						CreatedOnToolsVersion = 26.5;
+						TestTargetID = 61377F282FE29A720074FBD3;
 					};
 				};
 			};
@@ -101,12 +153,20 @@
 			projectRoot = "";
 			targets = (
 				61377F282FE29A720074FBD3 /* Aether */,
+				A1TEST082FE29A730074FBD3 /* AetherTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		61377F272FE29A720074FBD3 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1TEST042FE29A730074FBD3 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -143,7 +203,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A1TEST052FE29A730074FBD3 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		A1TEST062FE29A730074FBD3 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 61377F282FE29A720074FBD3 /* Aether */;
+			targetProxy = A1TEST072FE29A730074FBD3 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		61377F322FE29A730074FBD3 /* Debug */ = {
@@ -334,6 +409,46 @@
 			};
 			name = Release;
 		};
+		A1TEST102FE29A730074FBD3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = J7R44V8WLB;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.AetherTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Aether.app/Contents/MacOS/Aether";
+			};
+			name = Debug;
+		};
+		A1TEST112FE29A730074FBD3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = J7R44V8WLB;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.AetherTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Aether.app/Contents/MacOS/Aether";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -351,6 +466,15 @@
 			buildConfigurations = (
 				61377F352FE29A730074FBD3 /* Debug */,
 				61377F362FE29A730074FBD3 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A1TEST092FE29A730074FBD3 /* Build configuration list for PBXNativeTarget "AetherTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A1TEST102FE29A730074FBD3 /* Debug */,
+				A1TEST112FE29A730074FBD3 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

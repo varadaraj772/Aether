@@ -21,6 +21,9 @@ final class ClipboardHistoryStore: @unchecked Sendable {
     private let queue = DispatchQueue(label: "com.aether.clipboard", qos: .utility)
     private var db: OpaquePointer?
     private var timer: Timer?
+    private var isScreenAsleep = false
+    private var sleepObserver: NSObjectProtocol?
+    private var wakeObserver: NSObjectProtocol?
     private var lastChangeCount: Int = NSPasteboard.general.changeCount
     private let maxEntries = 100
     private let maxContentBytes = 100_000
@@ -47,6 +50,8 @@ final class ClipboardHistoryStore: @unchecked Sendable {
 
     deinit {
         timer?.invalidate()
+        if let sleepObserver { NotificationCenter.default.removeObserver(sleepObserver) }
+        if let wakeObserver { NotificationCenter.default.removeObserver(wakeObserver) }
         if let db { sqlite3_close(db) }
     }
 
@@ -54,15 +59,30 @@ final class ClipboardHistoryStore: @unchecked Sendable {
     func startMonitoring() {
         guard timer == nil else { return }
         lastChangeCount = NSPasteboard.general.changeCount
-        timer = Timer.scheduledTimer(withTimeInterval: 1.5, repeats: true) { [weak self] _ in
-            self?.checkPasteboard()
+
+        let wsCenter = NSWorkspace.shared.notificationCenter
+        sleepObserver = wsCenter.addObserver(forName: NSWorkspace.screensDidSleepNotification, object: nil, queue: .main) { [weak self] _ in
+            self?.isScreenAsleep = true
         }
+        wakeObserver = wsCenter.addObserver(forName: NSWorkspace.screensDidWakeNotification, object: nil, queue: .main) { [weak self] _ in
+            self?.isScreenAsleep = false
+        }
+
+        let t = Timer.scheduledTimer(withTimeInterval: 3.0, repeats: true) { [weak self] _ in
+            guard let self, !self.isScreenAsleep else { return }
+            self.checkPasteboard()
+        }
+        t.tolerance = 1.5
+        timer = t
     }
 
     @MainActor
     func stopMonitoring() {
         timer?.invalidate()
         timer = nil
+        let wsCenter = NSWorkspace.shared.notificationCenter
+        if let sleepObserver { wsCenter.removeObserver(sleepObserver); self.sleepObserver = nil }
+        if let wakeObserver { wsCenter.removeObserver(wakeObserver); self.wakeObserver = nil }
     }
 
     private func checkPasteboard() {

@@ -274,15 +274,60 @@ def _lexical_scores(item, query):
     return exact + phrase, filename_score, content_score
 
 
+def _parse_search_query(raw_query):
+    """Parse inline search operators (kind:, in:, after:, \"phrase\") from a query."""
+    remaining = raw_query
+    phrases = []
+
+    def _collect_phrase(match):
+        phrase = match.group(1).strip().lower()
+        if phrase:
+            phrases.append(phrase)
+        return " "
+
+    remaining = re.sub(r'"([^"]+)"', _collect_phrase, remaining)
+
+    kind = None
+    in_folder = None
+    after_ts = None
+    terms = []
+
+    for token in remaining.split():
+        lower = token.lower()
+        if lower.startswith("kind:") and len(lower) > 5:
+            kind = lower[5:]
+        elif lower.startswith("in:") and len(lower) > 3:
+            in_folder = lower[3:]
+        elif lower.startswith("after:") and len(lower) > 6:
+            date_str = lower[6:]
+            try:
+                after_ts = datetime.strptime(date_str, "%Y-%m-%d").timestamp()
+            except ValueError:
+                pass
+        else:
+            terms.append(token)
+
+    clean_query = " ".join([*terms, *phrases]).strip()
+    return {
+        "clean_query": clean_query,
+        "kind": kind,
+        "in_folder": in_folder,
+        "after_ts": after_ts,
+        "exact_phrases": phrases,
+    }
+
+
 def search(query, folder=None, recent_paths=None, recent_items=None, file_type=None):
+    spec = _parse_search_query(query)
+    effective_query = spec["clean_query"] or query
     model = get_model()
-    # Embed the raw query so synonym expansion does not dilute semantics.
+    # Embed the cleaned query (operators stripped) so operator syntax doesn't dilute semantics.
     vector = model.encode(
-        query,
+        effective_query,
         prompt_name=QUERY_PROMPT,
         show_progress_bar=False,
     ).tolist()
-    query_tokens = _tokens(query)
+    query_tokens = _tokens(effective_query)
     recent_records = _parse_recent_items(recent_items=recent_items, recent_paths=recent_paths)
     now = time.time()
 
@@ -315,29 +360,54 @@ def search(query, folder=None, recent_paths=None, recent_items=None, file_type=N
         except Exception:
             lexical_rows = []
 
-    def matches_file_type(item):
-        if not file_type or file_type == "all":
-            return True
+    _TYPE_GROUPS = {
+        "docs": {"pdf", "docx", "pages", "xlsx", "pptx", "txt", "md", "rtf", "eml"},
+        "code": {"py", "swift", "js", "ts", "tsx", "jsx", "html", "css", "rs", "go", "java", "kt", "c", "cpp", "h", "hpp", "m", "mm", "rb", "php", "sh", "yaml", "yml", "toml", "xml", "sql", "r", "scala", "vue", "svelte", "json", "md", "txt"},
+        "data": {"csv", "log", "json", "tsv", "parquet"},
+        "images": {"png", "jpg", "jpeg", "gif", "webp", "bmp", "tif", "tiff", "heic"},
+    }
+
+    def matches_filters(item):
         ext = os.path.splitext(item.get("file_name") or item.get("path", ""))[1].lower().lstrip(".")
-        groups = {
-            "docs": {"pdf", "docx", "pages", "xlsx", "pptx", "txt", "md", "rtf", "eml"},
-            "code": {"py", "swift", "js", "ts", "tsx", "jsx", "html", "css", "rs", "go", "java", "kt", "c", "cpp", "h", "hpp", "m", "mm", "rb", "php", "sh", "yaml", "yml", "toml", "xml", "sql", "r", "scala", "vue", "svelte", "json", "md", "txt"},
-            "data": {"csv", "log", "json", "tsv", "parquet"},
-            "images": {"png", "jpg", "jpeg", "gif", "webp", "bmp", "tif", "tiff"},
-        }
-        return ext in groups.get(file_type, set())
+        if file_type and file_type != "all":
+            if ext not in _TYPE_GROUPS.get(file_type, set()):
+                return False
+        kind_filter = spec["kind"]
+        if kind_filter:
+            if kind_filter in _TYPE_GROUPS:
+                if ext not in _TYPE_GROUPS[kind_filter]:
+                    return False
+            elif ext != kind_filter:
+                return False
+        in_folder = spec["in_folder"]
+        if in_folder:
+            path_lower = (item.get("path") or "").lower()
+            if f"/{in_folder}" not in path_lower:
+                return False
+        after_ts = spec["after_ts"]
+        if after_ts is not None:
+            ts = _metadata_timestamp(item)
+            if ts is None or ts < after_ts:
+                return False
+        phrases = spec["exact_phrases"]
+        if phrases:
+            hay_content = (item.get("content") or "").lower()
+            hay_name = (item.get("file_name") or "").lower()
+            if not all(p in hay_content or p in hay_name for p in phrases):
+                return False
+        return True
 
     if lexical_rows:
         lexical_rows = [
             item for item in lexical_rows
             if (not folder or _path_in_folder(item.get("path", ""), folder))
-            and matches_file_type(item)
+            and matches_filters(item)
         ]
         lexical_rows.sort(
             key=lambda item: (
                 -sum(_token_satisfied(token, set(_tokens(item.get("content", ""))))
                     for token in query_tokens),
-                -_lexical_scores(item, query)[0],
+                -_lexical_scores(item, effective_query)[0],
                 item.get("path", ""),
                 item.get("chunk_id", 0),
             )
@@ -361,7 +431,7 @@ def search(query, folder=None, recent_paths=None, recent_items=None, file_type=N
         distance = max(float(item.get("_distance", 0) or 0), 0.0)
         semantic_score = 1 / (distance + 1)
         # Keyword path uses synonym satisfaction; embedding query stays raw.
-        exact_score, filename_score, content_score = _lexical_scores(item, query)
+        exact_score, filename_score, content_score = _lexical_scores(item, effective_query)
         path_score = _path_segment_score(item, query_tokens)
         recent_score = _recent_path_score(item, recent_records, now=now)
         keyword_score = exact_score + filename_score + content_score + path_score
@@ -386,7 +456,7 @@ def search(query, folder=None, recent_paths=None, recent_items=None, file_type=N
             + (semantic_score * _SEMANTIC_WEIGHT)
             + (rrf * 0.5)
         )
-        item["match_snippet"] = _match_snippet(item.get("content", ""), query)
+        item["match_snippet"] = _match_snippet(item.get("content", ""), effective_query)
 
     timestamps = [_metadata_timestamp(item) for item in results]
     timestamps = [value for value in timestamps if value is not None]
@@ -403,7 +473,7 @@ def search(query, folder=None, recent_paths=None, recent_items=None, file_type=N
     results = [
         item for item in results
         if (not folder or _path_in_folder(item.get("path", ""), folder))
-        and matches_file_type(item)
+        and matches_filters(item)
     ]
 
     seen_files = {}

@@ -104,8 +104,15 @@ actor BackendClient {
     readTask?.cancel()
     readTask = nil
     cancelPending(with: BackendError.serverError("Backend stopped."))
+    try? inputPipe?.fileHandleForWriting.close()
     if let process, process.isRunning {
+      let pid = process.processIdentifier
       process.terminate()
+      DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + 0.6) {
+        if process.isRunning {
+          kill(pid, SIGKILL)
+        }
+      }
     }
     process = nil
     inputPipe = nil

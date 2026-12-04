@@ -222,6 +222,13 @@ final class NativeIndexStore: @unchecked Sendable {
             }
             sqlite3_finalize(stmtChunks)
             exec("COMMIT;")
+            exec("PRAGMA wal_checkpoint(TRUNCATE);")
+        }
+    }
+
+    func checkpointWAL() {
+        queue.async { [weak self] in
+            self?.exec("PRAGMA wal_checkpoint(PASSIVE);")
         }
     }
 

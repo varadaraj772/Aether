@@ -814,5 +814,77 @@ class DurableRecoveryTests(unittest.TestCase):
                 self.assertEqual(state["error"], "write failed")
 
 
+class SearchOperatorTests(unittest.TestCase):
+    def test_parse_search_query_extracts_operators_and_phrases(self):
+        import search
+
+        spec = search._parse_search_query('kind:xlsx in:finance after:2025-01-01 "quarterly budget" revenue')
+        self.assertEqual(spec["kind"], "xlsx")
+        self.assertEqual(spec["in_folder"], "finance")
+        self.assertIsNotNone(spec["after_ts"])
+        self.assertEqual(spec["exact_phrases"], ["quarterly budget"])
+        self.assertEqual(spec["clean_query"], "revenue quarterly budget")
+
+    def test_search_applies_kind_in_after_and_phrase_filters(self):
+        import search
+
+        rows = [
+            {
+                "path": "/docs/finance/budget.xlsx",
+                "file_name": "budget.xlsx",
+                "chunk_id": 0,
+                "content": "quarterly budget milestone one",
+                "metadata": '{"mtime": 1800000000}',
+                "_distance": 0.1,
+            },
+            {
+                "path": "/docs/notes/roadmap.md",
+                "file_name": "roadmap.md",
+                "chunk_id": 0,
+                "content": "quarterly budget milestone two",
+                "metadata": '{"mtime": 1800000000}',
+                "_distance": 0.05,
+            },
+        ]
+
+        class FakeVecResult:
+            def limit(self, _n):
+                return self
+            def to_list(self):
+                return [dict(r) for r in rows]
+
+        class FakeArrow:
+            def to_pylist(self):
+                return [dict(r) for r in rows]
+
+        class FakeTable:
+            def search(self, _vec):
+                return FakeVecResult()
+            def to_arrow(self):
+                return FakeArrow()
+
+        fake_db = types.SimpleNamespace(
+            table_names=lambda: ["documents"],
+            open_table=lambda _name: FakeTable(),
+        )
+        fake_vec = types.SimpleNamespace(tolist=lambda: [0.1, 0.2])
+        fake_model = types.SimpleNamespace(encode=lambda *a, **kw: fake_vec)
+
+        with mock.patch.object(search, "db", fake_db), mock.patch.object(
+            search, "get_model", return_value=fake_model
+        ):
+            by_kind = search.search("kind:xlsx budget")
+            self.assertEqual([r["file_name"] for r in by_kind], ["budget.xlsx"])
+
+            by_in = search.search("in:notes budget")
+            self.assertEqual([r["file_name"] for r in by_in], ["roadmap.md"])
+
+            by_phrase = search.search('"milestone one"')
+            self.assertEqual([r["file_name"] for r in by_phrase], ["budget.xlsx"])
+
+            by_future = search.search("after:2099-01-01 budget")
+            self.assertEqual(by_future, [])
+
+
 if __name__ == "__main__":
     unittest.main()
