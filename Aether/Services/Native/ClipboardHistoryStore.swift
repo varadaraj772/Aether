@@ -79,6 +79,8 @@ final class ClipboardHistoryStore: @unchecked Sendable {
     }
 
     func record(_ content: String) {
+        let trimmed = content.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, content.utf8.count <= maxContentBytes else { return }
         let now = Date().timeIntervalSince1970
         queue.async { [weak self] in
             guard let self, let db = self.db else { return }

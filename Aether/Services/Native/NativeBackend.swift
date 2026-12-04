@@ -553,7 +553,7 @@ actor NativeBackend {
                 bonus += min(0.10, 0.03 * Double(recent.count) * decay)
             }
 
-            let finalScore = acc.rrf * 15.0 + acc.semanticScore * 0.55 + bonus
+            let finalScore = acc.rrf * 25.0 + acc.keywordScore * 0.25 + acc.semanticScore * 0.45 + bonus
             if let current = bestByPath[acc.path], current.score >= finalScore {
                 continue
             }

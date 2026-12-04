@@ -158,6 +158,9 @@ enum NativeExtractor {
         guard let doc = PDFDocument(url: url) else { return ("", false) }
         var pages: [String] = []
         var usedOCR = false
+        var ocrPages = 0
+        let maxOCRPages = 40
+        let fastOCR = doc.pageCount > 10
 
         for index in 0..<doc.pageCount {
             autoreleasepool {
@@ -165,9 +168,10 @@ enum NativeExtractor {
                 let raw = (page.string ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
                 if raw.count >= 20 {
                     pages.append(raw)
-                } else if let ocr = ocrPDFPage(page), !ocr.isEmpty {
+                } else if ocrPages < maxOCRPages, let ocr = ocrPDFPage(page, fast: fastOCR), !ocr.isEmpty {
                     pages.append(ocr)
                     usedOCR = true
+                    ocrPages += 1
                 } else if !raw.isEmpty {
                     pages.append(raw)
                 }
@@ -176,10 +180,10 @@ enum NativeExtractor {
         return (pages.joined(separator: "\n\n"), usedOCR)
     }
 
-    private static func ocrPDFPage(_ page: PDFPage) -> String? {
+    private static func ocrPDFPage(_ page: PDFPage, fast: Bool) -> String? {
         let bounds = page.bounds(for: .mediaBox)
         guard bounds.width > 0, bounds.height > 0 else { return nil }
-        let scale: CGFloat = 2.0
+        let scale: CGFloat = fast ? 1.25 : 2.0
         let width = Int(bounds.width * scale)
         let height = Int(bounds.height * scale)
         guard width > 0, height > 0, width < 8000, height < 8000 else { return nil }
@@ -201,20 +205,20 @@ enum NativeExtractor {
         page.draw(with: .mediaBox, to: ctx)
 
         guard let cgImage = ctx.makeImage() else { return nil }
-        return recognizeText(in: cgImage)
+        return recognizeText(in: cgImage, fast: fast)
     }
 
     private static func ocrImage(url: URL) -> String {
         guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
               let cgImage = CGImageSourceCreateImageAtIndex(source, 0, nil)
         else { return "" }
-        return recognizeText(in: cgImage) ?? ""
+        return recognizeText(in: cgImage, fast: false) ?? ""
     }
 
-    private static func recognizeText(in cgImage: CGImage) -> String? {
+    private static func recognizeText(in cgImage: CGImage, fast: Bool) -> String? {
         let request = VNRecognizeTextRequest()
-        request.recognitionLevel = .accurate
-        request.usesLanguageCorrection = true
+        request.recognitionLevel = fast ? .fast : .accurate
+        request.usesLanguageCorrection = !fast
         let handler = VNImageRequestHandler(cgImage: cgImage, options: [:])
         try? handler.perform([request])
         let observations = request.results ?? []
