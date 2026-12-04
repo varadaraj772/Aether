@@ -55,15 +55,22 @@ struct ResultRowView: View {
 struct ResultsPanelView: View {
   @EnvironmentObject private var appState: AppState
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @State private var selectedIDs: Set<String> = []
 
   var body: some View {
     VStack(alignment: .leading, spacing: 10) {
       headerRow
+      if selectedIDs.count > 1 {
+        batchBar
+      }
       resultsList
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
     .padding(14)
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    .onChange(of: appState.results) { _, _ in
+      selectedIDs.removeAll()
+    }
   }
 
   private var headerRow: some View {
@@ -310,14 +317,77 @@ struct ResultsPanelView: View {
       && appState.lastSearchError == nil
   }
 
+  private var selectedItems: [SearchResultItem] {
+    appState.filteredResults.filter { selectedIDs.contains($0.id) }
+  }
+
+  private var batchBar: some View {
+    HStack(spacing: 8) {
+      Text("\(selectedIDs.count) selected")
+        .font(.system(size: 11, weight: .semibold))
+        .foregroundStyle(.secondary)
+      Spacer()
+      Button("Reveal") {
+        let urls = selectedItems.map { URL(fileURLWithPath: $0.path) }
+        NSWorkspace.shared.activateFileViewerSelecting(urls)
+      }
+      .buttonStyle(.bordered)
+      .controlSize(.small)
+
+      Button("Copy Paths") {
+        let paths = selectedItems.map(\.path).joined(separator: "\n")
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(paths, forType: .string)
+      }
+      .buttonStyle(.bordered)
+      .controlSize(.small)
+
+      Button("Trash", role: .destructive) {
+        let urls = selectedItems.map { URL(fileURLWithPath: $0.path) }
+        NSWorkspace.shared.recycle(urls) { _, _ in }
+        selectedIDs.removeAll()
+      }
+      .buttonStyle(.bordered)
+      .controlSize(.small)
+
+      Button {
+        selectedIDs.removeAll()
+      } label: {
+        Image(systemName: "xmark")
+          .font(.system(size: 10, weight: .semibold))
+      }
+      .buttonStyle(.plain)
+      .foregroundStyle(.secondary)
+      .help("Clear selection")
+    }
+    .padding(.horizontal, 10)
+    .padding(.vertical, 6)
+    .background(.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 8))
+  }
+
   private func resultButton(_ item: SearchResultItem, index: Int) -> some View {
-    Button {
-      Task { await appState.selectResult(item) }
+    let isMultiSelected = selectedIDs.contains(item.id)
+    let isSelected = appState.selectedResult?.id == item.id || isMultiSelected
+
+    return Button {
+      if NSEvent.modifierFlags.contains(.command) {
+        if selectedIDs.contains(item.id) {
+          selectedIDs.remove(item.id)
+        } else {
+          if let current = appState.selectedResult {
+            selectedIDs.insert(current.id)
+          }
+          selectedIDs.insert(item.id)
+        }
+      } else {
+        selectedIDs.removeAll()
+        Task { await appState.selectResult(item) }
+      }
     } label: {
       ResultRowView(
         item: item,
         folderHint: appState.folderStore.folderHint(for: item.path),
-        selected: appState.selectedResult?.id == item.id,
+        selected: isSelected,
         colors: appState.colors
       )
     }
@@ -329,20 +399,35 @@ struct ResultsPanelView: View {
       }
     )
     .contextMenu {
-      Button("Open") {
-        appState.selectedResult = item
-        appState.openSelectedResult()
-      }
-      Button("Reveal in Finder") {
-        NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: item.path)])
-      }
-      Button("Copy Path") {
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(item.path, forType: .string)
-      }
-      Divider()
-      Button("Move to Trash", role: .destructive) {
-        NSWorkspace.shared.recycle([URL(fileURLWithPath: item.path)]) { _, _ in }
+      if selectedIDs.count > 1 && selectedIDs.contains(item.id) {
+        Button("Reveal \(selectedIDs.count) in Finder") {
+          NSWorkspace.shared.activateFileViewerSelecting(selectedItems.map { URL(fileURLWithPath: $0.path) })
+        }
+        Button("Copy \(selectedIDs.count) Paths") {
+          NSPasteboard.general.clearContents()
+          NSPasteboard.general.setString(selectedItems.map(\.path).joined(separator: "\n"), forType: .string)
+        }
+        Divider()
+        Button("Move \(selectedIDs.count) to Trash", role: .destructive) {
+          NSWorkspace.shared.recycle(selectedItems.map { URL(fileURLWithPath: $0.path) }) { _, _ in }
+          selectedIDs.removeAll()
+        }
+      } else {
+        Button("Open") {
+          appState.selectedResult = item
+          appState.openSelectedResult()
+        }
+        Button("Reveal in Finder") {
+          NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: item.path)])
+        }
+        Button("Copy Path") {
+          NSPasteboard.general.clearContents()
+          NSPasteboard.general.setString(item.path, forType: .string)
+        }
+        Divider()
+        Button("Move to Trash", role: .destructive) {
+          NSWorkspace.shared.recycle([URL(fileURLWithPath: item.path)]) { _, _ in }
+        }
       }
     }
     .accessibilityLabel("\(item.fileName), \(item.relevancePercent) percent match")

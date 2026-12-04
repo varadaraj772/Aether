@@ -1,3 +1,4 @@
+import PDFKit
 import SwiftUI
 
 struct PreviewPanelView: View {
@@ -136,9 +137,21 @@ struct PreviewPanelView: View {
   @ViewBuilder
   private func previewBody(for item: SearchResultItem) -> some View {
     let ext = (item.path as NSString).pathExtension.lowercased()
-    let isImage = ["png", "jpg", "jpeg"].contains(ext) && FileManager.default.fileExists(atPath: item.path)
+    let isPDF = ext == "pdf" && FileManager.default.fileExists(atPath: item.path)
+    let isImage = ["png", "jpg", "jpeg", "webp", "heic", "tiff", "tif", "gif", "bmp"].contains(ext)
+      && FileManager.default.fileExists(atPath: item.path)
     let text = previewText
     let hasText = !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+
+    if isPDF {
+      MatchedPDFView(path: item.path, query: appState.searchQuery, fallbackSnippet: item.matchSnippet)
+        .frame(height: 300)
+        .clipShape(RoundedRectangle(cornerRadius: 10))
+        .overlay {
+          RoundedRectangle(cornerRadius: 10)
+            .stroke(.primary.opacity(0.08), lineWidth: 1)
+        }
+    }
 
     if isImage {
       AsyncImage(url: URL(fileURLWithPath: item.path)) { phase in
@@ -165,14 +178,32 @@ struct PreviewPanelView: View {
     }
 
     if hasText {
-      HighlightedText(
-        text: text,
-        query: appState.searchQuery,
-        font: .system(size: 12, design: .monospaced),
-        highlightColor: appState.colors.accent
-      )
-      .frame(maxWidth: .infinity, alignment: .leading)
-    } else if !isImage {
+      if !isPDF, let matchLine = matchingLineNumber(in: text, query: appState.searchQuery) {
+        HStack(spacing: 6) {
+          Label("Match at line \(matchLine.line)", systemImage: "arrow.turn.down.right")
+            .font(.system(size: 11, weight: .medium))
+            .foregroundStyle(appState.colors.accent)
+          Spacer()
+        }
+        .padding(.vertical, 2)
+
+        HighlightedText(
+          text: matchLine.windowedText,
+          query: appState.searchQuery,
+          font: .system(size: 12, design: .monospaced),
+          highlightColor: appState.colors.accent
+        )
+        .frame(maxWidth: .infinity, alignment: .leading)
+      } else {
+        HighlightedText(
+          text: text,
+          query: appState.searchQuery,
+          font: .system(size: 12, design: .monospaced),
+          highlightColor: appState.colors.accent
+        )
+        .frame(maxWidth: .infinity, alignment: .leading)
+      }
+    } else if !isImage && !isPDF {
       EmptyStateView(
         systemImage: "doc.plaintext",
         title: "No text preview",
@@ -191,5 +222,78 @@ struct PreviewPanelView: View {
       ? (appState.selectedResult?.content ?? "")
       : appState.previewContent
     return String(content.prefix(8000))
+  }
+
+  private func matchingLineNumber(in text: String, query: String) -> (line: Int, windowedText: String)? {
+    let cleaned = query.replacingOccurrences(of: "\"", with: " ")
+    let terms = cleaned
+      .split(whereSeparator: \.isWhitespace)
+      .map(String.init)
+      .filter { token in
+        let lower = token.lowercased()
+        return !lower.hasPrefix("kind:") && !lower.hasPrefix("in:") && !lower.hasPrefix("after:") && token.count >= 2
+      }
+    guard !terms.isEmpty else { return nil }
+
+    let lines = text.components(separatedBy: .newlines)
+    guard let matchIdx = lines.firstIndex(where: { line in
+      let lower = line.lowercased()
+      return terms.contains(where: { lower.contains($0.lowercased()) })
+    }) else {
+      return nil
+    }
+
+    let start = max(0, matchIdx - 3)
+    let window = lines[start..<lines.count].joined(separator: "\n")
+    return (matchIdx + 1, window)
+  }
+}
+
+private struct MatchedPDFView: NSViewRepresentable {
+  let path: String
+  let query: String
+  let fallbackSnippet: String?
+
+  func makeNSView(context: Context) -> PDFView {
+    let view = PDFView()
+    view.autoScales = true
+    view.displayMode = .singlePageContinuous
+    view.displayDirection = .vertical
+    return view
+  }
+
+  func updateNSView(_ pdfView: PDFView, context: Context) {
+    let url = URL(fileURLWithPath: path)
+    if pdfView.document?.documentURL != url {
+      pdfView.document = PDFDocument(url: url)
+    }
+    guard let doc = pdfView.document else { return }
+
+    let terms = query
+      .replacingOccurrences(of: "\"", with: " ")
+      .split(whereSeparator: \.isWhitespace)
+      .map(String.init)
+      .filter { token in
+        let lower = token.lowercased()
+        return !lower.hasPrefix("kind:") && !lower.hasPrefix("in:") && !lower.hasPrefix("after:") && token.count >= 2
+      }
+
+    for term in terms {
+      if let selection = doc.findString(term, withOptions: .caseInsensitive).first {
+        pdfView.setCurrentSelection(selection, animate: true)
+        pdfView.go(to: selection)
+        return
+      }
+    }
+
+    if let snippet = fallbackSnippet?.trimmingCharacters(in: .whitespacesAndNewlines),
+       snippet.count >= 6
+    {
+      let probe = String(snippet.prefix(24))
+      if let selection = doc.findString(probe, withOptions: .caseInsensitive).first {
+        pdfView.setCurrentSelection(selection, animate: true)
+        pdfView.go(to: selection)
+      }
+    }
   }
 }
