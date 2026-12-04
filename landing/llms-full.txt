@@ -1,0 +1,54 @@
+# Aether: Full Technical & User Reference
+
+> Private, local-first semantic and multimodal file search for macOS. MIT open source.
+> Website: https://aether.varada.me/
+> Repository: https://github.com/varadaraj772/Aether
+> Support / Buy Me a Coffee: https://buymeacoffee.com/varadaraj2f
+
+## 1. Dual Search Engines
+
+- **Aether Apple Native (~3.3 MB DMG, zero Python):**
+  - Uses Apple `NaturalLanguage` (`NLEmbedding`), SQLite `FTS5` (with `porter unicode61` tokenizer), `PDFKit`, Apple `Vision` OCR, `Accelerate` (`vDSP` cosine similarity), and `CryptoKit` SHA-256.
+  - Index stored in `~/.aether/aether_index.sqlite`.
+- **Aether Multimodal (`google/embeddinggemma-2` + LanceDB):**
+  - Uses Google `EmbeddingGemma 2` (768-d vectors) + LanceDB (`~/.aether/db/`).
+  - Supports text, code, Office documents, `.pages`, visual image embeddings, audio, video, and near-duplicate detection.
+  - Example Multimodal queries: `"dog playing on the beach"` (finds raw photos without tags), `"coffee shop receipt $14"` (screenshots/scanned PDFs), `"whiteboard system architecture diagram"` (photos + PDFs), `"product demo walkthrough video"` (`.mov`/`.mp4`), `"piano voice memo idea"` (`.mp3`/`.wav`).
+
+## 2. Supported File Formats
+
+### Documents & Spreadsheets
+- `.pdf` (embedded text + page-level match jumping + Vision OCR / RapidOCR fallback for scanned PDFs)
+- `.xlsx` (sheet names, cell values, shared strings)
+- `.docx` (Word paragraphs & XML text)
+- `.pptx` (slide text across all slides)
+- `.rtf`, `.eml` (rich text and email headers + body)
+- `.pages` (Multimodal engine)
+
+### Notes, Data & Code (30+ languages)
+- `.txt`, `.md`, `.csv`, `.tsv`, `.json`, `.log`, `.yaml`, `.yml`, `.toml`, `.xml`
+- `.swift`, `.py`, `.js`, `.ts`, `.tsx`, `.jsx`, `.html`, `.css`, `.rs`, `.go`, `.java`, `.kt`, `.c`, `.cpp`, `.h`, `.hpp`, `.m`, `.mm`, `.rb`, `.php`, `.sh`, `.sql`, `.r`, `.scala`, `.vue`, `.svelte`
+
+### Images, Audio & Video
+- Images: `.png`, `.jpg`, `.jpeg`, `.webp`, `.heic`, `.gif`, `.bmp`, `.tif`, `.tiff` (Apple Vision OCR in Apple Native; native 768-d image embeddings + OCR in Multimodal)
+- Audio (Multimodal): `.mp3`, `.wav`, `.m4a`, `.flac`, `.aac`, `.ogg`
+- Video (Multimodal): `.mp4`, `.mov`, `.mkv`, `.webm`
+- Safety limits: empty files, binary NUL-byte streams, files >12 MB of raw text, and excluded directories (`node_modules`, `.git`, `.venv`, etc.) are skipped.
+
+## 3. Search Queries, Operators & Launcher Utilities
+
+Both engines support identical inline query operators:
+- `kind:<ext|group>`: e.g. `kind:xlsx`, `kind:pdf`, `kind:swift`, `kind:docs`, `kind:code`, `kind:data`, `kind:images`
+- `in:<folder>`: e.g. `in:finance`, `in:research`
+- `after:YYYY-MM-DD`: filter files modified on or after a date
+- `"exact phrase"`: case-insensitive exact substring match in content or filename
+
+Launcher (`Cmd+Shift+Space`) built-in utilities:
+- **App Launcher**: matches installed macOS `.app` bundles
+- **Calculator & Unit Converter**: `2 + 3 * 4`, `2^10`, `100 c to f`, `1024 mb to gb`, `10 km to mi`
+- **Clipboard History**: `cb` or `cb <query>` searches the last 100 local SQLite clipboard entries (`~/.aether/clipboard.sqlite`)
+- **System Commands**: Toggle Dark Mode, Lock Screen, Empty Trash, Sleep, etc.
+
+## 4. Sponsorship & Mac App Store Goal
+
+Aether is currently distributed as an ad-hoc signed `.dmg` (`Aether-Apple-Native.dmg`). Community support via https://buymeacoffee.com/varadaraj2f funds the Apple Developer Program ($99/year) for official Developer ID code signing, Apple notarization (eliminating Gatekeeper prompts), Mac App Store distribution, and a dedicated custom domain for Aether.

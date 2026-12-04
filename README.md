@@ -23,6 +23,16 @@ Spotlight is great when you know the filename. Cloud AI search often wants your 
 
 Product overview: [`AETHER_SPEC.txt`](AETHER_SPEC.txt) · Site: [aether.varada.me](https://aether.varada.me) · Source: [`landing/`](landing/)
 
+### What you can actually search (no descriptive filenames needed)
+
+| Query you type | What Aether finds locally |
+|---|---|
+| `dog playing on the beach` | `IMG_4821.HEIC` / `vacation_09.jpg` (Multimodal visual match) |
+| `coffee shop receipt $14` | `Screenshot 2026-11-12.png` or `scan_01.pdf` (On-device OCR) |
+| `whiteboard system architecture diagram` | Whiteboard photos & architecture PDFs |
+| `product demo walkthrough` | `demo_cut.mov` / `client-call.m4a` (Multimodal video & audio) |
+| `kind:xlsx in:finance quarterly budget` | `sheet_01.xlsx` (Spreadsheet cell & sheet-name search) |
+
 ## Features
 
 - **Two search engines:** Instant **Apple Native** (`NLEmbedding` + SQLite FTS5 + Apple `Vision` OCR) or **Multimodal** (`google/embeddinggemma-2` + LanceDB for text, code, documents, images, audio, and video)
@@ -80,6 +90,22 @@ Override the interpreter if needed:
 export AETHER_PYTHON=/path/to/python3
 ```
 
+## Supported files & search queries
+
+### Supported formats
+- **Documents & spreadsheets:** `.pdf` (with on-device OCR for scanned pages), `.xlsx`, `.docx`, `.pptx`, `.rtf`, `.eml`, plus `.pages` in Multimodal
+- **Notes, data & code (30+ languages):** `.txt`, `.md`, `.csv`, `.tsv`, `.json`, `.log`, `.yaml`, `.toml`, `.xml`, `.swift`, `.py`, `.ts`, `.tsx`, `.js`, `.jsx`, `.rs`, `.go`, `.java`, `.kt`, `.c`, `.cpp`, `.html`, `.css`, `.sql`, `.sh`, etc.
+- **Images:** `.png`, `.jpg`, `.jpeg`, `.webp`, `.heic`, `.gif`, `.tiff` (Apple `Vision` OCR in Apple Native; native 768-d image embeddings + OCR in Multimodal)
+- **Audio & video (Multimodal):** `.mp3`, `.wav`, `.m4a`, `.flac`, `.aac`, `.ogg`, `.mp4`, `.mov`, `.mkv`, `.webm`
+
+### Search operators & launcher queries
+- `kind:<ext|group>` — e.g. `kind:xlsx`, `kind:pdf`, `kind:swift`, `kind:docs`, `kind:code`, `kind:data`, `kind:images`
+- `in:<folder>` — restrict results to paths containing a subfolder (e.g. `in:finance`)
+- `after:YYYY-MM-DD` — filter files modified on or after a date
+- `"exact phrase"` — exact substring match in content or filename
+- **Multimodal queries (`EmbeddingGemma 2`):** search raw media with natural language even when filenames have no keywords — e.g. `dog playing on the beach` (photos), `whiteboard system architecture diagram` (diagrams/screenshots), `coffee shop receipt` (scanned PDFs), `product demo walkthrough` (`.mov`/`.mp4`), `piano voice memo` (`.mp3`/`.wav`).
+- **Launcher utilities (`⌘⇧Space`):** launch macOS apps by name, evaluate math/unit conversions (`2^10`, `100 c to f`, `1024 mb to gb`), run system commands (`dark mode`, `lock screen`), or search local clipboard history (`cb <query>`).
+
 ## Usage
 
 | Shortcut | Action |
@@ -122,6 +148,9 @@ AETHER_SPEC.txt         Product / architecture overview
 ## Development
 
 ```bash
+# Swift / native unit & integration tests (XCTest)
+xcodebuild test -project Aether.xcodeproj -scheme Aether -destination 'platform=macOS' -only-testing:AetherTests CODE_SIGN_IDENTITY="-" CODE_SIGNING_REQUIRED=NO
+
 # Backend tests (Multimodal Python engine)
 cd Backend
 ./venv/bin/python -m unittest discover -s tests -v
@@ -166,6 +195,14 @@ Aether indexes and searches on your Mac. There is no cloud sync of your corpus a
 ### Search model migration
 
 New installs use `google/embeddinggemma-2` with retrieval-specific query/document prompts. Existing indexes made with the older MiniLM model are detected automatically; the next index operation rebuilds the incompatible vector table. Until then, filename/content matching remains available. Images, audio, and video are embedded natively into the same 768-dimensional space, enabling text-to-media, media-to-media, and cross-modal related-file search.
+
+## Support & Mac App Store Goal
+
+Aether is free, open source (MIT), and ad-free. Right now `Aether-Apple-Native.dmg` is ad-hoc signed, so macOS requires a one-time Right-click → Open on first launch.
+
+If Aether saves you time, you can help fund the **Apple Developer Program (\$99/year)** for official code signing, Apple notarization (zero Gatekeeper prompts), **Mac App Store** distribution, and a dedicated **Aether domain**:
+
+- **Buy Me a Coffee:** [buymeacoffee.com/varadaraj2f](https://buymeacoffee.com/varadaraj2f)
 
 ## License
 

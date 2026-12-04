@@ -104,6 +104,38 @@
                 "@type": "Answer",
                 "text": "Never. Indexing, OCR, embeddings, and ranking run locally on your Mac inside ~/.aether with zero telemetry and no cloud account."
               }
+            },
+            {
+              "@type": "Question",
+              "name": "What file types can Aether search inside?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Aether searches inside PDFs (with on-device OCR for scanned pages), Excel (.xlsx), Word (.docx), PowerPoint (.pptx), RTF, EML emails, 30+ programming languages, and screenshots. Aether Multimodal also indexes Apple Pages (.pages), raw photos, audio (.mp3, .wav, .m4a), and video (.mp4, .mov)."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What search operators and Spotlight utilities are built in?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Both editions support kind:, in:, after:YYYY-MM-DD, and quoted exact phrases. The launcher also launches macOS apps, evaluates math and unit conversions, runs system commands, and searches local clipboard history with cb."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Why does macOS ask to Right-click then Open on first launch?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Aether-Apple-Native.dmg is currently ad-hoc signed. Community sponsorships via Buy Me a Coffee fund the Apple Developer Program ($99/year) for official notarization and Mac App Store distribution."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How much storage and memory does Aether use?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Aether Apple Native is a ~3.3 MB download using built-in macOS frameworks and SQLite FTS5. Aether Multimodal downloads Google EmbeddingGemma 2 (~1.5 GB) once to your local Hugging Face cache."
+              }
             }
           ]
         },
@@ -176,14 +208,23 @@
 
           <nav aria-label="Primary" class="hidden md:flex items-center gap-1 text-[13px] font-medium text-[#1d1d1f]/80">
             <a href="#editions" class="rounded-lg px-3 py-1.5 transition hover:bg-black/[0.05] hover:text-[#1d1d1f]">Editions</a>
-            <a href="#how" class="rounded-lg px-3 py-1.5 transition hover:bg-black/[0.05] hover:text-[#1d1d1f]">How it works</a>
-            <a href="#features" class="rounded-lg px-3 py-1.5 transition hover:bg-black/[0.05] hover:text-[#1d1d1f]">Features</a>
+            <a href="./supported-files/" class="rounded-lg px-3 py-1.5 transition hover:bg-black/[0.05] hover:text-[#1d1d1f]">Supported Files</a>
+            <a href="./search-queries/" class="rounded-lg px-3 py-1.5 transition hover:bg-black/[0.05] hover:text-[#1d1d1f]">Search Queries</a>
             <a href="#compare" class="rounded-lg px-3 py-1.5 transition hover:bg-black/[0.05] hover:text-[#1d1d1f]">Compare</a>
-            <a href="#faq" class="rounded-lg px-3 py-1.5 transition hover:bg-black/[0.05] hover:text-[#1d1d1f]">FAQ</a>
+            <a href="./support/" class="rounded-lg px-3 py-1.5 transition hover:bg-black/[0.05] hover:text-[#1d1d1f]">Sponsor</a>
           </nav>
         </div>
 
         <div class="flex items-center gap-2.5 text-[13px]">
+          <a
+            href="https://buymeacoffee.com/varadaraj2f"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hidden sm:inline-flex h-8 items-center gap-1.5 rounded-lg border border-black/10 bg-white px-3 text-xs font-medium text-[#1d1d1f] transition hover:bg-black/[0.04]"
+          >
+            <i data-lucide="coffee" class="w-3.5 h-3.5 text-[#0071e3]"></i>
+            <span>Buy Me a Coffee</span>
+          </a>
           <a
             href="https://github.com/varadaraj772/Aether"
             target="_blank"
@@ -200,10 +241,10 @@
             </summary>
             <ul class="macos-vibrancy absolute right-0 z-20 mt-2 w-48 rounded-xl border border-black/10 p-1.5 shadow-lg">
               <li><a href="#editions" class="block rounded-lg px-3 py-1.5 text-[13px] text-[#1d1d1f] hover:bg-[#0071e3] hover:text-white">Editions</a></li>
-              <li><a href="#how" class="block rounded-lg px-3 py-1.5 text-[13px] text-[#1d1d1f] hover:bg-[#0071e3] hover:text-white">How it works</a></li>
-              <li><a href="#features" class="block rounded-lg px-3 py-1.5 text-[13px] text-[#1d1d1f] hover:bg-[#0071e3] hover:text-white">Features</a></li>
+              <li><a href="./supported-files/" class="block rounded-lg px-3 py-1.5 text-[13px] text-[#1d1d1f] hover:bg-[#0071e3] hover:text-white">Supported Files</a></li>
+              <li><a href="./search-queries/" class="block rounded-lg px-3 py-1.5 text-[13px] text-[#1d1d1f] hover:bg-[#0071e3] hover:text-white">Search Queries</a></li>
               <li><a href="#compare" class="block rounded-lg px-3 py-1.5 text-[13px] text-[#1d1d1f] hover:bg-[#0071e3] hover:text-white">Compare</a></li>
-              <li><a href="#faq" class="block rounded-lg px-3 py-1.5 text-[13px] text-[#1d1d1f] hover:bg-[#0071e3] hover:text-white">FAQ</a></li>
+              <li><a href="./support/" class="block rounded-lg px-3 py-1.5 text-[13px] text-[#1d1d1f] hover:bg-[#0071e3] hover:text-white">Sponsor</a></li>
             </ul>
           </details>
         </div>
@@ -214,83 +255,84 @@
       <!-- Hero -->
       <section class="pt-10 pb-16 sm:pt-14 sm:pb-20">
         <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          <div class="mx-auto max-w-2xl text-center">
-            <p class="text-xs font-semibold uppercase tracking-[0.14em] text-[#0071e3]">
-              macOS · MIT Open Source · 100% Local
-            </p>
-            <h1 class="mt-3 text-4xl font-bold tracking-[-0.025em] text-[#1d1d1f] sm:text-5xl">
-              The open-source Spotlight alternative that searches your Mac by meaning.
-            </h1>
-            <p class="mt-4 text-base leading-relaxed text-[#6e6e73] sm:text-lg">
-              Private, local-first AI file search for macOS. Search inside PDFs, code, notes, images, audio, and video offline with <strong class="font-semibold text-[#1d1d1f]">Aether Multimodal</strong> (Google EmbeddingGemma 2) or <strong class="font-semibold text-[#1d1d1f]">Aether Apple Native</strong> (3.3 MB).
-            </p>
+          <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+            <div class="lg:col-span-6 text-left">
+              <p class="text-xs font-semibold uppercase tracking-[0.14em] text-[#0071e3]">
+                macOS · MIT Open Source · 100% Local
+              </p>
+              <h1 class="mt-3 text-4xl font-bold tracking-[-0.025em] text-[#1d1d1f] sm:text-5xl">
+                The open-source Spotlight alternative that searches your Mac by meaning.
+              </h1>
+              <p class="mt-4 text-base leading-relaxed text-[#6e6e73] sm:text-lg">
+                Private, local-first AI file search for macOS. Search inside PDFs, code, notes, images, audio, and video offline with <strong class="font-semibold text-[#1d1d1f]">Aether Multimodal</strong> (Google EmbeddingGemma 2) or <strong class="font-semibold text-[#1d1d1f]">Aether Apple Native</strong> (3.3 MB).
+              </p>
 
-            <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
-              <a
-                href="#editions"
-                class="inline-flex h-11 items-center gap-2 rounded-full bg-[#0071e3] px-6 text-sm font-medium text-white transition hover:bg-[#0077ed]"
-              >
-                <i data-lucide="layers" class="w-4 h-4"></i>
-                <span>Choose Edition</span>
-              </a>
-              <a
-                href="https://github.com/varadaraj772/Aether/releases/latest/download/Aether-Apple-Native.dmg"
-                rel="noopener noreferrer"
-                class="inline-flex h-11 items-center gap-2 rounded-full border border-black/10 bg-white px-5 text-sm font-medium text-[#1d1d1f] transition hover:bg-black/[0.03]"
-              >
-                <i data-lucide="download" class="w-4 h-4"></i>
-                <span>Apple Native (.dmg)</span>
-              </a>
+              <div class="mt-7 flex flex-wrap items-center gap-3">
+                <a
+                  href="#editions"
+                  class="inline-flex h-11 items-center gap-2 rounded-full bg-[#0071e3] px-6 text-sm font-medium text-white transition hover:bg-[#0077ed]"
+                >
+                  <i data-lucide="layers" class="w-4 h-4"></i>
+                  <span>Choose Edition</span>
+                </a>
+                <a
+                  href="https://github.com/varadaraj772/Aether/releases/latest/download/Aether-Apple-Native.dmg"
+                  rel="noopener noreferrer"
+                  class="inline-flex h-11 items-center gap-2 rounded-full border border-black/10 bg-white px-5 text-sm font-medium text-[#1d1d1f] transition hover:bg-black/[0.03]"
+                >
+                  <i data-lucide="download" class="w-4 h-4"></i>
+                  <span>Apple Native (.dmg)</span>
+                </a>
+              </div>
+              <p class="mt-3 text-xs text-[#86868b]">
+                No account · No telemetry · Works offline
+              </p>
             </div>
-            <p class="mt-3 text-xs text-[#86868b]">
-              No account · No telemetry · Works offline
-            </p>
-          </div>
 
-          <!-- Authentic macOS Spotlight-style Window -->
-          <div class="mx-auto mt-10 max-w-2xl">
-            <figure class="macos-spotlight overflow-hidden rounded-[18px] text-white" aria-label="Aether Spotlight launcher">
+            <!-- Authentic macOS Spotlight-style Window -->
+            <div class="lg:col-span-6">
+              <figure class="macos-spotlight overflow-hidden rounded-[18px] text-white" aria-label="Aether Spotlight launcher">
               <div class="flex items-center gap-3 border-b border-white/[0.09] px-4 py-3.5">
                 <i data-lucide="search" class="h-4 w-4 shrink-0 text-white/50"></i>
-                <span class="text-[15px] font-normal text-white">quarterly revenue notes</span>
+                <span class="text-[15px] font-normal text-white">dog playing on the beach</span>
                 <span class="ml-auto rounded-md bg-white/10 px-2 py-0.5 font-mono text-[11px] text-white/60">⌘⇧Space</span>
               </div>
 
               <ul class="p-1.5 space-y-0.5">
                 <li class="flex items-center gap-3 rounded-[10px] bg-[#0071e3] px-3 py-2.5">
-                  <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/15 text-[10px] font-bold">PDF</div>
+                  <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/15 text-[10px] font-bold">IMG</div>
                   <div class="min-w-0 flex-1">
                     <div class="flex items-center gap-2">
-                      <p class="truncate text-[13px] font-semibold text-white">Q3-board-brief.pdf</p>
-                      <span class="rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-medium text-white">Meaning match</span>
+                      <p class="truncate text-[13px] font-semibold text-white">IMG_4821.HEIC</p>
+                      <span class="rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-medium text-white">Visual match</span>
                     </div>
-                    <p class="truncate text-[12px] text-white/80">…notes on revenue mix and enterprise pipeline for the board…</p>
+                    <p class="truncate text-[12px] text-white/80">~/Pictures/Trips · No filename tags needed</p>
                   </div>
-                  <span class="font-mono text-[11px] font-medium text-white/90">94%</span>
+                  <span class="font-mono text-[11px] font-medium text-white/90">95%</span>
                 </li>
 
                 <li class="flex items-center gap-3 rounded-[10px] px-3 py-2.5">
-                  <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10 text-[10px] font-bold text-white/75">IMG</div>
+                  <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10 text-[10px] font-bold text-white/75">MOV</div>
                   <div class="min-w-0 flex-1">
                     <div class="flex items-center gap-2">
-                      <p class="truncate text-[13px] font-medium text-white/90">architecture-whiteboard.png</p>
-                      <span class="text-[11px] text-white/45">Multimodal match</span>
+                      <p class="truncate text-[13px] font-medium text-white/90">weekend-clip-04.mov</p>
+                      <span class="text-[11px] text-white/45">Video match</span>
                     </div>
-                    <p class="truncate text-[12px] text-white/50">~/Pictures/Design</p>
+                    <p class="truncate text-[12px] text-white/50">~/Movies/Camera</p>
                   </div>
-                  <span class="font-mono text-[11px] text-white/45">88%</span>
+                  <span class="font-mono text-[11px] text-white/45">89%</span>
                 </li>
 
                 <li class="flex items-center gap-3 rounded-[10px] px-3 py-2.5">
-                  <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10 text-[10px] font-bold text-white/75">M4A</div>
+                  <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10 text-[10px] font-bold text-white/75">PDF</div>
                   <div class="min-w-0 flex-1">
                     <div class="flex items-center gap-2">
-                      <p class="truncate text-[13px] font-medium text-white/90">client-call-recording.m4a</p>
-                      <span class="text-[11px] text-white/45">Audio match</span>
+                      <p class="truncate text-[13px] font-medium text-white/90">pet-boarding-receipt.pdf</p>
+                      <span class="text-[11px] text-white/45">OCR match</span>
                     </div>
-                    <p class="truncate text-[12px] text-white/50">~/Projects/Clients</p>
+                    <p class="truncate text-[12px] text-white/50">~/Documents/Receipts</p>
                   </div>
-                  <span class="font-mono text-[11px] text-white/45">81%</span>
+                  <span class="font-mono text-[11px] text-white/45">83%</span>
                 </li>
               </ul>
 
@@ -299,6 +341,12 @@
                 <span class="font-mono">~/.aether</span>
               </figcaption>
             </figure>
+
+            <p class="mt-3 text-left text-xs text-[#6e6e73]">
+              Also try: <span class="font-medium text-[#1d1d1f]">&ldquo;coffee shop receipt $14&rdquo;</span> · <span class="font-medium text-[#1d1d1f]">&ldquo;product demo walkthrough&rdquo;</span> · <span class="font-medium text-[#1d1d1f]">&ldquo;kind:xlsx quarterly budget&rdquo;</span>
+              <a href="./search-queries/" class="ml-1.5 font-medium text-[#0071e3] hover:underline">See all queries &rarr;</a>
+            </p>
+            </div>
           </div>
         </div>
       </section>
@@ -323,7 +371,7 @@
                 </div>
                 <h3 class="mt-3 text-xl font-bold">Aether Multimodal</h3>
                 <p class="mt-2 text-sm leading-relaxed text-[#6e6e73]">
-                  Powered by Google's <code class="rounded bg-black/5 px-1 font-mono text-xs">EmbeddingGemma 2</code> and LanceDB to search text, images, audio, and video in one 768-d vector space.
+                  Powered by Google's <code class="rounded bg-black/5 px-1 font-mono text-xs">EmbeddingGemma 2</code> and LanceDB to search text, images, audio, and video in one 768-d vector space. Search <code class="rounded bg-black/5 px-1 font-mono text-xs">dog playing on the beach</code> or <code class="rounded bg-black/5 px-1 font-mono text-xs">whiteboard diagram</code> without descriptive filenames (<a href="./search-queries/" class="text-[#0071e3] hover:underline">more examples</a>).
                 </p>
                 <ul class="mt-5 space-y-2 text-sm text-[#1d1d1f]">
                   <li class="flex items-center gap-2"><i data-lucide="check" class="h-4 w-4 text-[#0071e3]"></i><span>Search images, audio, video, and <code class="rounded bg-black/5 px-1 font-mono text-xs">.pages</code> by meaning</span></li>
@@ -615,6 +663,39 @@
         </div>
       </section>
 
+      <!-- Support & Apple App Store Goal -->
+      <section class="border-t border-black/[0.06] py-14">
+        <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+          <div class="flex flex-col justify-between gap-6 rounded-2xl border border-black/10 bg-white p-6 sm:flex-row sm:items-center sm:p-8 shadow-sm">
+            <div class="max-w-xl">
+              <p class="text-xs font-semibold uppercase tracking-wider text-[#0071e3]">Sponsor Aether</p>
+              <h2 class="mt-1.5 text-xl font-bold tracking-tight text-[#1d1d1f] sm:text-2xl">Help bring Aether to the Mac App Store</h2>
+              <p class="mt-2 text-sm leading-relaxed text-[#6e6e73]">
+                Aether is 100% free and open source. Sponsorships fund the Apple Developer Program ($99/year) for official macOS code signing, Apple notarization (no Gatekeeper warnings), Mac App Store distribution, and a dedicated Aether domain.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 shrink-0">
+              <a
+                href="https://buymeacoffee.com/varadaraj2f"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex h-11 items-center gap-2 rounded-full bg-[#FFDD00] px-5 text-sm font-semibold text-[#1d1d1f] shadow-sm transition hover:brightness-95"
+              >
+                <i data-lucide="coffee" class="h-4 w-4"></i>
+                <span>Buy Me a Coffee</span>
+              </a>
+              <a
+                href="./support/"
+                class="inline-flex h-11 items-center gap-1.5 rounded-full border border-black/10 bg-[#f5f5f7] px-4 text-sm font-medium text-[#1d1d1f] transition hover:bg-black/[0.06]"
+              >
+                <span>Learn more</span>
+                <i data-lucide="arrow-right" class="h-4 w-4"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- FAQ (macOS Grouped Disclosures) -->
       <section id="faq" class="border-t border-black/[0.06] py-16">
         <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
@@ -656,6 +737,42 @@
                 Never. Indexing, OCR, embeddings, and ranking run locally on your Mac inside <code class="rounded bg-black/5 px-1 font-mono text-xs">~/.aether</code> with zero telemetry and no cloud account.
               </p>
             </details>
+            <details class="group px-5 py-4">
+              <summary class="flex cursor-pointer list-none items-center gap-2.5 text-[14px] font-semibold text-[#1d1d1f]">
+                <i data-lucide="chevron-right" class="h-4 w-4 text-[#86868b] transition group-open:rotate-90"></i>
+                <span>What file types can Aether search inside?</span>
+              </summary>
+              <p class="mt-2.5 pl-6 text-[13px] leading-relaxed text-[#6e6e73]">
+                PDFs (with OCR for scanned pages), Excel (<code class="rounded bg-black/5 px-1 font-mono text-xs">.xlsx</code>), Word (<code class="rounded bg-black/5 px-1 font-mono text-xs">.docx</code>), PowerPoint (<code class="rounded bg-black/5 px-1 font-mono text-xs">.pptx</code>), <code class="rounded bg-black/5 px-1 font-mono text-xs">.rtf</code>, <code class="rounded bg-black/5 px-1 font-mono text-xs">.eml</code>, 30+ code languages, and screenshots. Multimodal adds <code class="rounded bg-black/5 px-1 font-mono text-xs">.pages</code>, raw photos, audio, and video (<a href="./supported-files/" class="text-[#0071e3] hover:underline">full format matrix</a>).
+              </p>
+            </details>
+            <details class="group px-5 py-4">
+              <summary class="flex cursor-pointer list-none items-center gap-2.5 text-[14px] font-semibold text-[#1d1d1f]">
+                <i data-lucide="chevron-right" class="h-4 w-4 text-[#86868b] transition group-open:rotate-90"></i>
+                <span>What search operators and Spotlight utilities are built in?</span>
+              </summary>
+              <p class="mt-2.5 pl-6 text-[13px] leading-relaxed text-[#6e6e73]">
+                Filter with <code class="rounded bg-black/5 px-1 font-mono text-xs">kind:</code>, <code class="rounded bg-black/5 px-1 font-mono text-xs">in:</code>, <code class="rounded bg-black/5 px-1 font-mono text-xs">after:YYYY-MM-DD</code>, and quoted exact phrases, or launch apps, calculate math &amp; unit conversions, run system commands, and search clipboard history with <code class="rounded bg-black/5 px-1 font-mono text-xs">cb</code> (<a href="./search-queries/" class="text-[#0071e3] hover:underline">query guide</a>).
+              </p>
+            </details>
+            <details class="group px-5 py-4">
+              <summary class="flex cursor-pointer list-none items-center gap-2.5 text-[14px] font-semibold text-[#1d1d1f]">
+                <i data-lucide="chevron-right" class="h-4 w-4 text-[#86868b] transition group-open:rotate-90"></i>
+                <span>Why does macOS ask to Right-click &rarr; Open on first launch?</span>
+              </summary>
+              <p class="mt-2.5 pl-6 text-[13px] leading-relaxed text-[#6e6e73]">
+                The free <code class="rounded bg-black/5 px-1 font-mono text-xs">Aether-Apple-Native.dmg</code> is ad-hoc signed. Community sponsorships via <a href="https://buymeacoffee.com/varadaraj2f" target="_blank" rel="noopener noreferrer" class="text-[#0071e3] hover:underline">Buy Me a Coffee</a> go toward the Apple Developer Program ($99/year) for official notarization, Mac App Store distribution, and a dedicated Aether domain (<a href="./support/" class="text-[#0071e3] hover:underline">learn more</a>).
+              </p>
+            </details>
+            <details class="group px-5 py-4">
+              <summary class="flex cursor-pointer list-none items-center gap-2.5 text-[14px] font-semibold text-[#1d1d1f]">
+                <i data-lucide="chevron-right" class="h-4 w-4 text-[#86868b] transition group-open:rotate-90"></i>
+                <span>How much storage and memory does Aether use?</span>
+              </summary>
+              <p class="mt-2.5 pl-6 text-[13px] leading-relaxed text-[#6e6e73]">
+                <strong class="text-[#1d1d1f]">Apple Native</strong> is ~3.3 MB and uses built-in macOS frameworks + SQLite FTS5. <strong class="text-[#1d1d1f]">Multimodal</strong> downloads Google EmbeddingGemma 2 (~1.5 GB) once into your local Hugging Face cache.
+              </p>
+            </details>
           </div>
         </div>
       </section>
@@ -664,10 +781,13 @@
     <footer class="border-t border-black/[0.06] py-8">
       <div class="mx-auto flex max-w-5xl flex-col items-start justify-between gap-4 px-4 text-xs text-[#6e6e73] sm:flex-row sm:items-center sm:px-6 lg:px-8">
         <p><span class="font-semibold text-[#1d1d1f]">Aether</span> · MIT Open Source · Built by <a href="https://varada.me" class="underline underline-offset-2 hover:text-[#1d1d1f]" rel="noopener noreferrer">Varada</a></p>
-        <div class="flex gap-5">
-          <a href="https://github.com/varadaraj772/Aether" class="hover:text-[#1d1d1f]" rel="noopener noreferrer">GitHub</a>
+        <div class="flex flex-wrap gap-5">
+          <a href="./supported-files/" class="hover:text-[#1d1d1f]">Supported Files</a>
+          <a href="./search-queries/" class="hover:text-[#1d1d1f]">Search Queries</a>
+          <a href="./support/" class="hover:text-[#1d1d1f]">Sponsor</a>
+          <a href="https://buymeacoffee.com/varadaraj2f" target="_blank" rel="noopener noreferrer" class="hover:text-[#1d1d1f]">Buy Me a Coffee</a>
+          <a href="https://github.com/varadaraj772/Aether" target="_blank" rel="noopener noreferrer" class="hover:text-[#1d1d1f]">GitHub</a>
           <a href="mailto:varadaraj277@gmail.com" class="hover:text-[#1d1d1f]">Email</a>
-          <a href="https://aether.varada.me" class="hover:text-[#1d1d1f]">aether.varada.me</a>
         </div>
       </div>
     </footer>

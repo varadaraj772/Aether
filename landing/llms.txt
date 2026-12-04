@@ -4,27 +4,22 @@
 
 Aether indexes folders on your Mac locally so you can search by meaning, keywords, or filename without uploading files to any cloud service.
 
+## Documentation Pages
+
+- [Supported File Formats](https://aether.varada.me/supported-files/): Full matrix for PDF (with OCR), XLSX, DOCX, PPTX, RTF, EML, 30+ code languages, images, audio, and video.
+- [Search Queries & Utilities](https://aether.varada.me/search-queries/): Natural-language queries, `kind:`, `in:`, `after:YYYY-MM-DD`, `"exact phrase"`, math/unit converter, app launcher, and clipboard history (`cb`).
+- [Sponsor & Mac App Store Goal](https://aether.varada.me/support/): Support Apple Developer Program notarization and Mac App Store distribution via Buy Me a Coffee.
+- [Full LLMs Reference](https://aether.varada.me/llms-full.txt): Complete technical specification for AI search engines.
+
 ## Editions
 
-- **Aether Multimodal**: Powered by Google `EmbeddingGemma 2` (`google/embeddinggemma-2`) and LanceDB. Searches text, code, PDFs, Office documents, `.pages`, images, audio, and video in one shared 768-dimensional vector space. Supports cross-modal related files and near-duplicate detection. Requires Python 3.10+ and ~2 GB model cache.
-- **Aether Apple Native**: 100% SwiftUI and built-in Apple frameworks (`NLEmbedding`, SQLite FTS5, `PDFKit`, Apple `Vision` OCR, `CryptoKit` SHA-256). Distributed as a ~3.3 MB unsigned `.dmg` with zero Python dependencies and instant startup.
-
-## Key Features
-
-- Hybrid Reciprocal Rank Fusion (RRF) combining semantic similarity with FTS5 lexical, filename, path, and recency signals.
-- Search operators: `kind:`, `in:`, `after:YYYY-MM-DD`, and `"exact phrase"`.
-- Menu-bar agent mode (`LSUIElement`) with customizable global hotkey (`Cmd+Shift+Space`, `Option+Space`, `Control+Space`, `Cmd+Option+Space`) and Launch at Login.
-- Built-in macOS app launching, safe inline math calculator & unit converter, system commands, and local SQLite clipboard history (`cb <query>`).
-- Native 3-pane `NavigationSplitView` workspace (`Cmd+Return`) with `.searchable` toolbar, preview, and Quick Look (`Space`).
-- On-device OCR for scanned PDFs and images (Apple Vision in Apple Native; RapidOCR in Multimodal).
-- Related-file discovery and exact SHA-256 duplicate detection.
-- Configurable exclude rules (`node_modules`, `.git`, etc.) and optional live folder sync.
-- 100% local: no account, no telemetry SDK, no cloud sync. Index data is stored in `~/.aether`.
+- **Aether Multimodal**: Powered by Google `EmbeddingGemma 2` (`google/embeddinggemma-2`) and LanceDB. Searches text, code, PDFs, Office documents (`.docx`, `.xlsx`, `.pptx`), `.pages`, images, audio, and video in one shared 768-dimensional vector space.
+- **Aether Apple Native**: 100% SwiftUI and built-in Apple frameworks (`NLEmbedding`, SQLite FTS5, `PDFKit`, Apple `Vision` OCR, `CryptoKit` SHA-256). Distributed as a ~3.3 MB `.dmg` with zero Python dependencies and instant startup.
 
 ## Links
 
 - Website: https://aether.varada.me/
 - GitHub Repository: https://github.com/varadaraj772/Aether
 - Apple Native DMG: https://github.com/varadaraj772/Aether/releases/latest/download/Aether-Apple-Native.dmg
-- Multimodal Setup Guide: https://github.com/varadaraj772/Aether#quick-start
+- Buy Me a Coffee: https://buymeacoffee.com/varadaraj2f
 - License: MIT
