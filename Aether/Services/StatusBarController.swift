@@ -40,6 +40,9 @@ final class StatusBarController: NSObject {
     menu.addItem(menuItem("Show Launcher", action: #selector(showLauncher)))
     menu.addItem(menuItem("Open Workspace", action: #selector(openWorkspace)))
     menu.addItem(menuItem("Find Duplicates", action: #selector(findDuplicates)))
+    let settings = menuItem("Settings…", action: #selector(openSettings))
+    settings.keyEquivalent = ","
+    menu.addItem(settings)
     menu.addItem(.separator())
     let quit = menuItem("Quit Aether", action: #selector(quitApp))
     quit.keyEquivalent = "q"
@@ -71,16 +74,17 @@ final class StatusBarController: NSObject {
   }
 
   @objc private func openWorkspace() {
-    NSApp.activate(ignoringOtherApps: true)
     appState?.openWorkspace()
-    NSApp.windows.first(where: { $0.canBecomeMain })?.makeKeyAndOrderFront(nil)
   }
 
   @objc private func findDuplicates() {
-    NSApp.activate(ignoringOtherApps: true)
     appState?.openWorkspace()
-    NSApp.windows.first(where: { $0.canBecomeMain })?.makeKeyAndOrderFront(nil)
     Task { await appState?.loadDuplicates() }
+  }
+
+  @objc private func openSettings() {
+    NSApp.activate(ignoringOtherApps: true)
+    NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil)
   }
 
   @objc private func quitApp() {

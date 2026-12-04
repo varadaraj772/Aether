@@ -3,30 +3,23 @@ import SwiftUI
 struct LauncherView: View {
   @EnvironmentObject private var appState: AppState
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.openSettings) private var openSettings
   @FocusState private var focused: Bool
 
   private let cardWidth: CGFloat = 660
   private let cardTopInset: CGFloat = 128
 
   var body: some View {
-    ZStack {
-      // Tap outside the card to dismiss; dimming is the window backgroundColor.
-      Color.clear
-        .contentShape(Rectangle())
-        .ignoresSafeArea()
-        .onTapGesture { dismissLauncher() }
-
-      VStack(spacing: 0) {
-        Spacer().frame(height: cardTopInset)
-
-        launcherCard
-          .frame(width: cardWidth)
-
-        Spacer()
-      }
+    VStack(spacing: 0) {
+      launcherCard
+        .frame(width: cardWidth)
+      Spacer(minLength: 0)
     }
-    .frame(maxWidth: .infinity, maxHeight: .infinity)
+    .frame(width: cardWidth, height: 460, alignment: .top)
+    .padding(20)
+    .frame(width: 700, height: 500, alignment: .top)
     .background(Color.clear)
+    .ignoresSafeArea()
     .onAppear { focusSearchField() }
     .onChange(of: appState.searchFocusGeneration) { _, _ in
       focusSearchField()
@@ -119,6 +112,13 @@ struct LauncherView: View {
         Button("Open workspace") { appState.openWorkspace() }
         Button("Find duplicates") { Task { await appState.loadDuplicates() } }
         Button("Privacy") { appState.showPrivacySheet = true }
+        Button("Settings…") {
+          NSApp.activate(ignoringOtherApps: true)
+          openSettings()
+        }
+        Divider()
+        Button("Close launcher") { dismissLauncher() }
+        Button("Quit Aether") { NSApp.terminate(nil) }
       } label: {
         Image(systemName: "ellipsis.circle")
           .font(.system(size: 15))
@@ -639,14 +639,14 @@ struct LauncherView: View {
 
   private func focusSearchField() {
     Task { @MainActor in
-      NSApp.activate(ignoringOtherApps: true)
-      try? await Task.sleep(for: .milliseconds(50))
+      focused = false
+      try? await Task.sleep(for: .milliseconds(60))
       focused = true
     }
   }
 
   private func dismissLauncher() {
-    NSApp.keyWindow?.orderOut(nil)
+    appState.hideLauncher()
   }
 }
 

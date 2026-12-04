@@ -5,19 +5,12 @@ struct ContentView: View {
 
   var body: some View {
     ZStack {
-      WindowConfigurator(appMode: appState.appMode, isDark: appState.isDark)
-
-      Group {
-        switch appState.appMode {
-        case .launcher:
-          LauncherView()
-            .containerBackground(.clear, for: .window)
-        case .workspace:
-          WorkspaceView()
-        }
+      WorkspaceWindowConfigurator(appMode: appState.appMode) { window in
+        appState.registerWorkspaceWindow(window)
       }
+
+      WorkspaceView()
     }
-    .background(Color.clear)
     .alert(
       "Error",
       isPresented: Binding(
@@ -35,11 +28,9 @@ struct ContentView: View {
     }
     .onAppear {
       Task { @MainActor in
-        NSApp.activate(ignoringOtherApps: true)
         appState.bootstrap()
         if appState.appMode == .launcher {
-          appState.prepareLauncherWindow()
-          appState.requestSearchFocus()
+          appState.openLauncher(preserveSession: true)
         }
       }
     }
@@ -68,6 +59,7 @@ struct ContentView: View {
 
 struct WorkspaceView: View {
   @EnvironmentObject private var appState: AppState
+  @Environment(\.openSettings) private var openSettings
   @State private var isDropTargeted = false
 
   var body: some View {
@@ -140,6 +132,10 @@ struct WorkspaceView: View {
           Divider()
           Button("Find Duplicates") { Task { await appState.loadDuplicates() } }
           Button("Privacy") { appState.showPrivacySheet = true }
+          Button("Settings…") {
+            NSApp.activate(ignoringOtherApps: true)
+            openSettings()
+          }
           if !appState.backendReady && !appState.isStartingBackend {
             Divider()
             Button("Retry Backend") { Task { await appState.recoverBackend() } }

@@ -50,6 +50,7 @@ actor BackendClient {
 
   func startIfNeeded() throws {
     if process?.isRunning == true { return }
+    intentionalStop = false
 
     guard let paths = BackendLocator.locate() else {
       throw BackendError.processUnavailable
@@ -107,6 +108,7 @@ actor BackendClient {
     try? inputPipe?.fileHandleForWriting.close()
     if let process, process.isRunning {
       let pid = process.processIdentifier
+      process.terminationHandler = nil
       process.terminate()
       DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + 0.6) {
         if process.isRunning {
@@ -120,7 +122,6 @@ actor BackendClient {
     errorPipe = nil
     buffer = ""
     recentStderr = ""
-    intentionalStop = false
   }
 
   func request<T: Decodable>(_ cmd: String, args: [String: Any] = [:], as type: T.Type = T.self) async throws -> T {

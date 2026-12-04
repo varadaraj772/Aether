@@ -68,6 +68,12 @@ final class AppState: ObservableObject {
   private var indexSession = 0
   /// True while an index job is outstanding (survives brief isIndexing clears on crash).
   private var indexInFlight = false
+  private var isRecoveringBackend = false
+  private var launcherPanel: LauncherPanel?
+  private weak var workspaceWindowRef: NSWindow?
+  nonisolated(unsafe) private var escMonitor: Any?
+  nonisolated(unsafe) private var resignKeyObserver: NSObjectProtocol?
+  nonisolated(unsafe) private var spaceChangeObserver: NSObjectProtocol?
   private static let recentOpenedPathsKey = "recentOpenedPaths"
   private static let recentOpenedItemsKey = "recentOpenedItems"
   private static let maxRecentOpenedItems = 100
@@ -81,6 +87,62 @@ final class AppState: ObservableObject {
         }
       }
       .store(in: &cancellables)
+
+    escMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+      guard event.keyCode == 53 else { return event }
+      if let keyWindow = NSApp.keyWindow,
+         keyWindow.isSheet || keyWindow.title.localizedCaseInsensitiveContains("settings")
+      {
+        return event
+      }
+      Task { @MainActor [weak self] in
+        guard let self else { return }
+        if self.isQuickLookOpen {
+          self.closeQuickLook()
+        } else if self.appMode == .workspace {
+          self.openLauncher()
+        } else {
+          self.hideLauncher()
+        }
+      }
+      return nil
+    }
+
+    resignKeyObserver = NotificationCenter.default.addObserver(
+      forName: NSWindow.didResignKeyNotification,
+      object: nil,
+      queue: .main
+    ) { [weak self] note in
+      Task { @MainActor [weak self] in
+        guard let self, self.appMode == .launcher else { return }
+        guard !self.showPrivacySheet, !self.showDuplicateSheet, !self.showOnboarding else { return }
+        guard let win = note.object as? NSWindow, win === self.launcherPanel else { return }
+        self.hideLauncher()
+      }
+    }
+
+    spaceChangeObserver = NSWorkspace.shared.notificationCenter.addObserver(
+      forName: NSWorkspace.activeSpaceDidChangeNotification,
+      object: nil,
+      queue: .main
+    ) { [weak self] _ in
+      Task { @MainActor [weak self] in
+        guard let self, self.appMode == .launcher else { return }
+        self.hideLauncher()
+      }
+    }
+  }
+
+  deinit {
+    if let escMonitor {
+      NSEvent.removeMonitor(escMonitor)
+    }
+    if let resignKeyObserver {
+      NotificationCenter.default.removeObserver(resignKeyObserver)
+    }
+    if let spaceChangeObserver {
+      NSWorkspace.shared.notificationCenter.removeObserver(spaceChangeObserver)
+    }
   }
 
   private var recentOpenedItems: [RecentOpenedItem] {
@@ -367,7 +429,9 @@ final class AppState: ObservableObject {
   }
 
   func recoverBackend() async {
-    guard didBootstrap else { return }
+    guard didBootstrap, !isRecoveringBackend else { return }
+    isRecoveringBackend = true
+    defer { isRecoveringBackend = false }
     let wasIndexing = isIndexing || indexInFlight
     backendReady = false
     searchReady = false
@@ -420,36 +484,65 @@ final class AppState: ObservableObject {
     colors = ThemeColors.palette(isDark: isDark)
   }
 
+  private var workspaceWindow: NSWindow? {
+    if let workspaceWindowRef { return workspaceWindowRef }
+    return NSApp.windows.first { w in
+      !(w is NSPanel)
+        && w.className != "NSStatusBarWindow"
+        && !w.title.localizedCaseInsensitiveContains("settings")
+        && w.canBecomeMain
+    }
+  }
+
+  func registerWorkspaceWindow(_ window: NSWindow) {
+    workspaceWindowRef = window
+  }
+
+  private func ensureLauncherPanel() -> LauncherPanel {
+    if let launcherPanel { return launcherPanel }
+    let panel = LauncherPanel(contentRect: NSRect(x: 0, y: 0, width: 700, height: 500), appState: self)
+    panel.onCancel = { [weak self] in
+      self?.hideLauncher()
+    }
+    launcherPanel = panel
+    return panel
+  }
+
+  private func positionLauncherPanel(_ panel: LauncherPanel) {
+    let screen = (workspaceWindow?.screen ?? NSScreen.main)?.visibleFrame
+    guard let screenFrame = screen else { return }
+    let width: CGFloat = 700
+    let height: CGFloat = 500
+    let x = screenFrame.midX - width / 2
+    let y = screenFrame.maxY - 108 - height
+    panel.setFrame(NSRect(x: x, y: y, width: width, height: height), display: false)
+  }
+
   func requestSearchFocus() {
     NSApp.activate(ignoringOtherApps: true)
-    NSApp.windows.first(where: { $0.canBecomeMain })?.makeKeyAndOrderFront(nil)
+    launcherPanel?.makeKeyAndOrderFront(nil)
     searchFocusGeneration += 1
   }
 
   func toggleWindow() {
-    guard let window = NSApp.windows.first(where: { $0.canBecomeMain }) else { return }
-    if window.isVisible, NSApp.isActive, window.isKeyWindow {
-      if appMode == .workspace {
-        openLauncher()
-      } else {
-        window.orderOut(nil)
-      }
+    if appMode == .workspace, workspaceWindow?.isVisible == true, NSApp.isActive {
+      openLauncher()
+    } else if launcherPanel?.isVisible == true {
+      hideLauncher()
     } else {
-      appMode = .launcher
-      launcherSelectionIndex = 0
-      resetLauncherSession()
-      resizeWindow(for: .launcher)
-      NSApp.activate(ignoringOtherApps: true)
-      window.makeKeyAndOrderFront(nil)
-      requestSearchFocus()
+      openLauncher(preserveSession: false)
     }
   }
 
   func openWorkspace() {
+    hideLauncher()
     appMode = .workspace
     NSApp.activate(ignoringOtherApps: true)
-    scheduleWindowResize(for: .workspace)
-    NSApp.windows.first(where: { $0.canBecomeMain })?.makeKeyAndOrderFront(nil)
+    if let window = workspaceWindow {
+      window.setContentSize(NSSize(width: 1280, height: 820))
+      window.center()
+      window.makeKeyAndOrderFront(nil)
+    }
     let trimmed = searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
     if trimmed.count >= 2, results.isEmpty {
       runSearch(trimmed)
@@ -458,18 +551,26 @@ final class AppState: ObservableObject {
 
   func openLauncher(preserveSession: Bool = true) {
     quickLookPreview.close()
+    workspaceWindow?.orderOut(nil)
     appMode = .launcher
     if !preserveSession {
       resetLauncherSession()
       launcherSelectionIndex = 0
     }
-    resizeWindow(for: .launcher)
-    NSApp.windows.first(where: { $0.canBecomeMain })?.makeKeyAndOrderFront(nil)
+    let panel = ensureLauncherPanel()
+    positionLauncherPanel(panel)
+    NSApp.activate(ignoringOtherApps: true)
+    panel.makeKeyAndOrderFront(nil)
     requestSearchFocus()
   }
 
   func prepareLauncherWindow() {
-    resizeWindow(for: .launcher)
+    openLauncher(preserveSession: true)
+  }
+
+  func hideLauncher() {
+    quickLookPreview.close()
+    launcherPanel?.orderOut(nil)
   }
 
   func resetLauncherSession() {
@@ -478,26 +579,8 @@ final class AppState: ObservableObject {
     clearSearchResults()
   }
 
-  private func scheduleWindowResize(for mode: AppMode) {
-    DispatchQueue.main.async {
-      self.resizeWindow(for: mode)
-    }
-  }
-
-  private func resizeWindow(for mode: AppMode) {
-    guard let window = NSApp.windows.first(where: { $0.canBecomeMain }) else { return }
-    if mode == .launcher {
-      if let frame = (window.screen ?? NSScreen.main)?.visibleFrame {
-        window.setFrame(frame, display: true)
-      }
-    } else {
-      window.setContentSize(NSSize(width: 1280, height: 820))
-      window.center()
-    }
-  }
-
   func dismissLauncher() {
-    NSApp.keyWindow?.orderOut(nil)
+    hideLauncher()
   }
 
   private func clearSearchResults() {
@@ -1018,6 +1101,7 @@ final class AppState: ObservableObject {
     useMultimodalBackend = enabled
     UserDefaults.standard.set(enabled, forKey: "useMultimodalBackend")
     backendError = nil
+    resetIndexProgressState(cancelPolling: true)
 
     if enabled && !BackendLocator.isMultimodalVenvInstalled {
       // Keep native engine active until multimodal runtime is downloaded.

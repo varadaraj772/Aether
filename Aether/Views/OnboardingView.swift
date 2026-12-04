@@ -249,8 +249,13 @@ struct SettingsView: View {
             systemImage: "checkmark.circle.fill"
           )
           .foregroundStyle(.green)
-        } else if appState.isStartingBackend {
-          Label(appState.statusMessage, systemImage: "arrow.triangle.2.circlepath")
+        } else if appState.isStartingBackend || (appState.backendReady && !appState.searchReady && appState.backendError == nil) {
+          HStack(spacing: 8) {
+            ProgressView().controlSize(.small)
+            Text(appState.statusMessage)
+              .font(.caption)
+              .foregroundStyle(.secondary)
+          }
         } else {
           Label("Backend unavailable", systemImage: "exclamationmark.triangle.fill")
             .foregroundStyle(.orange)

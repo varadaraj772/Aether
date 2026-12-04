@@ -16,11 +16,13 @@ struct AetherApp: App {
       CommandMenu("Search") {
         Button("Toggle Launcher") { appState.toggleWindow() }
           .keyboardShortcut(" ", modifiers: [.command, .shift])
-        Button("Back to Launcher") {
+        Button("Back to Launcher / Close") {
           if appState.isQuickLookOpen {
             appState.closeQuickLook()
-          } else {
+          } else if appState.appMode == .workspace {
             appState.openLauncher()
+          } else {
+            appState.hideLauncher()
           }
         }
           .keyboardShortcut(.escape, modifiers: [])
