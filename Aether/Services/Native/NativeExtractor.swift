@@ -258,7 +258,7 @@ enum NativeExtractor {
     private static func listZipEntries(zipPath: String) -> [String] {
         let proc = Process()
         proc.executableURL = URL(fileURLWithPath: "/usr/bin/unzip")
-        proc.arguments = ["-P", "", "-Z1", zipPath]
+        proc.arguments = ["-Z1", zipPath]
         proc.standardInput = FileHandle.nullDevice
         let pipe = Pipe()
         proc.standardOutput = pipe
@@ -273,7 +273,7 @@ enum NativeExtractor {
     private static func unzipEntry(zipPath: String, entry: String) -> Data? {
         let proc = Process()
         proc.executableURL = URL(fileURLWithPath: "/usr/bin/unzip")
-        proc.arguments = ["-P", "", "-p", zipPath, entry]
+        proc.arguments = ["-p", zipPath, entry]
         proc.standardInput = FileHandle.nullDevice
         let pipe = Pipe()
         proc.standardOutput = pipe
