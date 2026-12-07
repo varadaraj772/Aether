@@ -69,6 +69,7 @@ final class AppState: ObservableObject {
   /// True while an index job is outstanding (survives brief isIndexing clears on crash).
   private var indexInFlight = false
   private var isRecoveringBackend = false
+  private var engineSwitchGeneration = 0
   private var launcherPanel: LauncherPanel?
   private weak var workspaceWindowRef: NSWindow?
   nonisolated(unsafe) private var escMonitor: Any?
@@ -509,7 +510,9 @@ final class AppState: ObservableObject {
   }
 
   private func positionLauncherPanel(_ panel: LauncherPanel) {
-    let screen = (workspaceWindow?.screen ?? NSScreen.main)?.visibleFrame
+    let mouseLocation = NSEvent.mouseLocation
+    let cursorScreen = NSScreen.screens.first { NSMouseInRect(mouseLocation, $0.frame, false) }
+    let screen = (cursorScreen ?? workspaceWindow?.screen ?? NSScreen.main)?.visibleFrame
     guard let screenFrame = screen else { return }
     let width: CGFloat = 700
     let height: CGFloat = 500
@@ -537,6 +540,7 @@ final class AppState: ObservableObject {
   func openWorkspace() {
     hideLauncher()
     appMode = .workspace
+    NSApp.setActivationPolicy(.regular)
     NSApp.activate(ignoringOtherApps: true)
     if let window = workspaceWindow {
       window.setContentSize(NSSize(width: 1280, height: 820))
@@ -553,6 +557,7 @@ final class AppState: ObservableObject {
     quickLookPreview.close()
     workspaceWindow?.orderOut(nil)
     appMode = .launcher
+    NSApp.setActivationPolicy(.accessory)
     if !preserveSession {
       resetLauncherSession()
       launcherSelectionIndex = 0
@@ -571,6 +576,9 @@ final class AppState: ObservableObject {
   func hideLauncher() {
     quickLookPreview.close()
     launcherPanel?.orderOut(nil)
+    if appMode == .launcher, workspaceWindow?.isVisible != true {
+      NSApp.setActivationPolicy(.accessory)
+    }
   }
 
   func resetLauncherSession() {
@@ -765,7 +773,7 @@ final class AppState: ObservableObject {
   func deleteRecentSearch(_ query: String) {
     folderStore.removeRecentSearchLocally(query)
     Task {
-      struct RecentResponse: Decodable {
+      nonisolated struct RecentResponse: Decodable {
         let searches: [String]
       }
       do {
@@ -867,7 +875,7 @@ final class AppState: ObservableObject {
 
   private func loadPreview(for path: String, fallbackContent: String) async {
     do {
-      struct PreviewResponse: Decodable { let content: String }
+      nonisolated struct PreviewResponse: Decodable { let content: String }
       let response: PreviewResponse = try await backend.requestValue("preview", args: ["path": path])
       previewContent = response.content
     } catch {
@@ -1074,7 +1082,7 @@ final class AppState: ObservableObject {
   }
 
   private func completeModelWarmup() async {
-    struct WarmupResponse: Decodable {
+    nonisolated struct WarmupResponse: Decodable {
       let ready: Bool
       let cached: Bool?
     }
@@ -1098,6 +1106,8 @@ final class AppState: ObservableObject {
   }
 
   func setMultimodalBackendEnabled(_ enabled: Bool) async {
+    engineSwitchGeneration += 1
+    let generation = engineSwitchGeneration
     useMultimodalBackend = enabled
     UserDefaults.standard.set(enabled, forKey: "useMultimodalBackend")
     backendError = nil
@@ -1110,8 +1120,17 @@ final class AppState: ObservableObject {
     }
 
     await backend.setUseMultimodal(enabled)
+    guard generation == engineSwitchGeneration else { return }
     await startBackend(warmupInBackground: true)
+    guard generation == engineSwitchGeneration else { return }
     await refreshAllFolderStats()
+    if autoIndexOnLaunch {
+      await waitForSearchReady(timeoutSeconds: 300)
+      guard generation == engineSwitchGeneration else { return }
+      if searchReady {
+        await indexMissingFolders()
+      }
+    }
   }
 
   func installAndEnableMultimodalBackend() async {
@@ -1191,7 +1210,7 @@ final class AppState: ObservableObject {
   }
 
   private func refreshConfigFromBackend() async {
-    struct ConfigResponse: Decodable {
+    nonisolated struct ConfigResponse: Decodable {
       let folders: [String]
       let recentSearches: [String]
       let savedSearches: [SavedSearch]
@@ -1232,14 +1251,14 @@ final class AppState: ObservableObject {
   }
 
   private func refreshRecentSearchesFromBackend() async {
-    struct RecentResponse: Decodable { let searches: [String] }
+    nonisolated struct RecentResponse: Decodable { let searches: [String] }
     if let response: RecentResponse = try? await backend.requestValue("recent_searches") {
       folderStore.applyRecentSearches(response.searches)
     }
   }
 
   private func refreshSavedSearchesFromBackend() async {
-    struct SavedResponse: Decodable { let searches: [SavedSearch] }
+    nonisolated struct SavedResponse: Decodable { let searches: [SavedSearch] }
     if let response: SavedResponse = try? await backend.requestValue("saved_searches") {
       folderStore.applySavedSearches(response.searches)
     }
@@ -1264,7 +1283,7 @@ final class AppState: ObservableObject {
   private func indexMissingFolders() async {
     var missing: [String] = []
     for folder in folderStore.folders where FileManager.default.fileExists(atPath: folder) {
-      struct IndexedResponse: Decodable { let indexed: Bool }
+      nonisolated struct IndexedResponse: Decodable { let indexed: Bool }
       if let response: IndexedResponse = try? await backend.requestValue("folder_is_indexed", args: ["folder": folder]),
          !response.indexed
       {
@@ -1275,7 +1294,7 @@ final class AppState: ObservableObject {
     indexFolders(missing, force: false, showStatus: false)
   }
 
-  private struct AsyncIndexAck: Decodable {
+  nonisolated private struct AsyncIndexAck: Decodable {
     let started: Bool
     let isAsync: Bool?
 
@@ -1285,7 +1304,7 @@ final class AppState: ObservableObject {
     }
   }
 
-  private struct IndexStatusResponse: Decodable {
+  nonisolated private struct IndexStatusResponse: Decodable {
     let active: Bool
     let done: Bool
     let result: IndexStats?

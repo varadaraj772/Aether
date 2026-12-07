@@ -317,4 +317,31 @@ final class AetherTests: XCTestCase {
         XCTAssertFalse(stats.indexed)
         XCTAssertEqual(stats.fileCount, 0)
     }
+
+    // MARK: - LauncherPanel & BackendRouter
+
+    @MainActor
+    func testLauncherPanelWindowTraitsAndCancelCallback() {
+        let panel = LauncherPanel(contentRect: NSRect(x: 0, y: 0, width: 700, height: 500))
+        XCTAssertTrue(panel.canBecomeKey)
+        XCTAssertFalse(panel.canBecomeMain)
+        XCTAssertTrue(panel.styleMask.contains(.borderless))
+        XCTAssertTrue(panel.styleMask.contains(.nonactivatingPanel))
+        XCTAssertFalse(panel.styleMask.contains(.titled))
+        XCTAssertTrue(panel.collectionBehavior.contains(.transient))
+        XCTAssertTrue(panel.collectionBehavior.contains(.canJoinAllSpaces))
+
+        var cancelled = false
+        panel.onCancel = { cancelled = true }
+        panel.cancelOperation(nil)
+        XCTAssertTrue(cancelled)
+    }
+
+    func testBackendRouterNativePing() async throws {
+        await BackendRouter.shared.setUseMultimodal(false)
+        let useMultimodal = await BackendRouter.shared.useMultimodal
+        XCTAssertFalse(useMultimodal)
+        let ping: [String: Bool] = try await BackendRouter.shared.request("ping")
+        XCTAssertEqual(ping["ok"], true)
+    }
 }
