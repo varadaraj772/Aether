@@ -4,12 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <title>Supported File Formats: PDF, XLSX, Code, Images, Audio &amp; Video | Aether</title>
-    <meta name="description" content="Complete list of file formats supported by Aether on macOS: PDF (with OCR), DOCX, XLSX, PPTX, RTF, EML, 30+ code languages, images, audio, and video across Apple Native and Multimodal editions." />
-    <meta name="keywords" content="Aether supported files, macOS search xlsx pdf docx, Apple Vision OCR PDF search, EmbeddingGemma 2 audio video image search, local code search Mac" />
+    <title>Supported File Formats: Offline PDF OCR, XLSX, Code, Images, Audio &amp; Video | Aether</title>
+    <meta name="description" content="Complete format matrix for Aether on macOS: offline scanned PDF OCR search, Excel (.xlsx), Word (.docx), PowerPoint (.pptx), EML, 30+ code languages, images, audio, and video across Apple Native and Multimodal editions." />
+    <meta name="keywords" content="Aether supported files, offline PDF OCR search Mac, search inside Excel xlsx Word docx Mac, Finder search alternative, Apple Vision OCR PDF search, EmbeddingGemma 2 audio video image search, local code search Mac, local multimodal search macOS" />
     <meta name="author" content="Varada" />
     <link rel="author" href="https://varada.me" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <meta name="theme-color" content="#f5f5f7" />
     <link rel="canonical" href="https://aether.varada.me/supported-files/" />
     <link rel="alternate" type="text/plain" href="https://aether.varada.me/llms.txt" title="LLMs.txt summary for AI search" />
@@ -44,8 +45,11 @@
           "headline": "Supported File Formats in Aether for macOS",
           "description": "Format compatibility matrix for Aether Apple Native and Aether Multimodal (Google EmbeddingGemma 2).",
           "url": "https://aether.varada.me/supported-files/",
-          "dateModified": "2026-12-04",
+          "image": "https://aether.varada.me/og-image.png",
+          "datePublished": "2026-07-01",
+          "dateModified": "2026-12-08",
           "author": { "@type": "Person", "name": "Varada", "url": "https://varada.me" },
+          "publisher": { "@type": "Person", "name": "Varada", "url": "https://varada.me" },
           "about": { "@type": "SoftwareApplication", "name": "Aether", "operatingSystem": "macOS" }
         },
         {
@@ -63,7 +67,15 @@
               "name": "Does Aether search inside Excel (.xlsx), Word (.docx), and PowerPoint (.pptx) files?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Yes. Both Aether Apple Native and Aether Multimodal extract and index text from .xlsx spreadsheets, .docx documents, .pptx slide decks, .rtf files, and .eml emails locally."
+                "text": "Yes. Both Aether Apple Native and Aether Multimodal extract and index text from .xlsx spreadsheets, .docx documents, .pptx slide decks, and .eml emails locally. Rich Text (.rtf) is currently supported by Apple Native."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Are LibreOffice (.odt, .ods) files supported?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Not yet. Aether currently indexes Microsoft Office (.docx, .xlsx, .pptx), PDF, RTF (Apple Native), Apple Pages (Multimodal), and 30+ plain-text and code formats."
               }
             },
             {
@@ -80,8 +92,10 @@
     }
     </script>
 
+    <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin />
+    <link rel="preconnect" href="https://unpkg.com" crossorigin />
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/lucide@latest" defer></script>
     <style>
       body {
         background-color: #f5f5f7;
@@ -210,6 +224,79 @@
           </section>
         </div>
 
+        <!-- Engine Comparison Table (SEO / AEO / GEO) -->
+        <section class="mt-10 rounded-2xl border border-black/10 bg-white p-6">
+          <h2 class="text-lg font-bold text-[#1d1d1f]">Apple Native vs. Aether Multimodal Format Support</h2>
+          <p class="mt-1.5 text-[13px] text-[#6e6e73]">
+            Quick comparison of what each local engine indexes on macOS:
+          </p>
+          <div class="mt-4 overflow-x-auto">
+            <table class="w-full border-collapse text-left text-[13px]">
+              <thead>
+                <tr class="border-b border-black/10 text-xs font-semibold uppercase tracking-wider text-[#6e6e73]">
+                  <th class="py-2.5 pr-4">Category</th>
+                  <th class="py-2.5 pr-4">Extensions</th>
+                  <th class="py-2.5 pr-4">Apple Native</th>
+                  <th class="py-2.5">Multimodal (EmbeddingGemma 2)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-black/[0.06] text-[#424245]">
+                <tr>
+                  <td class="py-2.5 pr-4 font-medium text-[#1d1d1f]">PDF &amp; Scanned Docs</td>
+                  <td class="py-2.5 pr-4 font-mono text-xs">.pdf</td>
+                  <td class="py-2.5 pr-4">Text + Apple Vision OCR</td>
+                  <td class="py-2.5">Text + OCR fallback</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 pr-4 font-medium text-[#1d1d1f]">Microsoft Office</td>
+                  <td class="py-2.5 pr-4 font-mono text-xs">.docx, .xlsx, .pptx</td>
+                  <td class="py-2.5 pr-4">Full text extraction</td>
+                  <td class="py-2.5">Full text extraction</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 pr-4 font-medium text-[#1d1d1f]">Rich Text &amp; Pages</td>
+                  <td class="py-2.5 pr-4 font-mono text-xs">.rtf, .pages</td>
+                  <td class="py-2.5 pr-4">.rtf supported</td>
+                  <td class="py-2.5">.pages supported</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 pr-4 font-medium text-[#1d1d1f]">Code &amp; Plain Text</td>
+                  <td class="py-2.5 pr-4 font-mono text-xs">.swift, .py, .ts, .md, .eml</td>
+                  <td class="py-2.5 pr-4">30+ languages + FTS5</td>
+                  <td class="py-2.5">30+ languages + 768-d vectors</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 pr-4 font-medium text-[#1d1d1f]">Images &amp; Screenshots</td>
+                  <td class="py-2.5 pr-4 font-mono text-xs">.png, .jpg, .webp, .heic</td>
+                  <td class="py-2.5 pr-4">On-device Vision OCR</td>
+                  <td class="py-2.5">Visual semantic embeddings</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 pr-4 font-medium text-[#1d1d1f]">Audio &amp; Video</td>
+                  <td class="py-2.5 pr-4 font-mono text-xs">.mp3, .wav, .mp4, .mov</td>
+                  <td class="py-2.5 pr-4">Not indexed</td>
+                  <td class="py-2.5">Full semantic indexing</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Format FAQ -->
+        <section class="mt-8 rounded-2xl border border-black/10 bg-white p-6">
+          <h2 class="text-lg font-bold text-[#1d1d1f]">Common Format Questions</h2>
+          <div class="mt-4 space-y-4 text-[13px] leading-relaxed text-[#424245]">
+            <div>
+              <h3 class="font-semibold text-[#1d1d1f]">Does Aether search inside Excel (.xlsx), Word (.docx), and PowerPoint (.pptx) files?</h3>
+              <p class="mt-1">Yes. Both Aether Apple Native and Aether Multimodal extract and index text from <code class="rounded bg-black/5 px-1 font-mono text-xs">.xlsx</code> spreadsheets, <code class="rounded bg-black/5 px-1 font-mono text-xs">.docx</code> documents, <code class="rounded bg-black/5 px-1 font-mono text-xs">.pptx</code> slide decks, and <code class="rounded bg-black/5 px-1 font-mono text-xs">.eml</code> emails locally.</p>
+            </div>
+            <div>
+              <h3 class="font-semibold text-[#1d1d1f]">Which file types require Aether Multimodal (EmbeddingGemma 2)?</h3>
+              <p class="mt-1">Apple Pages (<code class="rounded bg-black/5 px-1 font-mono text-xs">.pages</code>), visual semantic image search (beyond OCR text), and audio/video indexing (<code class="rounded bg-black/5 px-1 font-mono text-xs">.mp3</code>, <code class="rounded bg-black/5 px-1 font-mono text-xs">.wav</code>, <code class="rounded bg-black/5 px-1 font-mono text-xs">.m4a</code>, <code class="rounded bg-black/5 px-1 font-mono text-xs">.mp4</code>, <code class="rounded bg-black/5 px-1 font-mono text-xs">.mov</code>) require Aether Multimodal. Note that <code class="rounded bg-black/5 px-1 font-mono text-xs">.rtf</code> is currently supported by Apple Native, and LibreOffice (<code class="rounded bg-black/5 px-1 font-mono text-xs">.odt</code>, <code class="rounded bg-black/5 px-1 font-mono text-xs">.ods</code>) is not yet supported.</p>
+            </div>
+          </div>
+        </section>
+
         <div class="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-black/10 bg-white p-6">
           <div>
             <h2 class="text-base font-bold text-[#1d1d1f]">Ready to search your files?</h2>
@@ -236,6 +323,6 @@
       </div>
     </footer>
 
-    <script>if (window.lucide) { lucide.createIcons(); }</script>
+    <script>document.addEventListener('DOMContentLoaded', function () { if (window.lucide) { lucide.createIcons(); } });</script>
   </body>
 </html>

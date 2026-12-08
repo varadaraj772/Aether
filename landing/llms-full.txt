@@ -22,7 +22,7 @@
 - `.xlsx` (sheet names, cell values, shared strings)
 - `.docx` (Word paragraphs & XML text)
 - `.pptx` (slide text across all slides)
-- `.rtf`, `.eml` (rich text and email headers + body)
+- `.rtf` (Apple Native) and `.eml` (email headers + body)
 - `.pages` (Multimodal engine)
 
 ### Notes, Data & Code (30+ languages)
@@ -33,7 +33,7 @@
 - Images: `.png`, `.jpg`, `.jpeg`, `.webp`, `.heic`, `.gif`, `.bmp`, `.tif`, `.tiff` (Apple Vision OCR in Apple Native; native 768-d image embeddings + OCR in Multimodal)
 - Audio (Multimodal): `.mp3`, `.wav`, `.m4a`, `.flac`, `.aac`, `.ogg`
 - Video (Multimodal): `.mp4`, `.mov`, `.mkv`, `.webm`
-- Safety limits: empty files, binary NUL-byte streams, files >12 MB of raw text, and excluded directories (`node_modules`, `.git`, `.venv`, etc.) are skipped.
+- Safety limits: empty files, binary NUL-byte streams, files >10 MB of raw text, and excluded directories (`node_modules`, `.git`, `.venv`, etc.) are skipped.
 
 ## 3. Search Queries, Operators & Launcher Utilities
 

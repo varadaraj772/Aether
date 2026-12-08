@@ -4,8 +4,8 @@
   "description": "Local semantic file search for macOS. Private Spotlight alternative with on-device embeddings.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f4f1eb",
-  "theme_color": "#0e6a62",
+  "background_color": "#f5f5f7",
+  "theme_color": "#f5f5f7",
   "icons": [
     {
       "src": "./favicon-32.png",
@@ -15,11 +15,6 @@
     {
       "src": "./apple-touch-icon.png",
       "sizes": "180x180",
-      "type": "image/png"
-    },
-    {
-      "src": "./og-image.png",
-      "sizes": "512x512",
       "type": "image/png"
     }
   ]

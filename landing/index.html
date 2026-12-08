@@ -4,9 +4,9 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <title>Aether: Open-Source Spotlight Alternative &amp; Local AI File Search for Mac</title>
-    <meta name="description" content="A private, open-source macOS Spotlight alternative. Search inside PDFs, code, notes, screenshots, audio, and video by meaning, 100% offline on your Mac." />
-    <meta name="keywords" content="Aether Mac, macOS Spotlight alternative, local semantic file search, Google EmbeddingGemma 2, multimodal search Mac, private AI file search, offline document search macOS, Apple NLEmbedding search, SQLite FTS5 Mac" />
+    <title>Aether: Open-Source Spotlight Replacement &amp; Local AI File Search for Mac</title>
+    <meta name="description" content="A private, open-source macOS Spotlight and Finder search alternative for Apple Silicon and Intel Macs. Run local vector search inside scanned PDFs, Office docs, code, photos, audio, and video by meaning—100% offline." />
+    <meta name="keywords" content="Aether Mac, macOS Spotlight alternative, Spotlight replacement Mac, Finder search alternative, local AI file search Mac, Apple Silicon local semantic search, conceptual file search macOS, natural language file search, offline PDF OCR search Mac, local vector search Mac, Google EmbeddingGemma 2, local multimodal search Mac, private offline file search, Apple NLEmbedding, SQLite FTS5" />
     <meta name="author" content="Varada" />
     <link rel="author" href="https://varada.me" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
@@ -49,14 +49,28 @@
       "@context": "https://schema.org",
       "@graph": [
         {
+          "@type": "WebSite",
+          "@id": "https://aether.varada.me/#website",
+          "name": "Aether",
+          "url": "https://aether.varada.me/",
+          "description": "Private, local-first semantic and multimodal file search for macOS.",
+          "publisher": { "@type": "Person", "name": "Varada", "url": "https://varada.me" }
+        },
+        {
           "@type": "SoftwareApplication",
+          "@id": "https://aether.varada.me/#software",
           "name": "Aether",
           "applicationCategory": "UtilitiesApplication",
           "operatingSystem": "macOS",
           "license": "https://opensource.org/licenses/MIT",
           "url": "https://aether.varada.me/",
+          "image": "https://aether.varada.me/og-image.png",
           "downloadUrl": "https://github.com/varadaraj772/Aether/releases/latest/download/Aether-Apple-Native.dmg",
           "codeRepository": "https://github.com/varadaraj772/Aether",
+          "sameAs": [
+            "https://github.com/varadaraj772/Aether"
+          ],
+          "dateModified": "2026-12-08",
           "description": "Private, local-first semantic and multimodal file search for macOS. Available as Aether Multimodal (Google EmbeddingGemma 2 + LanceDB) and Aether Apple Native (3.3 MB SwiftUI + NLEmbedding + SQLite FTS5 + Apple Vision OCR).",
           "featureList": [
             "Hybrid semantic and keyword RRF search with kind:, in:, after:, and exact-phrase operators",
@@ -131,6 +145,14 @@
             },
             {
               "@type": "Question",
+              "name": "How is Aether different from Raycast, Alfred, or macOS Spotlight?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Spotlight relies mainly on filenames and metadata, while Raycast and Alfred focus on app launching and workflows unless paired with cloud AI or custom scripts. Aether is built specifically for offline, local vector and hybrid FTS5 search inside your PDFs, Office docs, code, screenshots, audio, and video—with zero cloud accounts or subscriptions."
+              }
+            },
+            {
+              "@type": "Question",
               "name": "How much storage and memory does Aether use?",
               "acceptedAnswer": {
                 "@type": "Answer",
@@ -167,8 +189,10 @@
     }
     </script>
 
+    <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin />
+    <link rel="preconnect" href="https://unpkg.com" crossorigin />
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/lucide@latest" defer></script>
     <style>
       html { scroll-behavior: smooth; }
       body {
@@ -767,6 +791,15 @@
             <details class="group px-5 py-4">
               <summary class="flex cursor-pointer list-none items-center gap-2.5 text-[14px] font-semibold text-[#1d1d1f]">
                 <i data-lucide="chevron-right" class="h-4 w-4 text-[#86868b] transition group-open:rotate-90"></i>
+                <span>How is Aether different from Raycast, Alfred, or macOS Spotlight?</span>
+              </summary>
+              <p class="mt-2.5 pl-6 text-[13px] leading-relaxed text-[#6e6e73]">
+                Spotlight relies mainly on filenames and metadata, while Raycast and Alfred focus on app launching and workflows unless paired with cloud AI or custom scripts. Aether is built specifically for offline, local vector and hybrid FTS5 search inside your PDFs, Office docs, code, screenshots, audio, and video—with zero cloud accounts or subscriptions.
+              </p>
+            </details>
+            <details class="group px-5 py-4">
+              <summary class="flex cursor-pointer list-none items-center gap-2.5 text-[14px] font-semibold text-[#1d1d1f]">
+                <i data-lucide="chevron-right" class="h-4 w-4 text-[#86868b] transition group-open:rotate-90"></i>
                 <span>How much storage and memory does Aether use?</span>
               </summary>
               <p class="mt-2.5 pl-6 text-[13px] leading-relaxed text-[#6e6e73]">
@@ -793,7 +826,9 @@
     </footer>
 
     <script>
-      if (window.lucide) { lucide.createIcons(); }
+      document.addEventListener('DOMContentLoaded', function () {
+        if (window.lucide) { lucide.createIcons(); }
+      });
       (function () {
         var menu = document.querySelector('header details');
         if (!menu) return;

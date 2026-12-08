@@ -31,7 +31,7 @@ See [`Scripts/QA_SMOKE_CHECKLIST.txt`](Scripts/QA_SMOKE_CHECKLIST.txt).
 - Match existing Swift and Python style in the files you touch.
 - Add or update backend tests when you change search, indexing, or the RPC bridge.
 - Do not commit `Backend/venv/`, Xcode `DerivedData/`, or local secrets.
-- Update `README.md` or `AETHER_SPEC.txt` when behavior or setup steps change.
+- Update `README.md` or `docs/AETHER_SPEC.txt` when behavior or setup steps change.
 
 ## Suggested focus areas
 

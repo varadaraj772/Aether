@@ -21,7 +21,7 @@ Spotlight is great when you know the filename. Cloud AI search often wants your 
 - Index **locally** with LanceDB + a local embedding model
 - Keep a Spotlight-style **launcher** and a full **workspace** with preview & Quick Look
 
-Product overview: [`AETHER_SPEC.txt`](AETHER_SPEC.txt) · Site: [aether.varada.me](https://aether.varada.me) · Source: [`landing/`](landing/)
+Product overview: [`docs/AETHER_SPEC.txt`](docs/AETHER_SPEC.txt) · Site: [aether.varada.me](https://aether.varada.me) · Source: [`landing/`](landing/)
 
 ### What you can actually search (no descriptive filenames needed)
 
@@ -142,7 +142,7 @@ Aether/                 SwiftUI app
 Backend/                Python JSON-RPC bridge + search/index
 Scripts/                setup, package, QA checklist, icons
 landing/                Marketing site (hosted at https://aether.varada.me)
-AETHER_SPEC.txt         Product / architecture overview
+docs/AETHER_SPEC.txt    Product / architecture overview
 ```
 
 ## Development
