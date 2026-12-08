@@ -59,6 +59,11 @@ htmlcov/
 # Logs
 *.log
 
+# Node / Tauri (Windows)
+node_modules/
+Windows/src-tauri/target/
+Windows/src-tauri/gen/
+
 IMPLEMENTATION_STATUS.md
 
 Aether-Test

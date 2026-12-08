@@ -88,7 +88,7 @@ TEXT_EXTENSIONS = {
 SUPPORTED_EXTENSIONS = {
     ".pdf",
     ".docx",
-    ".pages",
+    *((".pages",) if sys.platform == "darwin" else ()),
     ".xlsx",
     ".pptx",
     ".png",
@@ -175,6 +175,8 @@ def should_skip_path(path):
 
 
 def extract_pages_text(path):
+    if sys.platform != "darwin":
+        return ""
     temp_dir = tempfile.mkdtemp(prefix="aether-pages-")
     try:
         pdf_path = os.path.join(temp_dir, os.path.basename(path) + ".pdf")

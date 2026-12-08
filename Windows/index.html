@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aether</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <div id="app" class="shell">
+      <!-- Top Spotlight Search Bar -->
+      <header class="search-bar" data-tauri-drag-region>
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+        <input
+          id="search-input"
+          type="text"
+          placeholder="Search files by meaning, launch apps, or calculate..."
+          autocomplete="off"
+          spellcheck="false"
+          autofocus
+        />
+        <button id="clear-btn" class="icon-btn hidden" type="button" title="Clear search" aria-label="Clear search">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+        <span id="model-badge" class="badge badge-muted">
+          <span class="status-dot"></span>
+          <span id="model-badge-text">Starting...</span>
+        </span>
+        <button id="folders-btn" class="btn-pill" type="button" title="Indexed Folders & Settings">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+          <span>Folders</span>
+        </button>
+      </header>
+
+      <!-- Main Split Workspace -->
+      <main class="workspace">
+        <section id="results-pane" class="pane pane-list"></section>
+        <section id="preview-pane" class="pane pane-preview">
+          <div class="preview-empty">
+            <div class="preview-empty-icon">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </div>
+            <p class="preview-empty-title">No item selected</p>
+            <p class="preview-empty-sub">Choose a search result on the left to inspect its extracted content or open it directly.</p>
+          </div>
+        </section>
+      </main>
+
+      <!-- Folders & Settings Overlay Drawer -->
+      <section id="folders-drawer" class="drawer hidden" role="dialog" aria-label="Folders and Settings">
+        <div class="drawer-card">
+          <div class="drawer-header">
+            <div>
+              <h2>Indexed Folders &amp; Settings</h2>
+              <p class="drawer-sub">Files stay local on your machine. Nothing is uploaded.</p>
+            </div>
+            <div class="drawer-actions">
+              <button id="add-folder-btn" class="btn-primary" type="button">+ Add Folder</button>
+              <button id="index-all-btn" class="btn-secondary" type="button">Re-index All</button>
+              <button id="close-folders-btn" class="btn-secondary" type="button">Done</button>
+            </div>
+          </div>
+
+          <ul id="folders-list" class="folders-list"></ul>
+
+          <div class="drawer-footer">
+            <div class="excludes-row">
+              <label for="excludes-input">Excluded folders</label>
+              <input id="excludes-input" type="text" placeholder=".git, node_modules, Videos" />
+              <button id="save-excludes-btn" class="btn-secondary" type="button">Save</button>
+            </div>
+            <label class="autostart-row">
+              <input id="autostart-toggle" type="checkbox" />
+              <span>Launch Aether automatically at Windows startup</span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bottom Keyboard & Status Bar -->
+      <footer class="status-bar">
+        <span id="status-text">Ready</span>
+        <div class="hints">
+          <span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span>
+          <span><kbd>↵</kbd> Open</span>
+          <span><kbd>Ctrl</kbd><kbd>↵</kbd> Explorer</span>
+          <span><kbd>Esc</kbd> Hide</span>
+        </div>
+      </footer>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
