@@ -43,6 +43,7 @@ let windowsApps: WindowsAppEntry[] = [];
 let clipboardHistory: string[] = loadClipboardHistory();
 let lastClipboardText = clipboardHistory[0] ?? "";
 let searchTimer: number | undefined;
+let searchToken = 0;
 
 async function rpc<T>(cmd: string, args: Record<string, unknown> = {}): Promise<T> {
   return invoke<T>("rpc_call", { cmd, args });
@@ -273,10 +274,24 @@ function renderFolders() {
   }
 }
 
+async function pollIndexUntilDone(): Promise<void> {
+  while (true) {
+    const status = await rpc<{ active: boolean; done: boolean; error?: string }>("index_status");
+    if (status.done) {
+      if (status.error) {
+        throw new Error(status.error);
+      }
+      return;
+    }
+    await new Promise((resolve) => window.setTimeout(resolve, 400));
+  }
+}
+
 async function indexFolder(folder: string) {
   statusText.textContent = `Indexing ${folder}...`;
   try {
     await rpc("index_folder", { folder, force: false });
+    await pollIndexUntilDone();
     statusText.textContent = `Indexed ${folder}`;
   } catch (err) {
     statusText.textContent = `Index error: ${String(err)}`;
@@ -436,6 +451,7 @@ async function selectResult(idx: number) {
 }
 
 async function runSearch(query: string) {
+  const token = ++searchToken;
   const q = query.trim();
   if (!q) {
     results = [];
@@ -500,6 +516,7 @@ async function runSearch(query: string) {
       query: q,
       limit: 25,
     });
+    if (token !== searchToken) return;
     const fileResults: SearchResult[] = (Array.isArray(data) ? data : []).map((r) => ({
       kind: "file",
       path: r.path,
@@ -512,6 +529,7 @@ async function runSearch(query: string) {
     if (selectedIndex >= 0) void selectResult(0);
     statusText.textContent = `${results.length} result(s)`;
   } catch (err) {
+    if (token !== searchToken) return;
     results = instantResults;
     selectedIndex = results.length > 0 ? 0 : -1;
     renderResults();
@@ -592,9 +610,31 @@ document.getElementById("add-folder-btn")?.addEventListener("click", async () =>
 });
 
 document.getElementById("index-all-btn")?.addEventListener("click", async () => {
+  if (folders.length === 0) {
+    statusText.textContent = "Add at least one folder first.";
+    return;
+  }
   statusText.textContent = "Indexing all folders...";
-  await rpc("index_all", { force: false });
-  statusText.textContent = "Indexing complete";
+  try {
+    await rpc("index_all", { folders, force: false });
+    await pollIndexUntilDone();
+    statusText.textContent = "Indexing complete";
+  } catch (err) {
+    statusText.textContent = `Index error: ${String(err)}`;
+  }
+});
+
+document.getElementById("setup-backend-btn")?.addEventListener("click", async () => {
+  setModelBadge("Installing...", "muted");
+  statusText.textContent = "Setting up Python backend (~2 GB on first run)...";
+  try {
+    await invoke<string>("setup_python_backend");
+    await invoke("restart_backend");
+    await initBackend();
+  } catch (err) {
+    setModelBadge("Retry", "error");
+    statusText.textContent = String(err);
+  }
 });
 
 document.getElementById("save-excludes-btn")?.addEventListener("click", async () => {
@@ -615,6 +655,16 @@ void listen<string>("model-progress", (event) => {
 void listen<{ current?: number; total?: number; file?: string }>("index-progress", (event) => {
   const { current = 0, total = 0, file = "" } = event.payload;
   statusText.textContent = `Indexing ${current}/${total}${file ? ` · ${file}` : ""}`;
+});
+
+void listen("backend-terminated", () => {
+  setModelBadge("Retry", "error");
+  statusText.textContent = "Python backend stopped — click Retry or Setup Backend.";
+});
+
+void listen("focus-search", () => {
+  searchInput.focus();
+  searchInput.select();
 });
 
 renderResults();

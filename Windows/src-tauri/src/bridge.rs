@@ -115,7 +115,7 @@ impl PythonBridge {
             while let Ok(Some(line)) = lines.next_line().await {
                 if let Some(stage) = line.strip_prefix("MODEL_PROGRESS:") {
                     let _ = app_err.emit("model-progress", stage.trim());
-                } else if let Some(payload) = line.strip_prefix("INDEX_PROGRESS:") {
+                } else if let Some(payload) = line.strip_prefix("AETHER_PROGRESS:") {
                     if let Ok(val) = serde_json::from_str::<Value>(payload.trim()) {
                         let _ = app_err.emit("index-progress", val);
                     }
@@ -156,7 +156,12 @@ impl PythonBridge {
             }
         }
 
-        let wait_secs = if cmd == "search" { 30 } else { 120 };
+        let wait_secs = match cmd {
+            "search" | "ping" | "preview" | "index_status" => 30,
+            "warmup" => 300,
+            "duplicates" => 600,
+            _ => 120,
+        };
         match timeout(Duration::from_secs(wait_secs), rx).await {
             Ok(Ok(res)) => res,
             Ok(Err(_)) => Err("Backend response channel closed".to_string()),
@@ -223,4 +228,18 @@ fn locate_backend(app: &AppHandle) -> Result<(PathBuf, PathBuf), String> {
         });
 
     Ok((python_bin, bridge_path))
+}
+
+pub fn locate_setup_script(app: &AppHandle) -> Option<PathBuf> {
+    let mut candidates = Vec::new();
+    if let Ok(res_dir) = app.path().resource_dir() {
+        candidates.push(res_dir.join("Scripts").join("setup-backend.ps1"));
+        candidates.push(res_dir.join("setup-backend.ps1"));
+    }
+    if let Ok(cwd) = std::env::current_dir() {
+        candidates.push(cwd.join("Scripts").join("setup-backend.ps1"));
+        candidates.push(cwd.join("..").join("Scripts").join("setup-backend.ps1"));
+        candidates.push(cwd.join("..").join("..").join("Scripts").join("setup-backend.ps1"));
+    }
+    candidates.into_iter().find(|p| p.is_file())
 }

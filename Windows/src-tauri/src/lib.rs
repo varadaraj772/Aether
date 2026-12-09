@@ -6,11 +6,14 @@ use serde_json::{json, Value};
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::{
     menu::{Menu, MenuItem},
     tray::TrayIconBuilder,
-    AppHandle, Manager, State, WindowEvent,
+    AppHandle, Emitter, Manager, State, WindowEvent,
 };
+
+static SUPPRESS_BLUR_HIDE: AtomicBool = AtomicBool::new(false);
 use tauri_plugin_autostart::MacosLauncher;
 use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut, ShortcutState};
@@ -41,7 +44,9 @@ async fn restart_backend(app: AppHandle, bridge: State<'_, PythonBridge>) -> Res
 
 #[tauri::command]
 async fn pick_folder(app: AppHandle) -> Result<Option<String>, String> {
+    SUPPRESS_BLUR_HIDE.store(true, Ordering::SeqCst);
     let picked = app.dialog().file().blocking_pick_folder();
+    SUPPRESS_BLUR_HIDE.store(false, Ordering::SeqCst);
     Ok(picked.map(|p| p.to_string()))
 }
 
@@ -129,9 +134,47 @@ fn collect_lnk_apps(dir: &Path, seen: &mut HashSet<String>, out: &mut Vec<Window
 }
 
 #[tauri::command]
+async fn setup_python_backend(app: AppHandle) -> Result<String, String> {
+    let script = bridge::locate_setup_script(&app)
+        .ok_or_else(|| "Could not locate setup-backend.ps1".to_string())?;
+    #[cfg(target_os = "windows")]
+    {
+        let output = tokio::process::Command::new("powershell")
+            .args([
+                "-NoProfile",
+                "-ExecutionPolicy",
+                "Bypass",
+                "-File",
+                &script.to_string_lossy(),
+            ])
+            .output()
+            .await
+            .map_err(|e| format!("Failed to run setup-backend.ps1: {e}"))?;
+        if !output.status.success() {
+            let err = String::from_utf8_lossy(&output.stderr);
+            return Err(format!("Backend setup failed: {}", err.trim()));
+        }
+        return Ok("Python backend setup complete.".to_string());
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        let _ = script;
+        Err("setup-backend.ps1 can only run on Windows.".to_string())
+    }
+}
+
+#[tauri::command]
 fn hide_window(app: AppHandle) {
     if let Some(win) = app.get_webview_window("main") {
         let _ = win.hide();
+    }
+}
+
+fn show_and_focus_launcher(app: &AppHandle) {
+    if let Some(win) = app.get_webview_window("main") {
+        let _ = win.show();
+        let _ = win.set_focus();
+        let _ = app.emit("focus-search", ());
     }
 }
 
@@ -140,8 +183,7 @@ fn toggle_launcher(app: &AppHandle) {
         if win.is_visible().unwrap_or(false) {
             let _ = win.hide();
         } else {
-            let _ = win.show();
-            let _ = win.set_focus();
+            show_and_focus_launcher(app);
         }
     }
 }
@@ -178,12 +220,7 @@ pub fn run() {
                 .menu(&menu)
                 .tooltip("Aether (Alt+Space)")
                 .on_menu_event(|app, event| match event.id.as_ref() {
-                    "open" => {
-                        if let Some(win) = app.get_webview_window("main") {
-                            let _ = win.show();
-                            let _ = win.set_focus();
-                        }
-                    }
+                    "open" => show_and_focus_launcher(app),
                     "quit" => app.exit(0),
                     _ => {}
                 })
@@ -191,15 +228,22 @@ pub fn run() {
 
             Ok(())
         })
-        .on_window_event(|window, event| {
-            if let WindowEvent::CloseRequested { api, .. } = event {
+        .on_window_event(|window, event| match event {
+            WindowEvent::CloseRequested { api, .. } => {
                 api.prevent_close();
                 let _ = window.hide();
             }
+            WindowEvent::Focused(false) => {
+                if !SUPPRESS_BLUR_HIDE.load(Ordering::SeqCst) {
+                    let _ = window.hide();
+                }
+            }
+            _ => {}
         })
         .invoke_handler(tauri::generate_handler![
             rpc_call,
             restart_backend,
+            setup_python_backend,
             pick_folder,
             open_file,
             reveal_in_explorer,
