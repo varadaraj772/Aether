@@ -1,6 +1,6 @@
 cask "aether" do
   version "1.0.0"
-  sha256 :no_check # Replace with SHA-256 from release notes once v1.0.0 is tagged
+  sha256 "f979c1693c57dbcb87f1d7f2856c5fdb15b3b171370fd2ccd7948f3773860496"
 
   url "https://github.com/varadaraj772/Aether/releases/download/v#{version}/Aether-Apple-Native.dmg"
   name "Aether"
