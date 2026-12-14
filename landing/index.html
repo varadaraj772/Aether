@@ -6,7 +6,7 @@
 
     <title>Aether: Open-Source Spotlight Replacement &amp; Local AI File Search for Mac</title>
     <meta name="description" content="A private, open-source macOS Spotlight and Finder search alternative for Apple Silicon and Intel Macs. Run local vector search inside scanned PDFs, Office docs, code, photos, audio, and video by meaning—100% offline." />
-    <meta name="keywords" content="Aether Mac, macOS Spotlight alternative, Spotlight replacement Mac, Finder search alternative, local AI file search Mac, Apple Silicon local semantic search, conceptual file search macOS, natural language file search, offline PDF OCR search Mac, local vector search Mac, Google EmbeddingGemma 2, local multimodal search Mac, private offline file search, Apple NLEmbedding, SQLite FTS5" />
+    <meta name="keywords" content="Aether Mac, macOS Spotlight alternative, Spotlight replacement Mac, Finder search alternative, local AI file search Mac, Apple Silicon local semantic search, conceptual file search macOS, natural language file search, offline PDF OCR search Mac, local vector search Mac, Google EmbeddingGemma 2, local multimodal search Mac, private offline file search, Apple NLEmbedding, SQLite FTS5, Homebrew cask Aether, Aether Windows Tauri" />
     <meta name="author" content="Varada" />
     <link rel="author" href="https://varada.me" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
@@ -61,7 +61,8 @@
           "@id": "https://aether.varada.me/#software",
           "name": "Aether",
           "applicationCategory": "UtilitiesApplication",
-          "operatingSystem": "macOS",
+          "operatingSystem": "macOS, Windows (Preview)",
+          "softwareVersion": "1.0.0",
           "license": "https://opensource.org/licenses/MIT",
           "url": "https://aether.varada.me/",
           "image": "https://aether.varada.me/og-image.png",
@@ -70,7 +71,7 @@
           "sameAs": [
             "https://github.com/varadaraj772/Aether"
           ],
-          "dateModified": "2026-12-08",
+          "dateModified": "2026-12-14",
           "description": "Private, local-first semantic and multimodal file search for macOS. Available as Aether Multimodal (Google EmbeddingGemma 2 + LanceDB) and Aether Apple Native (3.3 MB SwiftUI + NLEmbedding + SQLite FTS5 + Apple Vision OCR).",
           "featureList": [
             "Hybrid semantic and keyword RRF search with kind:, in:, after:, and exact-phrase operators",
@@ -157,6 +158,14 @@
               "acceptedAnswer": {
                 "@type": "Answer",
                 "text": "Aether Apple Native is a ~3.3 MB download using built-in macOS frameworks and SQLite FTS5. Aether Multimodal downloads Google EmbeddingGemma 2 (~1.5 GB) once to your local Hugging Face cache."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Can I install Aether via Homebrew or run it on Windows?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes on macOS: install via Homebrew using brew tap varadaraj772/aether https://github.com/varadaraj772/Aether, brew trust varadaraj772/aether, and brew install --cask varadaraj772/aether/aether. A Windows Tauri v2 client preview is also in the repository (Windows/) and actively looking for Windows testers and contributors."
               }
             }
           ]
@@ -287,8 +296,8 @@
               class="inline-flex flex-wrap items-center gap-2 rounded-full border border-black/10 bg-white/85 px-3.5 py-1.5 text-xs text-[#424245] shadow-sm transition hover:border-[#0071e3]/40 hover:text-[#1d1d1f]"
             >
               <span class="rounded-full bg-[#0071e3]/10 px-2 py-0.5 text-[11px] font-semibold text-[#0071e3]">Windows Preview</span>
-              <span>Looking for Windows testers &amp; contributors to test the new Tauri build</span>
-              <span class="font-semibold text-[#0071e3]">Join on GitHub &rarr;</span>
+              <span>Windows (Tauri v2) contributors &amp; testers needed — help build &amp; test the .msi/.exe</span>
+              <span class="font-semibold text-[#0071e3]">Contribute on GitHub &rarr;</span>
             </a>
           </div>
           <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
@@ -819,6 +828,15 @@ brew install --cask varadaraj772/aether/aether</pre>
               </summary>
               <p class="mt-2.5 pl-6 text-[13px] leading-relaxed text-[#6e6e73]">
                 <strong class="text-[#1d1d1f]">Apple Native</strong> is ~3.3 MB and uses built-in macOS frameworks + SQLite FTS5. <strong class="text-[#1d1d1f]">Multimodal</strong> downloads Google EmbeddingGemma 2 (~1.5 GB) once into your local Hugging Face cache.
+              </p>
+            </details>
+            <details class="group px-5 py-4">
+              <summary class="flex cursor-pointer list-none items-center gap-2.5 text-[14px] font-semibold text-[#1d1d1f]">
+                <i data-lucide="chevron-right" class="h-4 w-4 text-[#86868b] transition group-open:rotate-90"></i>
+                <span>Can I install Aether via Homebrew or run it on Windows?</span>
+              </summary>
+              <p class="mt-2.5 pl-6 text-[13px] leading-relaxed text-[#6e6e73]">
+                On macOS, install with Homebrew (<code class="rounded bg-black/5 px-1 font-mono text-xs">brew tap varadaraj772/aether https://github.com/varadaraj772/Aether &amp;&amp; brew trust varadaraj772/aether &amp;&amp; brew install --cask varadaraj772/aether/aether</code>). A <strong class="text-[#1d1d1f]">Windows Tauri v2 preview</strong> is in <code class="rounded bg-black/5 px-1 font-mono text-xs">Windows/</code> and we're actively looking for Windows testers and contributors to help verify <code class="rounded bg-black/5 px-1 font-mono text-xs">cargo tauri build</code> and `.msi`/`.exe` installers.
               </p>
             </details>
           </div>

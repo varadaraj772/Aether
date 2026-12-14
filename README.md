@@ -79,6 +79,12 @@ open Aether.xcodeproj
 
 Then run the **Aether** scheme in Xcode.
 
+### Option 4: Windows Preview (Tauri v2 — Contributors Needed)
+
+An experimental Windows client (`Alt+Space` global launcher, tray icon, Explorer reveal, Start Menu app search, and WinRT notifications) lives in [`Windows/`](Windows/) alongside [`Scripts/setup-backend.ps1`](Scripts/setup-backend.ps1).
+
+We're actively looking for Windows testers and contributors to verify `cargo tauri build` and test `.msi`/`.exe` installers on Windows 10/11—see [`CONTRIBUTING.md`](CONTRIBUTING.md) or open an issue on GitHub.
+
 The setup script:
 
 - Creates or repairs `Backend/venv`

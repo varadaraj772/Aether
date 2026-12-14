@@ -11,10 +11,11 @@ Aether indexes folders on your Mac locally so you can search by meaning, keyword
 - [Sponsor & Mac App Store Goal](https://aether.varada.me/support/): Support Apple Developer Program notarization and Mac App Store distribution via Buy Me a Coffee.
 - [Full LLMs Reference](https://aether.varada.me/llms-full.txt): Complete technical specification for AI search engines.
 
-## Editions
+## Editions & Platforms
 
 - **Aether Multimodal**: Powered by Google `EmbeddingGemma 2` (`google/embeddinggemma-2`) and LanceDB. Searches text, code, PDFs, Office documents (`.docx`, `.xlsx`, `.pptx`), `.pages`, images, audio, and video in one shared 768-dimensional vector space.
-- **Aether Apple Native**: 100% SwiftUI and built-in Apple frameworks (`NLEmbedding`, SQLite FTS5, `PDFKit`, Apple `Vision` OCR, `CryptoKit` SHA-256). Distributed as a ~3.3 MB `.dmg` with zero Python dependencies and instant startup.
+- **Aether Apple Native (v1.0.0)**: 100% SwiftUI and built-in Apple frameworks (`NLEmbedding`, SQLite FTS5, `PDFKit`, Apple `Vision` OCR, `CryptoKit` SHA-256). Distributed as a ~2.5 MB `.dmg` and Homebrew Cask with zero Python dependencies and instant startup.
+- **Aether Windows (Preview — Contributors Needed)**: Tauri v2 + Rust JSON-RPC bridge (`Windows/`) with `Alt+Space` launcher, Start Menu app search, Explorer reveal, and `Scripts/setup-backend.ps1`. Looking for Windows testers and contributors.
 
 ## Links
 

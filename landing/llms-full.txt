@@ -49,6 +49,13 @@ Launcher (`Cmd+Shift+Space`) built-in utilities:
 - **Clipboard History**: `cb` or `cb <query>` searches the last 100 local SQLite clipboard entries (`~/.aether/clipboard.sqlite`)
 - **System Commands**: Toggle Dark Mode, Lock Screen, Empty Trash, Sleep, etc.
 
-## 4. Sponsorship & Mac App Store Goal
+## 4. Installation (macOS v1.0.0) & Windows Preview (Contributors Needed)
+
+- **macOS Homebrew Cask:**
+  `brew tap varadaraj772/aether https://github.com/varadaraj772/Aether && brew trust varadaraj772/aether && brew install --cask varadaraj772/aether/aether`
+- **macOS Direct DMG:** https://github.com/varadaraj772/Aether/releases/latest/download/Aether-Apple-Native.dmg
+- **Windows (Preview — Contributors Needed):** Tauri v2 client in `Windows/` (`Alt+Space` global shortcut, tray icon, Explorer reveal, Start Menu `.lnk` launcher, `Scripts/setup-backend.ps1`). Open for Windows testers and contributors to verify `cargo tauri build` and `.msi`/NSIS installers.
+
+## 5. Sponsorship & Mac App Store Goal
 
 Aether is currently distributed as an ad-hoc signed `.dmg` (`Aether-Apple-Native.dmg`). Community support via https://buymeacoffee.com/varadaraj2f funds the Apple Developer Program ($99/year) for official Developer ID code signing, Apple notarization (eliminating Gatekeeper prompts), Mac App Store distribution, and a dedicated custom domain for Aether.
