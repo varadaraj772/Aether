@@ -131,7 +131,6 @@ struct LauncherView: View {
     .padding(.vertical, 18)
   }
 
-  @ViewBuilder
   private var hasSpotlightUtilities: Bool {
     appState.quickCalcResult != nil
       || !appState.matchingApps.isEmpty
