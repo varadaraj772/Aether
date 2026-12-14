@@ -25,7 +25,6 @@ cask "aether" do
   caveats <<~EOS
     Aether is currently ad-hoc signed (not notarized). If macOS Gatekeeper blocks launch:
       xattr -cr /Applications/Aether.app
-    or reinstall with:
-      brew install --cask --no-quarantine varadaraj772/aether/aether
+    or Right-click /Applications/Aether.app -> Open.
   EOS
 end
