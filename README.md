@@ -48,13 +48,23 @@ Product overview: [`docs/AETHER_SPEC.txt`](docs/AETHER_SPEC.txt) · Site: [aethe
 
 ## Quick start
 
-### Option 1: Apple Native (`.dmg`, zero Python)
+### Option 1: Homebrew (macOS)
+
+```bash
+brew tap varadaraj772/aether https://github.com/varadaraj772/Aether
+brew trust varadaraj772/aether
+brew install --cask varadaraj772/aether/aether
+```
+
+If Gatekeeper blocks first launch (unsigned/ad-hoc signed), run `xattr -cr /Applications/Aether.app` or **Right-click `Aether.app` → Open**.
+
+### Option 2: Apple Native (`.dmg`, zero Python)
 
 1. Download `Aether-Apple-Native.dmg` from [GitHub Releases](https://github.com/varadaraj772/Aether/releases/latest) (or build it locally with `./Scripts/package-dmg.sh`).
 2. Drag `Aether.app` to Applications.
 3. On first launch (unsigned/ad-hoc signed), **Right-click `Aether.app` → Open**.
 
-### Option 2: Multimodal (`EmbeddingGemma 2`)
+### Option 3: Multimodal (`EmbeddingGemma 2`)
 
 You can enable **Use EmbeddingGemma 2 (Multimodal)** directly inside **Settings → Search Engine**, or set up the Python backend from source:
 

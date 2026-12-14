@@ -21,5 +21,6 @@ Aether indexes folders on your Mac locally so you can search by meaning, keyword
 - Website: https://aether.varada.me/
 - GitHub Repository: https://github.com/varadaraj772/Aether
 - Apple Native DMG: https://github.com/varadaraj772/Aether/releases/latest/download/Aether-Apple-Native.dmg
+- Homebrew Cask: `brew tap varadaraj772/aether https://github.com/varadaraj772/Aether && brew trust varadaraj772/aether && brew install --cask varadaraj772/aether/aether`
 - Buy Me a Coffee: https://buymeacoffee.com/varadaraj2f
 - License: MIT
