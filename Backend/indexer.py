@@ -83,6 +83,9 @@ TEXT_EXTENSIONS = {
     ".vue",
     ".svelte",
     ".eml",
+    # Kept in step with the Native engine (".env" is deliberately excluded: secrets).
+    ".rst", ".tex", ".markdown", ".htm", ".ini", ".cfg", ".conf", ".tsv", ".jsonl",
+    ".scss", ".cc", ".bash", ".zsh",
 }
 
 SUPPORTED_EXTENSIONS = {

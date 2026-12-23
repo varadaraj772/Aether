@@ -160,5 +160,12 @@ class PageMappingTests(TempIndex):
         self.assertEqual(sorted({row["page"] for row in rows}), [1, 2])
 
 
+class SupportedFormatTests(unittest.TestCase):
+    def test_common_text_formats_are_indexed(self):
+        for ext in (".rst", ".tex", ".ini", ".rtf" if sys.platform == "darwin" else ".txt"):
+            self.assertIn(ext, indexer.SUPPORTED_EXTENSIONS, ext)
+        self.assertNotIn(".env", indexer.SUPPORTED_EXTENSIONS)
+
+
 if __name__ == "__main__":
     unittest.main()
