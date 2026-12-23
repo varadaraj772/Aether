@@ -431,9 +431,6 @@ struct FoldersPanelView: View {
   }
 
   private func folderStatus(_ folder: String) -> String {
-    if let stats = appState.folderStats[folder], stats.indexed {
-      return "\(stats.fileCount) files"
-    }
-    return "Not indexed"
+    appState.folderStats[folder]?.statusText ?? "Not indexed"
   }
 }

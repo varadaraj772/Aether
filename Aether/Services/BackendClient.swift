@@ -39,7 +39,7 @@ actor BackendClient {
   private var errorPipe: Pipe?
   private var readTask: Task<Void, Never>?
   private var pending: [Int: CheckedContinuation<[String: Any], Error>] = [:]
-  private var buffer = ""
+  private var buffer = Data()
   private var nextID = 1
   private var recentStderr = ""
   private let maxStderrChars = 4000
@@ -48,11 +48,20 @@ actor BackendClient {
   private let defaultTimeout: Duration = .seconds(120)
   private let searchTimeout: Duration = .seconds(30)
 
+  /// Test seams: launch a different executable and/or shorten request timeouts.
+  private let pathsOverride: BackendLocator.BackendPaths?
+  private let timeoutOverride: Duration?
+
+  init(paths: BackendLocator.BackendPaths? = nil, timeoutOverride: Duration? = nil) {
+    self.pathsOverride = paths
+    self.timeoutOverride = timeoutOverride
+  }
+
   func startIfNeeded() throws {
     if process?.isRunning == true { return }
     intentionalStop = false
 
-    guard let paths = BackendLocator.locate() else {
+    guard let paths = pathsOverride ?? BackendLocator.locate() else {
       throw BackendError.processUnavailable
     }
 
@@ -120,7 +129,7 @@ actor BackendClient {
     inputPipe = nil
     outputPipe = nil
     errorPipe = nil
-    buffer = ""
+    buffer = Data()
     recentStderr = ""
   }
 
@@ -215,6 +224,7 @@ actor BackendClient {
   }
 
   private func timeout(for cmd: String) -> Duration {
+    if let timeoutOverride { return timeoutOverride }
     switch cmd {
     case "search", "ping", "preview", "related", "index_status", "index_progress", "cancel_index":
       return searchTimeout
@@ -257,8 +267,9 @@ actor BackendClient {
         fh.readabilityHandler = nil
         return
       }
-      guard let text = String(data: chunk, encoding: .utf8) else { return }
-      Task { await self?.appendOutput(text) }
+      // Keep raw bytes: a read can end in the middle of a multi-byte character,
+      // and decoding per chunk would silently drop the whole response.
+      Task { await self?.appendOutput(chunk) }
     }
   }
 
@@ -313,19 +324,18 @@ actor BackendClient {
     }
   }
 
-  private func appendOutput(_ text: String) {
-    buffer += text
+  private func appendOutput(_ chunk: Data) {
+    buffer.append(chunk)
 
-    while let range = buffer.range(of: "\n") {
-      let line = String(buffer[..<range.lowerBound])
-      buffer = String(buffer[range.upperBound...])
-      handleLine(line)
+    while let newline = buffer.firstIndex(of: 0x0A) {
+      let lineData = buffer[buffer.startIndex..<newline]
+      buffer = Data(buffer[buffer.index(after: newline)...])
+      handleLine(lineData)
     }
   }
 
-  private func handleLine(_ line: String) {
+  private func handleLine(_ data: Data) {
     guard
-      let data = line.data(using: .utf8),
       let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
       let id = json["id"] as? Int,
       let continuation = pending.removeValue(forKey: id)

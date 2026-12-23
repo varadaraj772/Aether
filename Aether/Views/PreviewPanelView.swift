@@ -144,7 +144,7 @@ struct PreviewPanelView: View {
     let hasText = !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
 
     if isPDF {
-      MatchedPDFView(path: item.path, query: appState.searchQuery, fallbackSnippet: item.matchSnippet)
+      MatchedPDFView(path: item.path, query: appState.searchQuery, fallbackSnippet: item.matchSnippet, page: item.page)
         .frame(height: 300)
         .clipShape(RoundedRectangle(cornerRadius: 10))
         .overlay {
@@ -253,6 +253,8 @@ private struct MatchedPDFView: NSViewRepresentable {
   let path: String
   let query: String
   let fallbackSnippet: String?
+  /// 1-based page of the matching chunk, when the index recorded one.
+  var page: Int? = nil
 
   func makeNSView(context: Context) -> PDFView {
     let view = PDFView()
@@ -278,6 +280,26 @@ private struct MatchedPDFView: NSViewRepresentable {
         return !lower.hasPrefix("kind:") && !lower.hasPrefix("in:") && !lower.hasPrefix("after:") && token.count >= 2
       }
 
+    // Prefer a hit on the indexed page; otherwise land on that page; otherwise
+    // fall back to the first hit anywhere in the document.
+    let targetPage = page.flatMap { $0 >= 1 && $0 <= doc.pageCount ? doc.page(at: $0 - 1) : nil }
+
+    for term in terms {
+      let hits = doc.findString(term, withOptions: .caseInsensitive)
+      let onPage = targetPage.flatMap { target in hits.first { $0.pages.contains(target) } }
+      if let selection = onPage ?? (targetPage == nil ? hits.first : nil) {
+        pdfView.setCurrentSelection(selection, animate: true)
+        pdfView.go(to: selection)
+        return
+      }
+    }
+
+    if let targetPage {
+      pdfView.go(to: targetPage)
+      return
+    }
+
+    // No page recorded: use the first hit anywhere.
     for term in terms {
       if let selection = doc.findString(term, withOptions: .caseInsensitive).first {
         pdfView.setCurrentSelection(selection, animate: true)

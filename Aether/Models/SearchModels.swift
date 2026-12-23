@@ -167,11 +167,14 @@ struct SearchResultItem: Identifiable, Hashable, Codable {
     let keywordScore: Double
     let semanticScore: Double
     let pathScore: Double
+    /// 1-based PDF page of the matching chunk (Multimodal engine); nil when unknown.
+    let page: Int?
 
     enum CodingKeys: String, CodingKey {
         case path
         case fileName = "file_name"
         case chunkId = "chunk_id"
+        case page
         case content
         case finalScore = "final_score"
         case matchSnippet = "match_snippet"
@@ -180,7 +183,8 @@ struct SearchResultItem: Identifiable, Hashable, Codable {
         case pathScore = "path_score"
     }
 
-    init(path: String, fileName: String, chunkId: Int, content: String, finalScore: Double, matchSnippet: String?, keywordScore: Double = 0, semanticScore: Double = 0, pathScore: Double = 0) {
+    init(path: String, fileName: String, chunkId: Int, content: String, finalScore: Double, matchSnippet: String?, keywordScore: Double = 0, semanticScore: Double = 0, pathScore: Double = 0, page: Int? = nil) {
+        self.page = page
         self.path = path
         self.fileName = fileName
         self.chunkId = chunkId
@@ -203,6 +207,13 @@ struct SearchResultItem: Identifiable, Hashable, Codable {
         keywordScore = try container.decodeIfPresent(Double.self, forKey: .keywordScore) ?? 0
         semanticScore = try container.decodeIfPresent(Double.self, forKey: .semanticScore) ?? 0
         pathScore = try container.decodeIfPresent(Double.self, forKey: .pathScore) ?? 0
+        let decodedPage = try container.decodeIfPresent(Int.self, forKey: .page)
+        page = (decodedPage ?? 0) > 0 ? decodedPage : nil
+    }
+
+    /// "p. 12" style label for results that know their page.
+    var pageLabel: String? {
+        page.map { "p. \($0)" }
     }
 
     var relevancePercent: Int {
@@ -224,24 +235,52 @@ struct SearchResultItem: Identifiable, Hashable, Codable {
     }
 }
 
+struct PartialExtractionSample: Codable, Equatable {
+    let path: String
+    let note: String
+}
+
 struct FolderStats: Codable {
     let indexed: Bool
     let fileCount: Int
     let chunkCount: Int
     let lastIndexed: String?
+    /// The index was built with an older embedding model and must be rebuilt.
+    let needsReindex: Bool
+    /// Files whose text could only be partly extracted (e.g. OCR page cap hit).
+    let partialFileCount: Int
+    let ocrFileCount: Int
+    let partialSamples: [PartialExtractionSample]
 
     enum CodingKeys: String, CodingKey {
         case indexed
         case fileCount = "file_count"
         case chunkCount = "chunk_count"
         case lastIndexed = "last_indexed"
+        case needsReindex = "needs_reindex"
+        case partialFileCount = "partial_file_count"
+        case ocrFileCount = "ocr_file_count"
+        case partialSamples = "partial_samples"
     }
 
-    init(indexed: Bool, fileCount: Int, chunkCount: Int, lastIndexed: String? = nil) {
+    init(
+        indexed: Bool,
+        fileCount: Int,
+        chunkCount: Int,
+        lastIndexed: String? = nil,
+        needsReindex: Bool = false,
+        partialFileCount: Int = 0,
+        ocrFileCount: Int = 0,
+        partialSamples: [PartialExtractionSample] = []
+    ) {
         self.indexed = indexed
         self.fileCount = fileCount
         self.chunkCount = chunkCount
         self.lastIndexed = lastIndexed
+        self.needsReindex = needsReindex
+        self.partialFileCount = partialFileCount
+        self.ocrFileCount = ocrFileCount
+        self.partialSamples = partialSamples
     }
 
     init(from decoder: Decoder) throws {
@@ -250,6 +289,21 @@ struct FolderStats: Codable {
         fileCount = try container.decodeIfPresent(Int.self, forKey: .fileCount) ?? 0
         chunkCount = try container.decodeIfPresent(Int.self, forKey: .chunkCount) ?? 0
         lastIndexed = try container.decodeIfPresent(String.self, forKey: .lastIndexed)
+        needsReindex = try container.decodeIfPresent(Bool.self, forKey: .needsReindex) ?? false
+        partialFileCount = try container.decodeIfPresent(Int.self, forKey: .partialFileCount) ?? 0
+        ocrFileCount = try container.decodeIfPresent(Int.self, forKey: .ocrFileCount) ?? 0
+        partialSamples = try container.decodeIfPresent([PartialExtractionSample].self, forKey: .partialSamples) ?? []
+    }
+
+    /// One-line status for the folder list; surfaces actionable problems first.
+    var statusText: String {
+        guard indexed else { return "Not indexed" }
+        if needsReindex { return "Needs re-index (search model changed)" }
+        if partialFileCount > 0 {
+            let noun = partialFileCount == 1 ? "file" : "files"
+            return "\(fileCount) files · \(partialFileCount) \(noun) partly searchable"
+        }
+        return "\(fileCount) files"
     }
 }
 

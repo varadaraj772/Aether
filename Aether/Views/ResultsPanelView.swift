@@ -19,7 +19,7 @@ struct ResultRowView: View {
         Spacer(minLength: 0)
 
         if let reason = item.matchReason {
-          Text(reason)
+          Text([reason, item.pageLabel].compactMap { $0 }.joined(separator: " · "))
             .font(.system(size: 10, weight: .medium))
             .foregroundStyle(.tertiary)
             .lineLimit(1)

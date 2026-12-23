@@ -344,4 +344,191 @@ final class AetherTests: XCTestCase {
         let ping: [String: Bool] = try await BackendRouter.shared.request("ping")
         XCTAssertEqual(ping["ok"], true)
     }
+
+    // MARK: - FolderStats (extraction warnings / migration)
+
+    func testFolderStatsDecodesLegacyPayloadWithDefaults() throws {
+        let json = #"{"indexed": true, "file_count": 3, "chunk_count": 9}"#.data(using: .utf8)!
+        let stats = try JSONDecoder().decode(FolderStats.self, from: json)
+        XCTAssertFalse(stats.needsReindex)
+        XCTAssertEqual(stats.partialFileCount, 0)
+        XCTAssertTrue(stats.partialSamples.isEmpty)
+        XCTAssertEqual(stats.statusText, "3 files")
+    }
+
+    func testFolderStatsSurfacesReindexAndPartialExtraction() throws {
+        let partial = #"""
+        {"indexed": true, "file_count": 10, "chunk_count": 40, "partial_file_count": 2,
+         "ocr_file_count": 1,
+         "partial_samples": [{"path": "/a/scan.pdf", "note": "OCR covered the first 20 of 50 pages"}]}
+        """#.data(using: .utf8)!
+        let stats = try JSONDecoder().decode(FolderStats.self, from: partial)
+        XCTAssertEqual(stats.statusText, "10 files · 2 files partly searchable")
+        XCTAssertEqual(stats.partialSamples.first?.path, "/a/scan.pdf")
+
+        let stale = #"{"indexed": true, "file_count": 5, "chunk_count": 5, "needs_reindex": true}"#.data(using: .utf8)!
+        XCTAssertEqual(
+            try JSONDecoder().decode(FolderStats.self, from: stale).statusText,
+            "Needs re-index (search model changed)"
+        )
+    }
+
+    func testFolderStatsUnindexedStatus() {
+        XCTAssertEqual(FolderStats(indexed: false, fileCount: 0, chunkCount: 0).statusText, "Not indexed")
+        XCTAssertEqual(
+            FolderStats(indexed: true, fileCount: 1, chunkCount: 1, partialFileCount: 1).statusText,
+            "1 files · 1 file partly searchable"
+        )
+    }
+
+    // MARK: - ExcludePathStore
+
+    func testExcludePathNormalizationDeduplicatesAndTrims() {
+        let result = ExcludePathStore.normalize([" node_modules ", "node_modules", "", "build"])
+        XCTAssertEqual(result.filter { $0 == "node_modules" }.count, 1)
+        XCTAssertFalse(result.contains(""))
+        XCTAssertTrue(result.contains("build"))
+    }
+
+    // MARK: - BackendClient protocol edge cases (fake bridge process)
+
+    private static let fakeBridge = #"""
+    import json, os, sys, time
+    out = sys.stdout.buffer
+    for raw in sys.stdin:
+        req = json.loads(raw)
+        rid, cmd, args = req["id"], req["cmd"], req.get("args", {})
+        def reply(obj):
+            return (json.dumps(obj, ensure_ascii=False) + "\n").encode("utf-8")
+        if cmd == "echo":
+            out.write(reply({"id": rid, "ok": True, "data": args})); out.flush()
+        elif cmd == "split_utf8":
+            data = reply({"id": rid, "ok": True, "data": {"text": "caf\u00e9 \u65e5\u672c\u8a9e"}})
+            cut = data.index("\u00e9".encode("utf-8")) + 1  # mid-character
+            out.write(data[:cut]); out.flush(); time.sleep(0.15)
+            out.write(data[cut:]); out.flush()
+        elif cmd == "split_line":
+            data = reply({"id": rid, "ok": True, "data": {"n": 7}})
+            out.write(data[:5]); out.flush(); time.sleep(0.15)
+            out.write(data[5:]); out.flush()
+        elif cmd == "garbage":
+            out.write(b"this is not json\n"); out.write(b'{"id": 999, "ok": true}\n')
+            out.write(reply({"id": rid, "ok": True, "data": {"after": "garbage"}})); out.flush()
+        elif cmd == "fail":
+            out.write(reply({"id": rid, "ok": False, "error": "nope"})); out.flush()
+        elif cmd == "crash":
+            sys.stderr.write("boom happened"); sys.stderr.flush(); os._exit(3)
+        elif cmd == "hang":
+            pass
+    """#
+
+    private func makeFakeClient(timeout: Duration? = nil) throws -> (BackendClient, URL) {
+        let dir = try makeTempDir(prefix: "aether-fakebridge")
+        let script = dir.appendingPathComponent("bridge.py")
+        try Self.fakeBridge.write(to: script, atomically: true, encoding: .utf8)
+        let paths = BackendLocator.BackendPaths(python: "/usr/bin/python3", bridge: script.path)
+        return (BackendClient(paths: paths, timeoutOverride: timeout), dir)
+    }
+
+    private struct Echo: Codable, Equatable { let msg: String }
+    private struct Text: Codable { let text: String }
+    private struct Count: Codable { let n: Int }
+    private struct After: Codable { let after: String }
+
+    func testBackendClientRoundTrip() async throws {
+        let (client, dir) = try makeFakeClient(timeout: .seconds(10))
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let reply: Echo = try await client.request("echo", args: ["msg": "hello"])
+        XCTAssertEqual(reply, Echo(msg: "hello"))
+        await client.stop()
+    }
+
+    func testBackendClientReassemblesResponseSplitMidCharacter() async throws {
+        let (client, dir) = try makeFakeClient(timeout: .seconds(10))
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let reply: Text = try await client.request("split_utf8")
+        XCTAssertEqual(reply.text, "café 日本語")
+        await client.stop()
+    }
+
+    func testBackendClientReassemblesPartialLine() async throws {
+        let (client, dir) = try makeFakeClient(timeout: .seconds(10))
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let reply: Count = try await client.request("split_line")
+        XCTAssertEqual(reply.n, 7)
+        await client.stop()
+    }
+
+    func testBackendClientIgnoresMalformedAndUnknownIDLines() async throws {
+        let (client, dir) = try makeFakeClient(timeout: .seconds(10))
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let reply: After = try await client.request("garbage")
+        XCTAssertEqual(reply.after, "garbage")
+        await client.stop()
+    }
+
+    func testBackendClientSurfacesServerError() async throws {
+        let (client, dir) = try makeFakeClient(timeout: .seconds(10))
+        defer { try? FileManager.default.removeItem(at: dir) }
+        do {
+            try await client.requestVoid("fail")
+            XCTFail("expected error")
+        } catch BackendError.serverError(let message) {
+            XCTAssertEqual(message, "nope")
+        }
+        await client.stop()
+    }
+
+    func testBackendClientCrashFailsPendingRequestWithStderrTail() async throws {
+        let (client, dir) = try makeFakeClient(timeout: .seconds(10))
+        defer { try? FileManager.default.removeItem(at: dir) }
+        do {
+            try await client.requestVoid("crash")
+            XCTFail("expected error")
+        } catch BackendError.serverError(let message) {
+            XCTAssertTrue(message.contains("exited unexpectedly"), message)
+            XCTAssertTrue(message.contains("boom happened"), message)
+        }
+        // A fresh request restarts the process and works again.
+        let reply: Echo = try await client.request("echo", args: ["msg": "again"])
+        XCTAssertEqual(reply.msg, "again")
+        await client.stop()
+    }
+
+    func testBackendClientTimeoutDoesNotPoisonLaterRequests() async throws {
+        let (client, dir) = try makeFakeClient(timeout: .milliseconds(400))
+        defer { try? FileManager.default.removeItem(at: dir) }
+        do {
+            try await client.requestVoid("hang")
+            XCTFail("expected timeout")
+        } catch BackendError.timedOut {
+            // expected
+        }
+        let reply: Echo = try await client.request("echo", args: ["msg": "ok"])
+        XCTAssertEqual(reply.msg, "ok")
+        await client.stop()
+    }
+
+    func testBackendClientUnavailableWhenExecutableMissing() async {
+        let paths = BackendLocator.BackendPaths(python: "/nonexistent/python", bridge: "/nonexistent/bridge.py")
+        let client = BackendClient(paths: paths, timeoutOverride: .seconds(2))
+        do {
+            try await client.requestVoid("echo")
+            XCTFail("expected error")
+        } catch {
+            // Process launch failure must surface as an error, not hang.
+        }
+    }
+
+    func testSearchResultDecodesPageAndTreatsZeroAsUnknown() throws {
+        let withPage = #"{"path": "/a.pdf", "file_name": "a.pdf", "chunk_id": 2, "page": 12}"#.data(using: .utf8)!
+        let item = try JSONDecoder().decode(SearchResultItem.self, from: withPage)
+        XCTAssertEqual(item.page, 12)
+        XCTAssertEqual(item.pageLabel, "p. 12")
+
+        let unknown = #"{"path": "/a.pdf", "file_name": "a.pdf", "page": 0}"#.data(using: .utf8)!
+        XCTAssertNil(try JSONDecoder().decode(SearchResultItem.self, from: unknown).page)
+        let missing = #"{"path": "/a.txt", "file_name": "a.txt"}"#.data(using: .utf8)!
+        XCTAssertNil(try JSONDecoder().decode(SearchResultItem.self, from: missing).pageLabel)
+    }
 }

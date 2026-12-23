@@ -1,0 +1,28 @@
+name: Swift tests
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - "Aether/**"
+      - "AetherTests/**"
+      - "Aether.xcodeproj/**"
+      - ".github/workflows/swift-tests.yml"
+  pull_request:
+    paths:
+      - "Aether/**"
+      - "AetherTests/**"
+      - "Aether.xcodeproj/**"
+      - ".github/workflows/swift-tests.yml"
+
+jobs:
+  xctest:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run XCTest suite
+        run: |
+          xcodebuild test \
+            -project Aether.xcodeproj -scheme Aether \
+            -destination 'platform=macOS' \
+            CODE_SIGNING_ALLOWED=NO
