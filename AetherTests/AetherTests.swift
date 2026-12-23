@@ -1,4 +1,7 @@
 import Foundation
+import CoreText
+import PDFKit
+import SwiftUI
 import XCTest
 @testable import Aether
 
@@ -530,5 +533,131 @@ final class AetherTests: XCTestCase {
         XCTAssertNil(try JSONDecoder().decode(SearchResultItem.self, from: unknown).page)
         let missing = #"{"path": "/a.txt", "file_name": "a.txt"}"#.data(using: .utf8)!
         XCTAssertNil(try JSONDecoder().decode(SearchResultItem.self, from: missing).pageLabel)
+    }
+
+    // MARK: - Native engine on real-world PDFs (opt-in)
+
+    /// Set AETHER_REALDOCS to a folder of real PDFs and AETHER_REALDOCS_QUERIES to a
+    /// JSON file of {"exact":[{q,file}], "scan":[{q}]} to run; skipped otherwise.
+    func testNativeEngineOnRealWorldPDFs() async throws {
+        let env = ProcessInfo.processInfo.environment
+        guard let docs = env["AETHER_REALDOCS"], let queriesPath = env["AETHER_REALDOCS_QUERIES"] else {
+            throw XCTSkip("AETHER_REALDOCS / AETHER_REALDOCS_QUERIES not set")
+        }
+        struct Q: Decodable { let q: String; let file: String? }
+        struct Queries: Decodable { let exact: [Q]; let scan: [Q] }
+        let queries = try JSONDecoder().decode(Queries.self, from: Data(contentsOf: URL(fileURLWithPath: queriesPath)))
+
+        let aetherDir = try makeTempDir(prefix: "aether-realdocs-state")
+        defer { try? FileManager.default.removeItem(at: aetherDir) }
+        setenv("AETHER_DIR", aetherDir.path, 1)
+        let backend = NativeBackend()
+        struct Status: Decodable { let active: Bool; let done: Bool; let error: String? }
+
+        let folders = [docs, (docs as NSString).deletingLastPathComponent + "/scans"]
+        let started = Date()
+        for folder in folders {
+            try await backend.requestVoid("save_folder", args: ["folder": folder])
+            try await backend.requestVoid("index_folder", args: ["folder": folder, "force": true])
+            for _ in 0..<1200 {
+                let status: Status = try await backend.request("index_status")
+                if status.done && !status.active { XCTAssertNil(status.error); break }
+                try await Task.sleep(nanoseconds: 100_000_000)
+            }
+        }
+        print("NATIVE-REAL indexed in \(Int(Date().timeIntervalSince(started)))s")
+
+        func search(_ q: String) async throws -> [SearchResultItem] {
+            try await backend.request("search", args: ["query": q])
+        }
+        var top1 = 0, top3 = 0, top10 = 0
+        for item in queries.exact {
+            let rows = try await search(item.q)
+            let rank = rows.prefix(10).firstIndex { ($0.path as NSString).lastPathComponent == item.file }.map { $0 + 1 }
+            if rank != 1 {
+                print("NATIVE-REAL miss want=\(item.file ?? "?") got=\(rows.prefix(3).map { ($0.path as NSString).lastPathComponent })")
+            }
+            if rank == 1 { top1 += 1 }
+            if let rank, rank <= 3 { top3 += 1 }
+            if rank != nil { top10 += 1 }
+        }
+        print("NATIVE-REAL exact-phrase file: top1 \(top1)/\(queries.exact.count) top3 \(top3) top10 \(top10)")
+
+        var scanFound = 0
+        for item in queries.scan {
+            let rows = try await search(item.q)
+            if rows.prefix(10).contains(where: { ($0.path as NSString).lastPathComponent == "noisy_scan.pdf" }) { scanFound += 1 }
+        }
+        print("NATIVE-REAL noisy scan found in top10: \(scanFound)/\(queries.scan.count)")
+        XCTAssertGreaterThan(top10, queries.exact.count / 2)
+    }
+
+    // MARK: - GUI: rendered result row and PDF preview navigation
+
+    /// Builds a real 5-page PDF whose text is unique per page.
+    private func makePDF(at url: URL) throws {
+        var box = CGRect(x: 0, y: 0, width: 612, height: 792)
+        let ctx = try XCTUnwrap(CGContext(url as CFURL, mediaBox: &box, nil))
+        for page in 1...5 {
+            ctx.beginPDFPage(nil)
+            let text = page == 4 ? "Warranty claim must be filed within thirty days." : "Filler page number \(page)."
+            let attributed = NSAttributedString(string: text, attributes: [.font: NSFont.systemFont(ofSize: 20)])
+            let line = CTLineCreateWithAttributedString(attributed)
+            ctx.textPosition = CGPoint(x: 72, y: 700)
+            CTLineDraw(line, ctx)
+            ctx.endPDFPage()
+        }
+        ctx.closePDF()
+    }
+
+    @MainActor
+    func testResultRowRendersPageLabel() throws {
+        let item = SearchResultItem(
+            path: "/tmp/manual.pdf", fileName: "manual.pdf", chunkId: 3,
+            content: "warranty", finalScore: 0.8, matchSnippet: "file a warranty claim", semanticScore: 0.5, page: 4
+        )
+        let view = ResultRowView(item: item, folderHint: "/tmp", selected: true, colors: ThemeColors.palette(isDark: false))
+            .frame(width: 420)
+        let renderer = ImageRenderer(content: view)
+        renderer.scale = 2
+        let image = try XCTUnwrap(renderer.nsImage)
+        XCTAssertGreaterThan(image.size.width, 100)
+        if let dir = ProcessInfo.processInfo.environment["AETHER_SNAPSHOT_DIR"],
+           let tiff = image.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff),
+           let png = rep.representation(using: .png, properties: [:]) {
+            try png.write(to: URL(fileURLWithPath: dir).appendingPathComponent("result-row.png"))
+        }
+    }
+
+    @MainActor
+    func testPDFPreviewJumpsToIndexedPage() throws {
+        let dir = try makeTempDir(prefix: "aether-pdfjump")
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let url = dir.appendingPathComponent("manual.pdf")
+        try makePDF(at: url)
+
+        func currentPageIndex(query: String, page: Int?) throws -> Int {
+            let host = NSHostingView(rootView: MatchedPDFView(path: url.path, query: query, fallbackSnippet: nil, page: page)
+                .frame(width: 500, height: 600))
+            let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 500, height: 600), styleMask: [.titled], backing: .buffered, defer: false)
+            window.contentView = host
+            host.layoutSubtreeIfNeeded()
+            RunLoop.current.run(until: Date().addingTimeInterval(0.4))
+            func find(_ v: NSView) -> PDFView? {
+                if let p = v as? PDFView { return p }
+                for sub in v.subviews { if let p = find(sub) { return p } }
+                return nil
+            }
+            let pdfView = try XCTUnwrap(find(host))
+            let doc = try XCTUnwrap(pdfView.document)
+            return doc.index(for: try XCTUnwrap(pdfView.currentPage))
+        }
+
+        // Page hint alone (no text hit) lands on that page.
+        XCTAssertEqual(try currentPageIndex(query: "zzzunmatched", page: 3), 2)
+        // A text hit on the hinted page wins.
+        XCTAssertEqual(try currentPageIndex(query: "warranty", page: 4), 3)
+        // No hint: first text hit anywhere.
+        XCTAssertEqual(try currentPageIndex(query: "warranty", page: nil), 3)
     }
 }

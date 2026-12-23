@@ -249,7 +249,7 @@ struct PreviewPanelView: View {
   }
 }
 
-private struct MatchedPDFView: NSViewRepresentable {
+struct MatchedPDFView: NSViewRepresentable {
   let path: String
   let query: String
   let fallbackSnippet: String?
