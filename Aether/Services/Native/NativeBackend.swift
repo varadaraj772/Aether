@@ -399,7 +399,8 @@ actor NativeBackend {
            let vals = try? url.resourceValues(forKeys: [.contentModificationDateKey]),
            let mtime = vals.contentModificationDate?.timeIntervalSince1970,
            let existing = store.fileSignature(for: path),
-           abs(existing.modifiedAt - mtime) < 0.5
+           abs(existing.modifiedAt - mtime) < 0.5,
+           !store.needsPageBackfill(path: path)
         {
             return (0, false, true, false)
         }
@@ -408,11 +409,12 @@ actor NativeBackend {
             return (0, false, false, true)
         }
 
-        if !force, let existing = store.fileSignature(for: path), existing.sha256 == doc.sha256 {
+        if !force, let existing = store.fileSignature(for: path), existing.sha256 == doc.sha256,
+           !store.needsPageBackfill(path: path) {
             return (0, false, true, false)
         }
 
-        let chunks = NativeExtractor.chunkText(doc.text)
+        let chunks = NativeExtractor.chunkTextWithPages(doc)
         guard !chunks.isEmpty else {
             return (0, false, false, true)
         }
@@ -421,7 +423,8 @@ actor NativeBackend {
         var records: [StoredChunkRecord] = []
         records.reserveCapacity(chunks.count)
 
-        for (i, chunk) in chunks.enumerated() {
+        for (i, entry) in chunks.enumerated() {
+            let chunk = entry.chunk
             let vector = embedder.embed(chunk)
             records.append(StoredChunkRecord(
                 path: path,
@@ -433,7 +436,8 @@ actor NativeBackend {
                 sha256: doc.sha256,
                 sizeBytes: doc.sizeBytes,
                 modifiedAt: doc.modifiedAt,
-                vector: vector
+                vector: vector,
+                page: entry.page
             ))
         }
 
@@ -479,6 +483,7 @@ actor NativeBackend {
             var keywordScore: Double = 0
             var semanticScore: Double = 0
             var pathScore: Double = 0
+            var page: Int = 0
         }
 
         var byChunkKey: [String: CandidateAcc] = [:]
@@ -488,7 +493,7 @@ actor NativeBackend {
             var acc = byChunkKey[key] ?? CandidateAcc(
                 path: item.path, fileName: item.fileName,
                 chunkId: item.chunkId, content: item.content,
-                modifiedAt: item.modifiedAt
+                modifiedAt: item.modifiedAt, page: item.page
             )
             acc.rrf += 1.0 / (rrfK + Double(rank + 1))
             acc.keywordScore = max(acc.keywordScore, min(2.0, 0.6 + item.bm25Score * 0.15))
@@ -500,7 +505,7 @@ actor NativeBackend {
             var acc = byChunkKey[key] ?? CandidateAcc(
                 path: item.path, fileName: item.fileName,
                 chunkId: item.chunkId, content: item.content,
-                modifiedAt: item.modifiedAt
+                modifiedAt: item.modifiedAt, page: item.page
             )
             acc.rrf += 1.0 / (rrfK + Double(rank + 1))
             acc.keywordScore = max(acc.keywordScore, 1.0)
@@ -512,7 +517,7 @@ actor NativeBackend {
             var acc = byChunkKey[key] ?? CandidateAcc(
                 path: item.path, fileName: item.fileName,
                 chunkId: item.chunkId, content: item.content,
-                modifiedAt: item.modifiedAt
+                modifiedAt: item.modifiedAt, page: item.page
             )
             acc.rrf += 1.0 / (rrfK + Double(rank + 1))
             acc.semanticScore = max(acc.semanticScore, item.similarity)
@@ -594,6 +599,7 @@ actor NativeBackend {
                 "keyword_score": acc.keywordScore,
                 "semantic_score": acc.semanticScore,
                 "path_score": acc.pathScore,
+                "page": acc.page,
             ]
         }
     }

@@ -12,6 +12,7 @@ struct StoredChunkRecord {
     let sizeBytes: Int64
     let modifiedAt: TimeInterval
     let vector: [Float]?
+    var page: Int = 0
 }
 
 struct LexicalCandidate {
@@ -22,6 +23,7 @@ struct LexicalCandidate {
     let content: String
     let modifiedAt: TimeInterval
     let bm25Score: Double
+    var page: Int = 0
 }
 
 struct SemanticCandidate {
@@ -32,6 +34,7 @@ struct SemanticCandidate {
     let content: String
     let modifiedAt: TimeInterval
     let similarity: Double
+    var page: Int = 0
 }
 
 private let SQLITE_TRANSIENT = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
@@ -84,6 +87,7 @@ final class NativeIndexStore: @unchecked Sendable {
             vector BLOB
         );
         """)
+        migratePageColumn()
         exec("CREATE INDEX IF NOT EXISTS idx_chunks_path ON chunks(path);")
         exec("CREATE INDEX IF NOT EXISTS idx_chunks_folder ON chunks(folder);")
         exec("CREATE INDEX IF NOT EXISTS idx_chunks_sha ON chunks(sha256);")
@@ -97,6 +101,33 @@ final class NativeIndexStore: @unchecked Sendable {
             tokenize='porter unicode61'
         );
         """)
+    }
+
+    /// Older indexes have no per-chunk page; add the column (0 = unknown).
+    private func migratePageColumn() {
+        guard let db else { return }
+        var stmt: OpaquePointer?
+        var hasPage = false
+        if sqlite3_prepare_v2(db, "PRAGMA table_info(chunks);", -1, &stmt, nil) == SQLITE_OK {
+            while sqlite3_step(stmt) == SQLITE_ROW {
+                if let name = sqlite3_column_text(stmt, 1), String(cString: name) == "page" { hasPage = true }
+            }
+        }
+        sqlite3_finalize(stmt)
+        if !hasPage { exec("ALTER TABLE chunks ADD COLUMN page INTEGER NOT NULL DEFAULT 0;") }
+    }
+
+    /// True when a PDF was indexed before page tracking existed, so it should be re-extracted.
+    func needsPageBackfill(path: String) -> Bool {
+        queue.sync {
+            guard let db else { return false }
+            let sql = "SELECT 1 FROM chunks WHERE path = ? AND file_kind = 'pdf' GROUP BY path HAVING MAX(page) = 0 LIMIT 1;"
+            var stmt: OpaquePointer?
+            guard sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK else { return false }
+            defer { sqlite3_finalize(stmt) }
+            sqlite3_bind_text(stmt, 1, path, -1, SQLITE_TRANSIENT)
+            return sqlite3_step(stmt) == SQLITE_ROW
+        }
     }
 
     @discardableResult
@@ -129,8 +160,8 @@ final class NativeIndexStore: @unchecked Sendable {
             deletePathLocked(path)
 
             let insertChunk = """
-            INSERT INTO chunks (path, file_name, folder, chunk_id, content, file_kind, sha256, size_bytes, modified_at, vector)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+            INSERT INTO chunks (path, file_name, folder, chunk_id, content, file_kind, sha256, size_bytes, modified_at, vector, page)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
             """
             let insertFTS = """
             INSERT INTO chunks_fts (rowid, file_name, content, path, chunk_id)
@@ -171,6 +202,7 @@ final class NativeIndexStore: @unchecked Sendable {
                 } else {
                     sqlite3_bind_null(chunkStmt, 10)
                 }
+                sqlite3_bind_int(chunkStmt, 11, Int32(rec.page))
 
                 if sqlite3_step(chunkStmt) == SQLITE_DONE {
                     let rowId = sqlite3_last_insert_rowid(db)
@@ -307,7 +339,7 @@ final class NativeIndexStore: @unchecked Sendable {
         return queue.sync {
             guard let db else { return [] }
             var sql = """
-            SELECT c.path, c.file_name, c.folder, c.chunk_id, c.content, c.modified_at, bm25(chunks_fts) AS rank
+            SELECT c.path, c.file_name, c.folder, c.chunk_id, c.content, c.modified_at, bm25(chunks_fts) AS rank, c.page
             FROM chunks_fts
             JOIN chunks c ON c.id = chunks_fts.rowid
             WHERE chunks_fts MATCH ?
@@ -344,7 +376,8 @@ final class NativeIndexStore: @unchecked Sendable {
                 results.append(LexicalCandidate(
                     path: path, fileName: fileName, folder: fol,
                     chunkId: chunkId, content: content, modifiedAt: mtime,
-                    bm25Score: -bm25
+                    bm25Score: -bm25,
+                    page: Int(sqlite3_column_int(stmt, 7))
                 ))
             }
             return results
@@ -394,7 +427,7 @@ final class NativeIndexStore: @unchecked Sendable {
             }
             guard !topHits.isEmpty else { return [] }
 
-            let fetchSQL = "SELECT path, file_name, folder, chunk_id, content, modified_at FROM chunks WHERE id = ?;"
+            let fetchSQL = "SELECT path, file_name, folder, chunk_id, content, modified_at, page FROM chunks WHERE id = ?;"
             var fetchStmt: OpaquePointer?
             guard sqlite3_prepare_v2(db, fetchSQL, -1, &fetchStmt, nil) == SQLITE_OK else { return [] }
             defer { sqlite3_finalize(fetchStmt) }
@@ -414,7 +447,8 @@ final class NativeIndexStore: @unchecked Sendable {
                     results.append(SemanticCandidate(
                         path: path, fileName: fileName, folder: fol,
                         chunkId: chunkId, content: content, modifiedAt: mtime,
-                        similarity: hit.similarity
+                        similarity: hit.similarity,
+                        page: Int(sqlite3_column_int(fetchStmt, 6))
                     ))
                 }
             }

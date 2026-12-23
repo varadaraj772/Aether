@@ -11,6 +11,8 @@ struct ExtractedDocument {
     let sha256: String
     let sizeBytes: Int64
     let modifiedAt: TimeInterval
+    /// Per-page text for PDFs (1-based page numbers); nil for other formats.
+    var pages: [(page: Int, text: String)]? = nil
 }
 
 enum NativeExtractor {
@@ -60,11 +62,13 @@ enum NativeExtractor {
         var text = ""
         var kind = "text"
         var status = "ok"
+        var pdfPages: [(page: Int, text: String)]?
 
         if ext == "pdf" {
             kind = "pdf"
-            let (pdfText, ocrUsed) = extractPDF(url: url)
-            text = pdfText
+            let (pages, ocrUsed) = extractPDFPages(url: url)
+            pdfPages = pages
+            text = pages.map(\.text).joined(separator: "\n\n")
             status = ocrUsed ? "ocr" : "ok"
         } else if ext == "rtf" {
             kind = "rtf"
@@ -101,8 +105,18 @@ enum NativeExtractor {
             extractionStatus: status,
             sha256: hash,
             sizeBytes: size,
-            modifiedAt: mtime
+            modifiedAt: mtime,
+            pages: pdfPages
         )
+    }
+
+    /// Chunks that never span pages. Non-paged documents use page 0 (unknown).
+    static func chunkTextWithPages(_ doc: ExtractedDocument) -> [(chunk: String, page: Int)] {
+        guard let pages = doc.pages, !pages.isEmpty else {
+            return chunkText(doc.text).map { ($0, 0) }
+        }
+        let result = pages.flatMap { entry in chunkText(entry.text).map { (chunk: $0, page: entry.page) } }
+        return result.isEmpty ? chunkText(doc.text).map { ($0, 0) } : result
     }
 
     static func chunkText(_ text: String) -> [String] {
@@ -154,9 +168,9 @@ enum NativeExtractor {
         return attr.string
     }
 
-    private static func extractPDF(url: URL) -> (String, Bool) {
-        guard let doc = PDFDocument(url: url) else { return ("", false) }
-        var pages: [String] = []
+    private static func extractPDFPages(url: URL) -> ([(page: Int, text: String)], Bool) {
+        guard let doc = PDFDocument(url: url) else { return ([], false) }
+        var pages: [(page: Int, text: String)] = []
         var usedOCR = false
         var ocrPages = 0
         let maxOCRPages = 40
@@ -167,17 +181,17 @@ enum NativeExtractor {
                 guard let page = doc.page(at: index) else { return }
                 let raw = (page.string ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
                 if raw.count >= 20 {
-                    pages.append(raw)
+                    pages.append((index + 1, raw))
                 } else if ocrPages < maxOCRPages, let ocr = ocrPDFPage(page, fast: fastOCR), !ocr.isEmpty {
-                    pages.append(ocr)
+                    pages.append((index + 1, ocr))
                     usedOCR = true
                     ocrPages += 1
                 } else if !raw.isEmpty {
-                    pages.append(raw)
+                    pages.append((index + 1, raw))
                 }
             }
         }
-        return (pages.joined(separator: "\n\n"), usedOCR)
+        return (pages, usedOCR)
     }
 
     private static func ocrPDFPage(_ page: PDFPage, fast: Bool) -> String? {
