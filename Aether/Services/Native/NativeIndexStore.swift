@@ -384,6 +384,47 @@ final class NativeIndexStore: @unchecked Sendable {
         }
     }
 
+    /// Substring search for scripts without word spaces (CJK). FTS5's unicode61 tokenizer
+    /// keeps a whole run of such characters as one token, so word queries miss mid-run text.
+    func searchSubstring(query: String, folder: String?, limit: Int = 40) -> [LexicalCandidate] {
+        let needle = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard needle.count >= 2 else { return [] }
+        let escaped = needle
+            .replacingOccurrences(of: "\\", with: "\\\\")
+            .replacingOccurrences(of: "%", with: "\\%")
+            .replacingOccurrences(of: "_", with: "\\_")
+        return queue.sync {
+            guard let db else { return [] }
+            var sql = "SELECT path, file_name, folder, chunk_id, content, modified_at, page FROM chunks WHERE content LIKE ? ESCAPE '\\'"
+            if folder != nil { sql += " AND (path = ? OR substr(path, 1, length(?)) = ?)" }
+            sql += " LIMIT ?;"
+            var stmt: OpaquePointer?
+            guard sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK else { return [] }
+            defer { sqlite3_finalize(stmt) }
+            var idx: Int32 = 1
+            sqlite3_bind_text(stmt, idx, "%\(escaped)%", -1, SQLITE_TRANSIENT); idx += 1
+            if let folder {
+                let norm = (folder as NSString).standardizingPath
+                let prefix = norm.hasSuffix("/") ? norm : norm + "/"
+                sqlite3_bind_text(stmt, idx, norm, -1, SQLITE_TRANSIENT); idx += 1
+                sqlite3_bind_text(stmt, idx, prefix, -1, SQLITE_TRANSIENT); idx += 1
+                sqlite3_bind_text(stmt, idx, prefix, -1, SQLITE_TRANSIENT); idx += 1
+            }
+            sqlite3_bind_int(stmt, idx, Int32(limit))
+            var results: [LexicalCandidate] = []
+            while sqlite3_step(stmt) == SQLITE_ROW {
+                func col(_ i: Int32) -> String { sqlite3_column_text(stmt, i).map { String(cString: $0) } ?? "" }
+                results.append(LexicalCandidate(
+                    path: col(0), fileName: col(1), folder: col(2),
+                    chunkId: Int(sqlite3_column_int(stmt, 3)), content: col(4),
+                    modifiedAt: sqlite3_column_double(stmt, 5), bm25Score: 1.0,
+                    page: Int(sqlite3_column_int(stmt, 6))
+                ))
+            }
+            return results
+        }
+    }
+
     func searchSemantic(queryVector: [Float], folder: String?, limit: Int = 60) -> [SemanticCandidate] {
         queue.sync {
             guard let db else { return [] }

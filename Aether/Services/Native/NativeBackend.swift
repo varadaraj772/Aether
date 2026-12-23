@@ -466,6 +466,11 @@ actor NativeBackend {
         let allTerms = effectiveQuery.lowercased().split { !$0.isLetter && !$0.isNumber }.count >= 2
             ? store.searchLexical(query: effectiveQuery, folder: folder, limit: 40, requireAll: true)
             : []
+        // Scripts without word spaces (CJK) need a substring match; treat hits like an all-terms match.
+        let hasCJK = effectiveQuery.unicodeScalars.contains {
+            (0x3040...0x30FF).contains($0.value) || (0x3400...0x9FFF).contains($0.value) || (0xAC00...0xD7AF).contains($0.value)
+        }
+        let substringHits = hasCJK ? store.searchSubstring(query: effectiveQuery, folder: folder) : []
         let queryVec = embedder.embed(effectiveQuery)
         let semantic = queryVec.map { store.searchSemantic(queryVector: $0, folder: folder, limit: 80) } ?? []
 
@@ -518,6 +523,20 @@ actor NativeBackend {
             acc.keywordScore = max(acc.keywordScore, 1.0)
             acc.matchesAllTerms = true
             acc.lexicalStrength = max(acc.lexicalStrength, max(0, item.bm25Score) / topAllBM25)
+            byChunkKey[key] = acc
+        }
+
+        for (rank, item) in substringHits.enumerated() {
+            let key = "\(item.path)#\(item.chunkId)"
+            var acc = byChunkKey[key] ?? CandidateAcc(
+                path: item.path, fileName: item.fileName,
+                chunkId: item.chunkId, content: item.content,
+                modifiedAt: item.modifiedAt, page: item.page
+            )
+            acc.rrf += 1.0 / (rrfK + Double(rank + 1))
+            acc.keywordScore = max(acc.keywordScore, 1.5)
+            acc.matchesAllTerms = true
+            acc.lexicalStrength = max(acc.lexicalStrength, 1.0)
             byChunkKey[key] = acc
         }
 
