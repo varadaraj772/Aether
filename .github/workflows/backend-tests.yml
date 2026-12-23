@@ -5,10 +5,12 @@ on:
     branches: [main, master]
     paths:
       - "Backend/**"
+      - "landing/**"
       - ".github/workflows/backend-tests.yml"
   pull_request:
     paths:
       - "Backend/**"
+      - "landing/**"
       - ".github/workflows/backend-tests.yml"
 
 jobs:
