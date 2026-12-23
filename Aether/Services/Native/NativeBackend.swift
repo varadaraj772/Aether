@@ -457,6 +457,11 @@ actor NativeBackend {
         let effectiveQuery = spec.cleanQuery.isEmpty ? trimmed : spec.cleanQuery
 
         let lexical = store.searchLexical(query: effectiveQuery, folder: folder, limit: 80)
+        // Chunks containing every query term are a much stronger signal than chunks
+        // matching a few of them; fuse that list in as a separate ranking.
+        let allTerms = effectiveQuery.lowercased().split { !$0.isLetter && !$0.isNumber }.count >= 2
+            ? store.searchLexical(query: effectiveQuery, folder: folder, limit: 40, requireAll: true)
+            : []
         let queryVec = embedder.embed(effectiveQuery)
         let semantic = queryVec.map { store.searchSemantic(queryVector: $0, folder: folder, limit: 80) } ?? []
 
@@ -487,6 +492,18 @@ actor NativeBackend {
             )
             acc.rrf += 1.0 / (rrfK + Double(rank + 1))
             acc.keywordScore = max(acc.keywordScore, min(2.0, 0.6 + item.bm25Score * 0.15))
+            byChunkKey[key] = acc
+        }
+
+        for (rank, item) in allTerms.enumerated() {
+            let key = "\(item.path)#\(item.chunkId)"
+            var acc = byChunkKey[key] ?? CandidateAcc(
+                path: item.path, fileName: item.fileName,
+                chunkId: item.chunkId, content: item.content,
+                modifiedAt: item.modifiedAt
+            )
+            acc.rrf += 1.0 / (rrfK + Double(rank + 1))
+            acc.keywordScore = max(acc.keywordScore, 1.0)
             byChunkKey[key] = acc
         }
 

@@ -300,8 +300,8 @@ final class NativeIndexStore: @unchecked Sendable {
         }
     }
 
-    func searchLexical(query: String, folder: String?, limit: Int = 60) -> [LexicalCandidate] {
-        let ftsQuery = buildFTSQuery(query)
+    func searchLexical(query: String, folder: String?, limit: Int = 60, requireAll: Bool = false) -> [LexicalCandidate] {
+        let ftsQuery = buildFTSQuery(query, requireAll: requireAll)
         guard !ftsQuery.isEmpty else { return [] }
 
         return queue.sync {
@@ -462,12 +462,12 @@ final class NativeIndexStore: @unchecked Sendable {
         }
     }
 
-    private func buildFTSQuery(_ raw: String) -> String {
+    private func buildFTSQuery(_ raw: String, requireAll: Bool = false) -> String {
         let tokens = raw.lowercased()
             .split { !$0.isLetter && !$0.isNumber }
             .map { String($0) }
             .filter { !$0.isEmpty }
         guard !tokens.isEmpty else { return "" }
-        return tokens.map { "\"\($0)\"*" }.joined(separator: " OR ")
+        return tokens.map { "\"\($0)\"*" }.joined(separator: requireAll ? " AND " : " OR ")
     }
 }
