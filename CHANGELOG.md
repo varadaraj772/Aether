@@ -2,6 +2,24 @@
 
 All notable changes to Aether are documented in this file.
 
+## [Unreleased]
+
+### Added
+- Search benchmark with a 32-query corpus, per-category metrics, committed baselines and a CI regression check; measured real-model results are in the README.
+- Index records `extraction_status`, `extraction_note` and `page_count`; folder stats report partially-OCR'd PDFs and indexes needing a rebuild, shown in the folder list.
+- Moved files keep their embeddings (no re-embedding); directory moves/deletes remove stale rows.
+- Media benchmark (images, OCR, speech audio, video) with a committed baseline.
+- PDF results record their page (`page`), show "p. N" in the result row, and the preview jumps to that page (Multimodal engine).
+- Swift CI workflow running the XCTest suite; backend-client protocol tests against a fake bridge process.
+- More Swift and backend tests (overlapping roots, move identity, extraction status, stats decoding).
+
+### Fixed
+- Backend responses split in the middle of a multi-byte UTF-8 character were silently dropped by the Swift client, hanging the request until timeout.
+
+### Changed
+- Overlapping indexed roots: the deepest root owns a file, and removing a parent keeps files owned by a nested root.
+- README/landing wording: "100% local/offline" replaced with accurate privacy claims; Multimodal marked experimental and media examples marked unbenchmarked.
+
 ## [0.2.0] - 2026-12-02
 
 ### Added

@@ -25,6 +25,8 @@ Product overview: [`docs/AETHER_SPEC.txt`](docs/AETHER_SPEC.txt) · Site: [aethe
 
 ### What you can actually search (no descriptive filenames needed)
 
+> **Illustrative examples.** Text and media retrieval are both benchmarked (see [Measured search quality](#measured-search-quality)), but only on small synthetic corpora, so these rows show expected behaviour, not a guarantee on your own photos and recordings. Multimodal is **experimental**; Apple Native is the stable default.
+
 | Query you type | What Aether finds locally |
 |---|---|
 | `dog playing on the beach` | `IMG_4821.HEIC` / `vacation_09.jpg` (Multimodal visual match) |
@@ -44,7 +46,7 @@ Product overview: [`docs/AETHER_SPEC.txt`](docs/AETHER_SPEC.txt) · Site: [aethe
 - On-device OCR for images and scanned PDFs
 - Related files, exact SHA-256 duplicate detection (plus near-duplicates in Multimodal), live sync
 - User-configurable exclude paths, Launch at Login, and menu-bar agent mode (`LSUIElement`)
-- 100% local - no account, no telemetry
+- Your files never leave your Mac - no account, no telemetry. (Multimodal downloads public model weights from Hugging Face once; after that it runs fully offline.)
 
 ## Quick start
 
@@ -202,11 +204,40 @@ Check Console for `[Aether backend]` logs. The app attempts auto-recovery; re-in
 **Release status**
 
 - **Apple Native (`Aether-Apple-Native.dmg`):** Self-contained, ad-hoc signed Release `.dmg` verified via `./Scripts/package-dmg.sh`.
-- **Multimodal (`EmbeddingGemma 2`):** Verified via the 57-test backend suite, real bridge-process recovery, and isolated offline backend smoke test. Requires Python 3.10+ and the Hugging Face model cache.
+- **Multimodal (`EmbeddingGemma 2`, experimental):** Verified via the 68-test backend suite, real bridge-process recovery, and isolated offline backend smoke test. Requires Python 3.10+ and the Hugging Face model cache.
+
+## Measured search quality
+
+`Backend/benchmarks/corpus.json` is a 31-document, 32-query text corpus (filename, exact phrase, code identifier, `in:` path, and paraphrase queries). Results with the real `google/embeddinggemma-2` model, indexed through the actual indexer and searched through `search.search()` (committed in `baseline-model.json`):
+
+| Mode | Query class | MRR | nDCG@10 | Recall@10 |
+|---|---|---|---|---|
+| Lexical only | filename / phrase / identifier / path | 1.00 | 1.00 | 1.00 |
+| Lexical only | paraphrase ("semantic") | 0.36 | 0.43 | 0.63 |
+| Hybrid + EmbeddingGemma 2 | filename / phrase / identifier / path | 1.00 | 1.00 | 1.00 |
+| Hybrid + EmbeddingGemma 2 | paraphrase ("semantic") | 0.81 | 0.86 | 1.00 |
+
+**Media (cross-modal) benchmark.** `Backend/benchmarks/media_benchmark.py` generates 22 files with meaningless names (flat-colour shapes incl. confusable pairs like red square vs red circle, rendered-text images for OCR, `say` text-to-speech clips, ffmpeg colour/fractal video), indexes them with the real model into one shared index, and runs 22 text queries (committed in `baseline-media.json`):
+
+| Modality | Queries | Recall@1 | MRR |
+|---|---|---|---|
+| Image | 10 | 1.00 | 1.00 |
+| OCR (text in images) | 2 | 1.00 | 1.00 |
+| Audio (TTS speech) | 6 | 1.00 | 1.00 |
+| Video | 4 | 1.00 | 1.00 |
+
+This only shows that cross-modal retrieval works end-to-end. Flat shapes, one synthetic voice and plain video are an **easy** corpus, so 1.00 should not be read as accuracy on real photos, noisy recordings or long videos. Run it with `Backend/venv/bin/python Backend/benchmarks/media_benchmark.py --check Backend/benchmarks/baseline-media.json` (needs macOS `say` and ffmpeg).
+
+Caveats for the text corpus: it is small and hand-written, so it shows that the model helps on paraphrases but does not predict accuracy on your own files. CI fails if the model-free benchmark regresses (`baseline-lexical.json`); re-run the model benchmark locally with:
+
+```bash
+Backend/venv/bin/python Backend/benchmarks/search_benchmark.py Backend/benchmarks/corpus.json \
+  --mode model --check Backend/benchmarks/baseline-model.json
+```
 
 ## Privacy
 
-Aether indexes and searches on your Mac. There is no cloud sync of your corpus and no analytics SDK. The first model download uses Hugging Face Hub (public model weights only).
+Aether indexes and searches on your Mac. There is no cloud sync of your corpus and no analytics SDK. The first Multimodal model download uses Hugging Face Hub (public model weights only); after the weights are cached it runs with `HF_HUB_OFFLINE=1`. Apple Native makes no network requests.
 
 ### Search model migration
 
