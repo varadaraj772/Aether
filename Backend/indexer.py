@@ -485,6 +485,23 @@ def page_for_offset(page_starts, offset):
     return max(1, bisect.bisect_right(page_starts, offset))
 
 
+def chunks_with_pages(text, page_map):
+    """Chunk text into ``[(chunk, page)]`` without letting a chunk span pages.
+
+    With no page map (non-PDF files) every chunk has page 0.
+    """
+    if not page_map:
+        return [(chunk, 0) for chunk in chunk_text(text)]
+    starts, numbers = page_map
+    result = []
+    for index, start in enumerate(starts):
+        end = starts[index + 1] - 1 if index + 1 < len(starts) else len(text)
+        segment = text[start:end]
+        if segment.strip():
+            result.extend((chunk, numbers[index]) for chunk in chunk_text(segment))
+    return result or [(chunk, 0) for chunk in chunk_text(text)]
+
+
 def _chunk_page(starts, pages, offset):
     """Page number for a chunk starting at ``offset`` (0 when unknown)."""
     if not starts:
@@ -891,14 +908,9 @@ def _index_file(path, model=None, text_vectors=None):
         raise ExtractionError(f"File changed or disappeared during indexing: {path}") from exc
     _profile_add("hash_seconds", time.perf_counter() - started)
 
-    page_starts = page_map[0] if page_map else None
-    page_numbers = page_map[1] if page_map else None
-    if text.strip():
-        chunk_pairs = chunk_text_with_offsets(text)
-    else:
-        chunk_pairs = [("", 0)]
+    chunk_pairs = chunks_with_pages(text, page_map) if text.strip() else [("", 0)]
     chunks = [chunk for chunk, _ in chunk_pairs]
-    chunk_page = [_chunk_page(page_starts, page_numbers, start) for _, start in chunk_pairs]
+    chunk_page = [page for _, page in chunk_pairs]
     rows = []
     if modality is None and text_vectors is None:
         batch_size = max(1, int(os.environ.get("AETHER_EMBED_BATCH_SIZE", "16")))
@@ -1023,11 +1035,9 @@ def _index_text_batch(paths, model, batch_size):
         except OSError as exc:
             raise ExtractionError(f"File changed or disappeared during indexing: {path}") from exc
         _profile_add("hash_seconds", time.perf_counter() - started)
-        chunk_pairs = chunk_text_with_offsets(text)
+        chunk_pairs = chunks_with_pages(text, page_map)
         chunks = [chunk for chunk, _ in chunk_pairs]
-        starts = page_map[0] if page_map else None
-        numbers = page_map[1] if page_map else None
-        chunk_page = [_chunk_page(starts, numbers, start) for _, start in chunk_pairs]
+        chunk_page = [page for _, page in chunk_pairs]
         prepared.append((path, chunks, stat, fingerprint, (extraction_status, extraction_note, page_count), chunk_page))
         texts.extend(chunks)
 

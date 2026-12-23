@@ -136,6 +136,15 @@ class PageMappingTests(TempIndex):
         text, (starts, numbers) = indexer._join_pages([(1, "first"), (3, "third")])
         self.assertEqual(indexer._chunk_page(starts, numbers, text.index("third")), 3)
 
+    def test_chunks_never_span_pages(self):
+        # Short pages used to share one chunk and inherit the first page's number.
+        text, page_map = indexer._join_pages([(1, "agenda"), (2, "insurance renewal"), (3, "closing")])
+        pairs = indexer.chunks_with_pages(text, page_map)
+        self.assertEqual(pairs, [("agenda", 1), ("insurance renewal", 2), ("closing", 3)])
+
+    def test_non_pdf_chunks_have_page_zero(self):
+        self.assertEqual({page for _, page in indexer.chunks_with_pages("x" * 2000, None)}, {0})
+
     def test_unknown_page_map_yields_zero(self):
         self.assertEqual(indexer._chunk_page(None, None, 10), 0)
 
