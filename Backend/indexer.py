@@ -88,7 +88,7 @@ TEXT_EXTENSIONS = {
 SUPPORTED_EXTENSIONS = {
     ".pdf",
     ".docx",
-    *((".pages",) if sys.platform == "darwin" else ()),
+    *((".pages", ".rtf") if sys.platform == "darwin" else ()),
     ".xlsx",
     ".pptx",
     ".png",
@@ -300,6 +300,25 @@ def extract_docx(path):
         return ""
 
 
+def extract_rtf(path):
+    """Plain text from RTF using macOS textutil (handles every encoding/language)."""
+    import subprocess
+
+    try:
+        result = subprocess.run(
+            ["/usr/bin/textutil", "-convert", "txt", "-encoding", "UTF-8", "-stdout", path],
+            capture_output=True,
+            timeout=60,
+        )
+        if result.returncode != 0:
+            raise RuntimeError(result.stderr.decode("utf-8", "replace").strip() or "textutil failed")
+        return result.stdout.decode("utf-8", "replace")
+    except Exception as e:
+        print(f"\nRTF ERROR: {path}")
+        print(e)
+        return ""
+
+
 def extract_text_file(path):
     try:
         max_bytes = int(os.environ.get("AETHER_MAX_TEXT_BYTES", str(DEFAULT_MAX_TEXT_BYTES)))
@@ -436,6 +455,8 @@ def extract_text(path):
         return extract_docx(path)
     elif ext == ".pages":
         return extract_pages_text(path)
+    elif ext == ".rtf":
+        return extract_rtf(path)
     elif ext == ".xlsx":
         return extract_xlsx(path)
     elif ext == ".pptx":
