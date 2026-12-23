@@ -484,9 +484,15 @@ actor NativeBackend {
             var semanticScore: Double = 0
             var pathScore: Double = 0
             var page: Int = 0
+            /// BM25 strength relative to the best hit of its list (0...1).
+            var lexicalStrength: Double = 0
+            var matchesAllTerms = false
         }
 
         var byChunkKey: [String: CandidateAcc] = [:]
+
+        let topBM25 = max(lexical.map(\.bm25Score).max() ?? 0, 0.0001)
+        let topAllBM25 = max(allTerms.map(\.bm25Score).max() ?? 0, 0.0001)
 
         for (rank, item) in lexical.enumerated() {
             let key = "\(item.path)#\(item.chunkId)"
@@ -497,6 +503,7 @@ actor NativeBackend {
             )
             acc.rrf += 1.0 / (rrfK + Double(rank + 1))
             acc.keywordScore = max(acc.keywordScore, min(2.0, 0.6 + item.bm25Score * 0.15))
+            acc.lexicalStrength = max(acc.lexicalStrength, max(0, item.bm25Score) / topBM25)
             byChunkKey[key] = acc
         }
 
@@ -509,6 +516,8 @@ actor NativeBackend {
             )
             acc.rrf += 1.0 / (rrfK + Double(rank + 1))
             acc.keywordScore = max(acc.keywordScore, 1.0)
+            acc.matchesAllTerms = true
+            acc.lexicalStrength = max(acc.lexicalStrength, max(0, item.bm25Score) / topAllBM25)
             byChunkKey[key] = acc
         }
 
@@ -576,7 +585,10 @@ actor NativeBackend {
                 bonus += min(0.10, 0.03 * Double(recent.count) * decay)
             }
 
-            let finalScore = acc.rrf * 25.0 + acc.keywordScore * 0.25 + acc.semanticScore * 0.45 + bonus
+            // Rank-only fusion differs by ~0.007 per position, so a weak semantic score used to
+            // decide the order. Weigh how strongly the text matched, and reward chunks that
+            // contain every query term.
+            let finalScore = acc.rrf * 25.0 + acc.keywordScore * 0.25 + acc.semanticScore * 0.45 + acc.lexicalStrength * 0.5 + (acc.matchesAllTerms ? 0.3 : 0) + bonus
             if let current = bestByPath[acc.path], current.score >= finalScore {
                 continue
             }
