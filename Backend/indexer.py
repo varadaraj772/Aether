@@ -213,23 +213,68 @@ def extract_pages_text(path):
         shutil.rmtree(temp_dir, ignore_errors=True)
 
 
-def extract_pdf(path, max_pages=None, ocr_max_pages=PDF_OCR_MAX_PAGES):
+def _join_pages(page_texts):
+    """Join ``[(page, text)]`` with newlines; return ``(text, page_starts)``.
+
+    ``page_starts`` is a sorted list of ``(offset, page)`` pairs encoded as two
+    parallel lists so a chunk offset can be mapped back to a page number.
+    """
+    parts, starts, pages, offset = [], [], [], 0
+    for page, text in page_texts:
+        starts.append(offset)
+        pages.append(page)
+        parts.append(text)
+        offset += len(text) + 1
+    return "\n".join(parts), (starts, pages)
+
+
+def extract_pdf_detailed(path, max_pages=None, ocr_max_pages=PDF_OCR_MAX_PAGES):
+    """Extract PDF text and report how complete the extraction was.
+
+    Returns ``(text, status, note, page_count, page_map)`` where status is one
+    of ``complete``, ``ocr`` (scanned pages recovered via OCR) or ``partial``
+    (OCR hit its page cap or the extraction is known to be incomplete).
+    ``page_map`` is ``(offsets, page_numbers)`` or ``None`` if unknown.
+    """
     text = ""
+    page_count = 0
+    page_map = None
     try:
         reader = PdfReader(path)
+        page_count = len(reader.pages)
         pages = reader.pages if max_pages is None else reader.pages[:max_pages]
-        text = "\n".join(page.extract_text() or "" for page in pages)
+        page_texts = [(index + 1, page.extract_text() or "") for index, page in enumerate(pages)]
+        text, page_map = _join_pages(page_texts)
     except Exception as e:
         print(f"\nPDF ERROR: {path}")
         print(e)
         text = ""
+        page_map = None
 
     if len(text.strip()) < PDF_OCR_MIN_CHARS:
-        ocr_text = ocr_pdf_pages(path, max_pages=ocr_max_pages)
+        ocr = ocr_pdf_pages(path, max_pages=ocr_max_pages, with_pages=True)
+        if isinstance(ocr, str):  # legacy/mocked implementations return joined text
+            ocr_text, ocr_map = ocr, None
+        else:
+            ocr_text, ocr_map = _join_pages(ocr) if ocr else ("", None)
         if len(ocr_text.strip()) > len(text.strip()):
-            return ocr_text
+            if page_count and page_count > ocr_max_pages:
+                return (
+                    ocr_text,
+                    "partial",
+                    f"OCR covered the first {ocr_max_pages} of {page_count} pages",
+                    page_count,
+                    ocr_map,
+                )
+            return ocr_text, "ocr", "Text recovered with on-device OCR", page_count, ocr_map
+        if not text.strip():
+            return text, "partial", "No text layer and OCR found nothing", page_count, None
 
-    return text
+    return text, "complete", "", page_count, page_map
+
+
+def extract_pdf(path, max_pages=None, ocr_max_pages=PDF_OCR_MAX_PAGES):
+    return extract_pdf_detailed(path, max_pages, ocr_max_pages)[0]
 
 
 def extract_docx(path):
@@ -326,15 +371,20 @@ def extract_image(path):
     return ""
 
 
-def ocr_pdf_pages(path, max_pages=PDF_OCR_MAX_PAGES):
-    """Render PDF pages to images and OCR them. Prefers pypdfium2."""
+def ocr_pdf_pages(path, max_pages=PDF_OCR_MAX_PAGES, with_pages=False):
+    """Render PDF pages to images and OCR them. Prefers pypdfium2.
+
+    With ``with_pages`` the result is ``[(page_number, text), ...]`` (1-based,
+    only pages that produced text) instead of one joined string.
+    """
     try:
         import pypdfium2 as pdfium
     except ImportError:
         print(f"\nPDF OCR SKIP (pypdfium2 missing): {path}", file=sys.stderr)
-        return ""
+        return [] if with_pages else ""
 
     texts = []
+    page_texts = []
     pdf = None
     try:
         pdf = pdfium.PdfDocument(path)
@@ -357,6 +407,7 @@ def ocr_pdf_pages(path, max_pages=PDF_OCR_MAX_PAGES):
                 page_text = extract_image(tmp_path)
                 if page_text.strip():
                     texts.append(page_text)
+                    page_texts.append((i + 1, page_text))
             finally:
                 try:
                     os.unlink(tmp_path)
@@ -365,7 +416,7 @@ def ocr_pdf_pages(path, max_pages=PDF_OCR_MAX_PAGES):
     except Exception as e:
         print(f"\nPDF OCR ERROR: {path}")
         print(e)
-        return ""
+        return [] if with_pages else ""
     finally:
         if pdf is not None:
             try:
@@ -373,7 +424,7 @@ def ocr_pdf_pages(path, max_pages=PDF_OCR_MAX_PAGES):
             except Exception:
                 pass
 
-    return "\n".join(texts)
+    return page_texts if with_pages else "\n".join(texts)
 
 
 def extract_text(path):
@@ -397,20 +448,48 @@ def extract_text(path):
     return ""
 
 
+def extract_text_with_status(path):
+    """Return ``(text, status, note, page_count, page_map)`` for a file."""
+    if os.path.splitext(path)[1].lower() == ".pdf":
+        return extract_pdf_detailed(path)
+    return extract_text(path), "complete", "", 0, None
+
+
 class ExtractionError(RuntimeError):
     """The source could not be read reliably enough to replace its index."""
 
 
-def chunk_text(text, chunk_size=800, overlap=150):
+def chunk_text_with_offsets(text, chunk_size=800, overlap=150):
+    """Return ``[(chunk, start_offset)]`` so callers can map chunks back to pages."""
     chunks = []
     start = 0
 
     while start < len(text):
         end = start + chunk_size
-        chunks.append(text[start:end])
+        chunks.append((text[start:end], start))
         start += (chunk_size - overlap)
 
     return chunks
+
+
+def chunk_text(text, chunk_size=800, overlap=150):
+    return [chunk for chunk, _ in chunk_text_with_offsets(text, chunk_size, overlap)]
+
+
+def page_for_offset(page_starts, offset):
+    """1-based page containing ``offset``; 0 when page boundaries are unknown."""
+    if not page_starts:
+        return 0
+    import bisect
+
+    return max(1, bisect.bisect_right(page_starts, offset))
+
+
+def _chunk_page(starts, pages, offset):
+    """Page number for a chunk starting at ``offset`` (0 when unknown)."""
+    if not starts:
+        return 0
+    return pages[max(0, page_for_offset(starts, offset) - 1)]
 
 
 def _normalize_folder(folder):
@@ -466,8 +545,25 @@ def _path_in_folder(path, folder):
     return path == folder or path.startswith(folder + os.sep)
 
 
+def _covering_roots(folder):
+    """Other registered roots that are nested inside ``folder`` (and keep their files)."""
+    try:
+        from folders import load_folders
+
+        folder = _normalize_folder(folder)
+        return [
+            root
+            for root in (_normalize_folder(item) for item in load_folders())
+            if root != folder and _path_in_folder(root, folder)
+        ]
+    except Exception:
+        return []
+
+
 def delete_folder_from_index(folder):
+    """Remove a folder's rows, preserving files still owned by a nested registered root."""
     folder = _normalize_folder(folder)
+    nested = _covering_roots(folder)
     prefix = _escape_sql(folder + os.sep)
     escaped = _escape_sql(folder)
 
@@ -475,19 +571,88 @@ def delete_folder_from_index(folder):
         if TABLE_NAME not in db.table_names():
             return
         table = db.open_table(TABLE_NAME)
-        try:
-            table.delete(f"path LIKE '{prefix}%' OR path = '{escaped}'")
-            return
-        except Exception:
-            pass
+        if not nested:
+            try:
+                table.delete(f"path LIKE '{prefix}%' OR path = '{escaped}'")
+                return
+            except Exception:
+                pass
 
         try:
             paths = [row.get("path") for row in _projected_rows(table, columns=["path"])]
-            for path in {p for p in paths if _path_in_folder(p, folder)}:
+            doomed = {
+                p
+                for p in paths
+                if _path_in_folder(p, folder) and not any(_path_in_folder(p, root) for root in nested)
+            }
+            for path in doomed:
                 table.delete(f"path = '{_escape_sql(path)}'")
         except Exception as e:
             print(f"DELETE FOLDER ERROR: {folder}")
             print(e)
+
+
+def delete_directory_from_index(directory):
+    """Drop every indexed file beneath a directory that was moved or deleted."""
+    directory = _normalize_folder(directory)
+    prefix = _escape_sql(directory + os.sep)
+    with db_lock:
+        if TABLE_NAME not in db.table_names():
+            return 0
+        table = db.open_table(TABLE_NAME)
+        before = len(_projected_rows(table, where=f"path LIKE '{prefix}%'", columns=["path"]))
+        if before:
+            table.delete(f"path LIKE '{prefix}%'")
+        return before
+
+
+def move_file_in_index(src, dest):
+    """Re-point a moved file's rows at its new path without re-embedding.
+
+    Returns True when the rows were carried over (same content fingerprint).
+    Falls back to False so the caller re-indexes the destination normally.
+    """
+    src = os.path.normpath(src)
+    dest = os.path.normpath(dest)
+    if should_skip_path(dest) or not os.path.isfile(dest):
+        return False
+    if os.path.splitext(dest)[1].lower() not in SUPPORTED_EXTENSIONS:
+        return False
+    try:
+        fingerprint = _file_sha256(dest)
+        stat = os.stat(dest)
+    except OSError:
+        return False
+    with db_lock:
+        if TABLE_NAME not in db.table_names():
+            return False
+        table = db.open_table(TABLE_NAME)
+        old_rows = _projected_rows(table, where=f"path = '{_escape_sql(src)}'")
+    if not old_rows or any(row.get("fingerprint") != fingerprint for row in old_rows):
+        return False
+    rows = []
+    for row in old_rows:
+        row = {k: v for k, v in row.items() if not k.startswith("_")}
+        row.update(
+            path=dest,
+            file_name=os.path.basename(dest),
+            file_size=stat.st_size,
+            mtime=stat.st_mtime,
+        )
+        rows.append(row)
+    _validate_index_rows(sorted(rows, key=lambda r: r["chunk_id"]), dest)
+    _write_index_rows(dest, rows)
+    with db_lock:
+        db.open_table(TABLE_NAME).delete(f"path = '{_escape_sql(src)}'")
+    folder = _parent_indexed_folder(dest)
+    if folder:
+        from folders import get_folder_file_mtimes, set_folder_file_mtimes
+
+        mtimes = get_folder_file_mtimes(folder)
+        mtimes.pop(src, None)
+        mtimes[dest] = stat.st_mtime
+        set_folder_file_mtimes(folder, mtimes)
+    return True
 
 
 def folder_is_indexed(folder):
@@ -546,12 +711,39 @@ def get_folder_stats(folder):
                 }
             table = db.open_table(TABLE_NAME)
             paths = [row.get("path") for row in _projected_rows(table, columns=["path"])]
+            warnings = {}
+            try:
+                for row in _projected_rows(
+                    table, columns=["path", "extraction_status", "extraction_note"]
+                ):
+                    if row.get("extraction_status") in ("partial", "ocr") and _path_in_folder(
+                        row.get("path", ""), folder
+                    ):
+                        warnings[row["path"]] = {
+                            "status": row["extraction_status"],
+                            "note": row.get("extraction_note") or "",
+                        }
+            except Exception:
+                warnings = {}  # legacy tables without these columns
+            needs_reindex = False
+            try:
+                width = table.schema.field("vector").type.list_size
+                needs_reindex = width != MODEL_DIMENSION
+            except Exception:
+                needs_reindex = False
         folder_paths = [p for p in paths if _path_in_folder(p, folder)]
+        partial = {p: w for p, w in warnings.items() if w["status"] == "partial"}
         return {
             "indexed": bool(folder_paths),
             "file_count": len(set(folder_paths)),
             "chunk_count": len(folder_paths),
             "last_indexed": last_indexed,
+            "needs_reindex": needs_reindex and bool(folder_paths),
+            "partial_file_count": len(partial),
+            "ocr_file_count": len(warnings) - len(partial),
+            "partial_samples": [
+                {"path": p, "note": w["note"]} for p, w in list(partial.items())[:5]
+            ],
         }
     except Exception:
         return {
@@ -600,14 +792,20 @@ def _indexed_paths_in_folder(folder):
 
 
 def _parent_indexed_folder(path):
+    """Return the most specific registered folder containing ``path``.
+
+    With overlapping roots (``~/Docs`` and ``~/Docs/Work``) the deepest root
+    owns the file's modification-time bookkeeping.
+    """
     from folders import load_folders
 
     path = os.path.normpath(path)
-    for folder in load_folders():
-        folder = _normalize_folder(folder)
-        if _path_in_folder(path, folder):
-            return folder
-    return None
+    matches = [
+        _normalize_folder(folder)
+        for folder in load_folders()
+        if _path_in_folder(path, _normalize_folder(folder))
+    ]
+    return max(matches, key=len) if matches else None
 
 
 def _write_index_rows(path, rows):
@@ -660,7 +858,7 @@ def _index_file(path, model=None, text_vectors=None):
         raise ExtractionError(f"File disappeared during indexing: {path}")
     started = time.perf_counter()
     try:
-        text = extract_text(path)
+        text, extraction_status, extraction_note, page_count, page_map = extract_text_with_status(path)
     except Exception as exc:
         raise ExtractionError(f"Extraction failed for {path}: {exc}") from exc
     _profile_add("extract_seconds", time.perf_counter() - started)
@@ -693,7 +891,14 @@ def _index_file(path, model=None, text_vectors=None):
         raise ExtractionError(f"File changed or disappeared during indexing: {path}") from exc
     _profile_add("hash_seconds", time.perf_counter() - started)
 
-    chunks = chunk_text(text) if text.strip() else [""]
+    page_starts = page_map[0] if page_map else None
+    page_numbers = page_map[1] if page_map else None
+    if text.strip():
+        chunk_pairs = chunk_text_with_offsets(text)
+    else:
+        chunk_pairs = [("", 0)]
+    chunks = [chunk for chunk, _ in chunk_pairs]
+    chunk_page = [_chunk_page(page_starts, page_numbers, start) for _, start in chunk_pairs]
     rows = []
     if modality is None and text_vectors is None:
         batch_size = max(1, int(os.environ.get("AETHER_EMBED_BATCH_SIZE", "16")))
@@ -732,7 +937,10 @@ def _index_file(path, model=None, text_vectors=None):
             "fingerprint": fingerprint,
             "embedding_model": MODEL_NAME,
             "embedding_dimension": MODEL_DIMENSION,
-            "extraction_status": "complete",
+            "extraction_status": extraction_status,
+            "extraction_note": extraction_note,
+            "page_count": page_count,
+            "page": chunk_page[chunk_id],
         })
 
     started = time.perf_counter()
@@ -804,7 +1012,7 @@ def _index_text_batch(paths, model, batch_size):
         if not os.path.isfile(path):
             raise ExtractionError(f"File disappeared during indexing: {path}")
         started = time.perf_counter()
-        text = extract_text(path)
+        text, extraction_status, extraction_note, page_count, page_map = extract_text_with_status(path)
         _profile_add("extract_seconds", time.perf_counter() - started)
         if not text.strip():
             raise ExtractionError(f"No searchable content extracted from {path}")
@@ -815,8 +1023,12 @@ def _index_text_batch(paths, model, batch_size):
         except OSError as exc:
             raise ExtractionError(f"File changed or disappeared during indexing: {path}") from exc
         _profile_add("hash_seconds", time.perf_counter() - started)
-        chunks = chunk_text(text)
-        prepared.append((path, chunks, stat, fingerprint))
+        chunk_pairs = chunk_text_with_offsets(text)
+        chunks = [chunk for chunk, _ in chunk_pairs]
+        starts = page_map[0] if page_map else None
+        numbers = page_map[1] if page_map else None
+        chunk_page = [_chunk_page(starts, numbers, start) for _, start in chunk_pairs]
+        prepared.append((path, chunks, stat, fingerprint, (extraction_status, extraction_note, page_count), chunk_page))
         texts.extend(chunks)
 
     started = time.perf_counter()
@@ -827,7 +1039,7 @@ def _index_text_batch(paths, model, batch_size):
     offset = 0
     counts = {}
     write_error = None
-    for path, chunks, stat, fingerprint in prepared:
+    for path, chunks, stat, fingerprint, (extraction_status, extraction_note, page_count), chunk_page in prepared:
         file_vectors = vectors[offset : offset + len(chunks)]
         offset += len(chunks)
         rows = []
@@ -844,7 +1056,10 @@ def _index_text_batch(paths, model, batch_size):
                 "fingerprint": fingerprint,
                 "embedding_model": MODEL_NAME,
                 "embedding_dimension": MODEL_DIMENSION,
-                "extraction_status": "complete",
+                "extraction_status": extraction_status,
+                "extraction_note": extraction_note,
+                "page_count": page_count,
+                "page": chunk_page[chunk_id],
             })
         started = time.perf_counter()
         _validate_index_rows(rows, path)

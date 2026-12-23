@@ -8,8 +8,10 @@ from watchdog.events import FileSystemEventHandler
 
 from indexer import (
     SUPPORTED_EXTENSIONS,
+    delete_directory_from_index,
     delete_file_from_index,
     index_single_file,
+    move_file_in_index,
     should_skip_path,
 )
 
@@ -71,17 +73,31 @@ class FileChangeHandler(FileSystemEventHandler):
         self.process_file(event.src_path)
 
     def on_deleted(self, event):
-        if event.is_directory:
-            return
         print(f"DELETED: {event.src_path}")
+        if event.is_directory:
+            delete_directory_from_index(event.src_path)
+            return
         delete_file_from_index(event.src_path)
 
     def on_moved(self, event):
-        if event.is_directory:
-            return
         print(f"MOVED: {event.src_path} -> {event.dest_path}")
-        delete_file_from_index(event.src_path)
-        self.process_file(event.dest_path)
+        if event.is_directory:
+            # Stale rows under the old directory are removed; files under the
+            # new location are picked up by the next sync or their own events.
+            delete_directory_from_index(event.src_path)
+            for root, dirs, files in os.walk(event.dest_path):
+                dirs[:] = [d for d in dirs if not d.startswith(".")]
+                for name in files:
+                    self.process_file(os.path.join(root, name))
+            return
+        try:
+            carried = move_file_in_index(event.src_path, event.dest_path)
+        except Exception as exc:
+            print(f"MOVE CARRY-OVER FAILED: {exc}", file=sys.stderr, flush=True)
+            carried = False
+        if not carried:
+            delete_file_from_index(event.src_path)
+            self.process_file(event.dest_path)
 
 
 def start_watcher(folder):
