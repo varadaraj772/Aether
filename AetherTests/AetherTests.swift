@@ -660,4 +660,53 @@ final class AetherTests: XCTestCase {
         // No hint: first text hit anywhere.
         XCTAssertEqual(try currentPageIndex(query: "warranty", page: nil), 3)
     }
+
+    // MARK: - Native engine page numbers
+
+    private func indexNativeFolder(_ backend: NativeBackend, _ folder: URL) async throws {
+        struct Status: Decodable { let active: Bool; let done: Bool; let error: String? }
+        try await backend.requestVoid("save_folder", args: ["folder": folder.path])
+        try await backend.requestVoid("index_folder", args: ["folder": folder.path, "force": true])
+        for _ in 0..<200 {
+            let status: Status = try await backend.request("index_status")
+            if status.done && !status.active { XCTAssertNil(status.error); return }
+            try await Task.sleep(nanoseconds: 50_000_000)
+        }
+        XCTFail("native indexing did not finish")
+    }
+
+    func testNativeEngineReturnsPdfPageNumbers() async throws {
+        let state = try makeTempDir(prefix: "aether-native-pages-state")
+        let docs = try makeTempDir(prefix: "aether-native-pages-docs")
+        defer { try? FileManager.default.removeItem(at: state); try? FileManager.default.removeItem(at: docs) }
+        try makePDF(at: docs.appendingPathComponent("manual.pdf"))
+        try "warranty notes in a plain text file".write(to: docs.appendingPathComponent("notes.txt"), atomically: true, encoding: .utf8)
+
+        setenv("AETHER_DIR", state.path, 1)
+        let backend = NativeBackend()
+        try await indexNativeFolder(backend, docs)
+
+        let rows: [SearchResultItem] = try await backend.request("search", args: ["query": "warranty claim thirty days"])
+        let pdf = try XCTUnwrap(rows.first { $0.fileName == "manual.pdf" })
+        XCTAssertEqual(pdf.page, 4)
+        XCTAssertNil(rows.first { $0.fileName == "notes.txt" }?.page, "non-PDFs have no page")
+    }
+
+    func testNativeStoreMigratesLegacySchemaAndFlagsPdfsForBackfill() throws {
+        let dir = try makeTempDir(prefix: "aether-native-migrate")
+        defer { try? FileManager.default.removeItem(at: dir) }
+        setenv("AETHER_DIR", dir.path, 1)
+        let store = NativeIndexStore(baseDir: dir)
+        // A PDF stored without page info (as an older build would have written it).
+        store.replaceDocument(path: "/x/old.pdf", records: [
+            StoredChunkRecord(path: "/x/old.pdf", fileName: "old.pdf", folder: "/x", chunkId: 0, content: "legacy text",
+                              fileKind: "pdf", sha256: "a", sizeBytes: 1, modifiedAt: 1, vector: nil)
+        ])
+        XCTAssertTrue(store.needsPageBackfill(path: "/x/old.pdf"))
+        store.replaceDocument(path: "/x/new.pdf", records: [
+            StoredChunkRecord(path: "/x/new.pdf", fileName: "new.pdf", folder: "/x", chunkId: 0, content: "fresh text",
+                              fileKind: "pdf", sha256: "b", sizeBytes: 1, modifiedAt: 1, vector: nil, page: 2)
+        ])
+        XCTAssertFalse(store.needsPageBackfill(path: "/x/new.pdf"))
+    }
 }
