@@ -545,7 +545,8 @@ final class AetherTests: XCTestCase {
             throw XCTSkip("AETHER_REALDOCS / AETHER_REALDOCS_QUERIES not set")
         }
         struct Q: Decodable { let q: String; let file: String? }
-        struct Queries: Decodable { let exact: [Q]; let scan: [Q] }
+        struct SQ: Decodable { let q: String; let kw: [String] }
+        struct Queries: Decodable { let exact: [Q]; let scan: [Q]; let semantic: [SQ]? }
         let queries = try JSONDecoder().decode(Queries.self, from: Data(contentsOf: URL(fileURLWithPath: queriesPath)))
 
         let aetherDir = try makeTempDir(prefix: "aether-realdocs-state")
@@ -571,7 +572,7 @@ final class AetherTests: XCTestCase {
             }
         }
         let stats: FolderStats = try await backend.request("folder_stats", args: ["folder": docs])
-        let onDisk = (try? FileManager.default.contentsOfDirectory(atPath: docs).filter { !$0.hasPrefix(".") }.count) ?? 0
+        let onDisk = (FileManager.default.enumerator(atPath: docs)?.allObjects as? [String])?.filter { !($0 as NSString).lastPathComponent.hasPrefix(".") && (try? FileManager.default.destinationOfSymbolicLink(atPath: docs + "/" + $0)) == nil && !$0.contains("node_modules") }.count ?? 0
         print("NATIVE-REAL indexed in \(Int(Date().timeIntervalSince(started)))s; files indexed \(stats.fileCount) of \(onDisk) on disk")
 
         func search(_ q: String) async throws -> [SearchResultItem] {
@@ -589,6 +590,25 @@ final class AetherTests: XCTestCase {
             if rank != nil { top10 += 1 }
         }
         print("NATIVE-REAL exact-phrase file: top1 \(top1)/\(queries.exact.count) top3 \(top3) top10 \(top10)")
+
+        for marker in ["unicodefilename_marker", "needle_noext", "deepmarker_xyz", "should_be_excluded_marker"] {
+            let rows = try await search(marker)
+            print("NATIVE-REAL marker \(marker) -> \(rows.prefix(1).map { ($0.path as NSString).lastPathComponent })")
+        }
+
+        // Vague questions: the hit's own page (read back with PDFKit) must contain a keyword.
+        var semanticOK = 0
+        for item in queries.semantic ?? [] {
+            let rows = try await search(item.q)
+            let ok = rows.prefix(3).contains { row in
+                guard let page = row.page, page > 0,
+                      let doc = PDFDocument(url: URL(fileURLWithPath: row.path)),
+                      let text = doc.page(at: page - 1)?.string?.lowercased() else { return false }
+                return item.kw.contains { text.contains($0.lowercased()) }
+            }
+            if ok { semanticOK += 1 } else { print("NATIVE-REAL semantic miss: \(item.q)") }
+        }
+        if let n = queries.semantic?.count { print("NATIVE-REAL semantic: relevant page in top3 \(semanticOK)/\(n)") }
 
         var scanFound = 0
         for item in queries.scan {
