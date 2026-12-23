@@ -235,6 +235,17 @@ Backend/venv/bin/python Backend/benchmarks/search_benchmark.py Backend/benchmark
   --mode model --check Backend/benchmarks/baseline-model.json
 ```
 
+### Real-document check
+
+Run on five real PDFs (264 pages: the bash manuals and research papers shipped in `/usr/share/doc/bash`) plus a 6-page scan degraded with rotation, noise, blur and JPEG compression, using 25 phrase queries taken from random pages:
+
+| | Right file first | Right file in top 3 | Noisy scan found / right page |
+|---|---|---|---|
+| Multimodal | 24/25 (23/25 with the right page) | 25/25 | 6/6 / 6/6 |
+| Apple Native | 13/25 | 24/25 | 6/6 / 6/6 |
+
+Half of Native's top-1 misses are sibling files with identical text (`bash.pdf` / `bashref.pdf` / `builtins.pdf`), which no ranker can separate. On dense technical text Multimodal still ranks better. Both engines report PDF page numbers. This is one corpus of English technical documents, so treat it as a sanity check rather than a guarantee.
+
 ## Privacy
 
 Aether indexes and searches on your Mac. There is no cloud sync of your corpus and no analytics SDK. The first Multimodal model download uses Hugging Face Hub (public model weights only); after the weights are cached it runs with `HF_HUB_OFFLINE=1`. Apple Native makes no network requests.

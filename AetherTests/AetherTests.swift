@@ -575,7 +575,7 @@ final class AetherTests: XCTestCase {
             let rows = try await search(item.q)
             let rank = rows.prefix(10).firstIndex { ($0.path as NSString).lastPathComponent == item.file }.map { $0 + 1 }
             if rank != 1 {
-                print("NATIVE-REAL miss want=\(item.file ?? "?") got=\(rows.prefix(3).map { ($0.path as NSString).lastPathComponent })")
+                print("NATIVE-REAL miss want=\(item.file ?? "?") q=\(item.q.prefix(40)) got=\(rows.prefix(3).map { "\(($0.path as NSString).lastPathComponent) f=\(String(format: "%.2f", $0.finalScore)) k=\(String(format: "%.2f", $0.keywordScore)) s=\(String(format: "%.2f", $0.semanticScore))" })")
             }
             if rank == 1 { top1 += 1 }
             if let rank, rank <= 3 { top3 += 1 }

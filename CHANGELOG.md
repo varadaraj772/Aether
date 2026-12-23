@@ -10,10 +10,13 @@ All notable changes to Aether are documented in this file.
 - Moved files keep their embeddings (no re-embedding); directory moves/deletes remove stale rows.
 - Media benchmark (images, OCR, speech audio, video) with a committed baseline.
 - PDF results record their page (`page`), show "p. N" in the result row, and the preview jumps to that page (Multimodal engine).
+- Apple Native engine now records and returns PDF page numbers (schema migration; older PDFs are re-extracted once).
 - Swift CI workflow running the XCTest suite; backend-client protocol tests against a fake bridge process.
 - More Swift and backend tests (overlapping roots, move identity, extraction status, stats decoding).
 
 ### Fixed
+- Native search ranking now weighs full-text match strength instead of letting the weak semantic score decide ordering.
+- PDF chunks no longer span pages, so page numbers are exact for short pages.
 - Backend responses split in the middle of a multi-byte UTF-8 character were silently dropped by the Swift client, hanging the request until timeout.
 
 ### Changed
