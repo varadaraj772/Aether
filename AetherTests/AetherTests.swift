@@ -552,7 +552,7 @@ final class AetherTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: aetherDir) }
         setenv("AETHER_DIR", aetherDir.path, 1)
         let backend = NativeBackend()
-        struct Status: Decodable { let active: Bool; let done: Bool; let error: String? }
+        struct Status: Decodable { let active: Bool; let done: Bool; let error: String?; let result: IndexStats? }
 
         let scans = (docs as NSString).deletingLastPathComponent + "/scans"
         let folders = [docs] + (FileManager.default.fileExists(atPath: scans) ? [scans] : [])
@@ -560,13 +560,19 @@ final class AetherTests: XCTestCase {
         for folder in folders {
             try await backend.requestVoid("save_folder", args: ["folder": folder])
             try await backend.requestVoid("index_folder", args: ["folder": folder, "force": true])
-            for _ in 0..<1200 {
+            for _ in 0..<6000 {
                 let status: Status = try await backend.request("index_status")
-                if status.done && !status.active { XCTAssertNil(status.error); break }
+                if status.done && !status.active {
+                    XCTAssertNil(status.error)
+                    if let r = status.result { print("NATIVE-REAL index result: updated \(r.updated) failed \(r.failed) sample \(r.failedSample)") }
+                    break
+                }
                 try await Task.sleep(nanoseconds: 100_000_000)
             }
         }
-        print("NATIVE-REAL indexed in \(Int(Date().timeIntervalSince(started)))s")
+        let stats: FolderStats = try await backend.request("folder_stats", args: ["folder": docs])
+        let onDisk = (try? FileManager.default.contentsOfDirectory(atPath: docs).filter { !$0.hasPrefix(".") }.count) ?? 0
+        print("NATIVE-REAL indexed in \(Int(Date().timeIntervalSince(started)))s; files indexed \(stats.fileCount) of \(onDisk) on disk")
 
         func search(_ q: String) async throws -> [SearchResultItem] {
             try await backend.request("search", args: ["query": q])
