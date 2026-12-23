@@ -554,7 +554,8 @@ final class AetherTests: XCTestCase {
         let backend = NativeBackend()
         struct Status: Decodable { let active: Bool; let done: Bool; let error: String? }
 
-        let folders = [docs, (docs as NSString).deletingLastPathComponent + "/scans"]
+        let scans = (docs as NSString).deletingLastPathComponent + "/scans"
+        let folders = [docs] + (FileManager.default.fileExists(atPath: scans) ? [scans] : [])
         let started = Date()
         for folder in folders {
             try await backend.requestVoid("save_folder", args: ["folder": folder])
