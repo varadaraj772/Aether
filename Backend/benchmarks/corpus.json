@@ -1,0 +1,449 @@
+{
+ "description": "Text-only retrieval corpus. Categories: filename, phrase, identifier, path (lexical); semantic (paraphrases with little word overlap). Images/audio/video are NOT covered.",
+ "documents": [
+  {
+   "path": "/corpus/finance/q3-budget.txt",
+   "file_name": "q3-budget.txt",
+   "relpath": "finance/q3-budget.txt",
+   "content": "Third quarter budget review. Marketing spend came in 12 percent over forecast while travel costs fell. Finance recommends reallocating unused headcount funds to cloud hosting."
+  },
+  {
+   "path": "/corpus/finance/invoice-acme-2026.txt",
+   "file_name": "invoice-acme-2026.txt",
+   "relpath": "finance/invoice-acme-2026.txt",
+   "content": "Invoice 4471 from Acme Supplies for office chairs and standing desks. Payment due within thirty days. Total amount 3,420 dollars."
+  },
+  {
+   "path": "/corpus/finance/expense-policy.txt",
+   "file_name": "expense-policy.txt",
+   "relpath": "finance/expense-policy.txt",
+   "content": "Employees must submit receipts for any purchase above fifty dollars. Meals while travelling are reimbursed up to a daily limit. Approvals go to the line manager."
+  },
+  {
+   "path": "/corpus/finance/tax-notes.txt",
+   "file_name": "tax-notes.txt",
+   "relpath": "finance/tax-notes.txt",
+   "content": "Notes on estimated quarterly tax payments, deductible home office expenses, and the filing deadline for the self employed."
+  },
+  {
+   "path": "/corpus/travel/lisbon-itinerary.txt",
+   "file_name": "lisbon-itinerary.txt",
+   "relpath": "travel/lisbon-itinerary.txt",
+   "content": "Flight lands in Lisbon at nine in the morning. Hotel near Alfama, tram 28 to the castle, dinner reservation for seafood at a harbour restaurant on Friday."
+  },
+  {
+   "path": "/corpus/travel/packing-list.txt",
+   "file_name": "packing-list.txt",
+   "relpath": "travel/packing-list.txt",
+   "content": "Passport, charger, rain jacket, hiking boots, sunscreen, universal power adapter, and a paperback novel for the train."
+  },
+  {
+   "path": "/corpus/health/sleep-research.txt",
+   "file_name": "sleep-research.txt",
+   "relpath": "health/sleep-research.txt",
+   "content": "Adults who sleep fewer than six hours show reduced attention and slower memory consolidation. Consistent bedtimes improve restorative deep sleep."
+  },
+  {
+   "path": "/corpus/health/marathon-plan.txt",
+   "file_name": "marathon-plan.txt",
+   "relpath": "health/marathon-plan.txt",
+   "content": "Sixteen week marathon training plan. Long run on Sundays, tempo intervals on Tuesdays, easy recovery jogs, and a taper in the final two weeks."
+  },
+  {
+   "path": "/corpus/recipes/sourdough.txt",
+   "file_name": "sourdough.txt",
+   "relpath": "recipes/sourdough.txt",
+   "content": "Sourdough bread recipe. Feed the starter, mix flour and water, rest the dough overnight, fold several times, then bake in a hot dutch oven."
+  },
+  {
+   "path": "/corpus/recipes/lentil-soup.txt",
+   "file_name": "lentil-soup.txt",
+   "relpath": "recipes/lentil-soup.txt",
+   "content": "Red lentil soup with cumin, garlic, carrots, and lemon juice. Simmer for twenty five minutes and blend until smooth."
+  },
+  {
+   "path": "/corpus/work/meeting-notes-2026-03.txt",
+   "file_name": "meeting-notes-2026-03.txt",
+   "relpath": "work/meeting-notes-2026-03.txt",
+   "content": "Agenda: roadmap priorities, hiring plan, incident review. Decisions: postpone the mobile redesign, approve two backend hires. Action items assigned to Priya and Marcus."
+  },
+  {
+   "path": "/corpus/work/onboarding-guide.txt",
+   "file_name": "onboarding-guide.txt",
+   "relpath": "work/onboarding-guide.txt",
+   "content": "Welcome to the team. On day one set up your laptop, request repository access, and meet your onboarding buddy. Security training is mandatory in the first week."
+  },
+  {
+   "path": "/corpus/work/incident-postmortem.txt",
+   "file_name": "incident-postmortem.txt",
+   "relpath": "work/incident-postmortem.txt",
+   "content": "Postmortem for the database outage. Root cause: an expired TLS certificate on the replica. Detection took forty minutes. We added certificate expiry alerts and a renewal runbook."
+  },
+  {
+   "path": "/corpus/work/roadmap-2027.txt",
+   "file_name": "roadmap-2027.txt",
+   "relpath": "work/roadmap-2027.txt",
+   "content": "Product roadmap for 2027: offline mode, team workspaces, improved search relevance, and a public API. Pricing changes are under discussion."
+  },
+  {
+   "path": "/corpus/work/performance-review.txt",
+   "file_name": "performance-review.txt",
+   "relpath": "work/performance-review.txt",
+   "content": "Annual performance review template. Rate communication, ownership, technical depth and collaboration. Include examples and growth goals for the next year."
+  },
+  {
+   "path": "/corpus/legal/lease-agreement.txt",
+   "file_name": "lease-agreement.txt",
+   "relpath": "legal/lease-agreement.txt",
+   "content": "Residential lease agreement. Tenant pays monthly rent on the first. Security deposit is refundable within sixty days of move out. Pets require written consent."
+  },
+  {
+   "path": "/corpus/legal/nda-template.txt",
+   "file_name": "nda-template.txt",
+   "relpath": "legal/nda-template.txt",
+   "content": "Mutual non-disclosure agreement. Confidential information excludes anything already public. Obligations survive for five years after termination."
+  },
+  {
+   "path": "/corpus/code/auth_service.py",
+   "file_name": "auth_service.py",
+   "relpath": "code/auth_service.py",
+   "content": "def validate_session_token(token):\n    '''Reject expired or tampered JWT tokens and return the user id.'''\n    claims = decode_jwt(token)\n    return claims['sub']"
+  },
+  {
+   "path": "/corpus/code/rate_limiter.py",
+   "file_name": "rate_limiter.py",
+   "relpath": "code/rate_limiter.py",
+   "content": "class TokenBucketLimiter:\n    '''Throttle requests per client using a refillable token bucket.'''\n    def allow(self, client_id):\n        return self.tokens[client_id] > 0"
+  },
+  {
+   "path": "/corpus/code/image_resize.py",
+   "file_name": "image_resize.py",
+   "relpath": "code/image_resize.py",
+   "content": "def resize_thumbnail(path, max_side=256):\n    '''Downscale an image preserving aspect ratio for gallery previews.'''\n    return Image.open(path).thumbnail((max_side, max_side))"
+  },
+  {
+   "path": "/corpus/code/csv_export.py",
+   "file_name": "csv_export.py",
+   "relpath": "code/csv_export.py",
+   "content": "def export_report_csv(rows, destination):\n    '''Write report rows to a comma separated file with a header line.'''\n    writer = csv.writer(open(destination, 'w'))"
+  },
+  {
+   "path": "/corpus/notes/book-highlights.txt",
+   "file_name": "book-highlights.txt",
+   "relpath": "notes/book-highlights.txt",
+   "content": "Highlights from Deep Work: schedule long blocks without notifications, embrace boredom, and quit social media if it fragments your attention."
+  },
+  {
+   "path": "/corpus/notes/garden.txt",
+   "file_name": "garden.txt",
+   "relpath": "notes/garden.txt",
+   "content": "Plant tomatoes after the last frost, water deeply twice a week, and mulch to keep weeds down. Basil grows well beside tomatoes."
+  },
+  {
+   "path": "/corpus/notes/car-maintenance.txt",
+   "file_name": "car-maintenance.txt",
+   "relpath": "notes/car-maintenance.txt",
+   "content": "Oil change every ten thousand kilometres, rotate tyres at each service, replace brake pads when the squeal starts, and check coolant before winter."
+  },
+  {
+   "path": "/corpus/notes/language-learning.txt",
+   "file_name": "language-learning.txt",
+   "relpath": "notes/language-learning.txt",
+   "content": "Spaced repetition flashcards for Portuguese vocabulary. Practice listening with podcasts and speak with a tutor twice a week."
+  },
+  {
+   "path": "/corpus/research/transformers-summary.txt",
+   "file_name": "transformers-summary.txt",
+   "relpath": "research/transformers-summary.txt",
+   "content": "Summary of the attention mechanism in transformer networks. Self attention lets each token weigh every other token, enabling parallel training and long range dependencies."
+  },
+  {
+   "path": "/corpus/research/climate-report.txt",
+   "file_name": "climate-report.txt",
+   "relpath": "research/climate-report.txt",
+   "content": "Regional climate report: rising average temperatures, more frequent heatwaves, shrinking glaciers, and sea level projections for coastal cities."
+  },
+  {
+   "path": "/corpus/research/survey-results.txt",
+   "file_name": "survey-results.txt",
+   "relpath": "research/survey-results.txt",
+   "content": "Customer survey results. Net promoter score improved to 41. Top complaint is slow onboarding; top praise is the responsive support team."
+  },
+  {
+   "path": "/corpus/home/wifi-router-setup.txt",
+   "file_name": "wifi-router-setup.txt",
+   "relpath": "home/wifi-router-setup.txt",
+   "content": "Router admin page at 192.168.1.1. Change the default password, enable WPA3, and place the access point centrally to avoid dead zones."
+  },
+  {
+   "path": "/corpus/home/moving-checklist.txt",
+   "file_name": "moving-checklist.txt",
+   "relpath": "home/moving-checklist.txt",
+   "content": "Book the movers, forward the mail, cancel old utilities, label boxes by room, and photograph the meter readings before leaving."
+  },
+  {
+   "path": "/corpus/home/warranty-dishwasher.txt",
+   "file_name": "warranty-dishwasher.txt",
+   "relpath": "home/warranty-dishwasher.txt",
+   "content": "Dishwasher warranty covers parts and labour for two years. Keep the purchase receipt. Does not cover damage from hard water scale."
+  }
+ ],
+ "queries": [
+  {
+   "category": "filename",
+   "query": "q3 budget",
+   "relevant": [
+    "/corpus/finance/q3-budget.txt"
+   ],
+   "relpath": "finance/q3-budget.txt"
+  },
+  {
+   "category": "filename",
+   "query": "sourdough",
+   "relevant": [
+    "/corpus/recipes/sourdough.txt"
+   ],
+   "relpath": "recipes/sourdough.txt"
+  },
+  {
+   "category": "filename",
+   "query": "lisbon itinerary",
+   "relevant": [
+    "/corpus/travel/lisbon-itinerary.txt"
+   ],
+   "relpath": "travel/lisbon-itinerary.txt"
+  },
+  {
+   "category": "filename",
+   "query": "nda template",
+   "relevant": [
+    "/corpus/legal/nda-template.txt"
+   ],
+   "relpath": "legal/nda-template.txt"
+  },
+  {
+   "category": "filename",
+   "query": "rate limiter",
+   "relevant": [
+    "/corpus/code/rate_limiter.py"
+   ],
+   "relpath": "code/rate_limiter.py"
+  },
+  {
+   "category": "phrase",
+   "query": "\"security deposit\"",
+   "relevant": [
+    "/corpus/legal/lease-agreement.txt"
+   ],
+   "relpath": "legal/lease-agreement.txt"
+  },
+  {
+   "category": "phrase",
+   "query": "\"expired TLS certificate\"",
+   "relevant": [
+    "/corpus/work/incident-postmortem.txt"
+   ],
+   "relpath": "work/incident-postmortem.txt"
+  },
+  {
+   "category": "phrase",
+   "query": "\"WPA3\"",
+   "relevant": [
+    "/corpus/home/wifi-router-setup.txt"
+   ],
+   "relpath": "home/wifi-router-setup.txt"
+  },
+  {
+   "category": "phrase",
+   "query": "\"Net promoter score\"",
+   "relevant": [
+    "/corpus/research/survey-results.txt"
+   ],
+   "relpath": "research/survey-results.txt"
+  },
+  {
+   "category": "identifier",
+   "query": "validate_session_token",
+   "relevant": [
+    "/corpus/code/auth_service.py"
+   ],
+   "relpath": "code/auth_service.py"
+  },
+  {
+   "category": "identifier",
+   "query": "TokenBucketLimiter",
+   "relevant": [
+    "/corpus/code/rate_limiter.py"
+   ],
+   "relpath": "code/rate_limiter.py"
+  },
+  {
+   "category": "identifier",
+   "query": "resize_thumbnail",
+   "relevant": [
+    "/corpus/code/image_resize.py"
+   ],
+   "relpath": "code/image_resize.py"
+  },
+  {
+   "category": "identifier",
+   "query": "export_report_csv",
+   "relevant": [
+    "/corpus/code/csv_export.py"
+   ],
+   "relpath": "code/csv_export.py"
+  },
+  {
+   "category": "path",
+   "query": "in:finance expense receipts",
+   "relevant": [
+    "/corpus/finance/expense-policy.txt"
+   ],
+   "relpath": "finance/expense-policy.txt"
+  },
+  {
+   "category": "path",
+   "query": "in:recipes soup",
+   "relevant": [
+    "/corpus/recipes/lentil-soup.txt"
+   ],
+   "relpath": "recipes/lentil-soup.txt"
+  },
+  {
+   "category": "path",
+   "query": "in:legal agreement",
+   "relevant": [
+    "/corpus/legal/lease-agreement.txt"
+   ],
+   "relpath": "legal/lease-agreement.txt"
+  },
+  {
+   "category": "semantic",
+   "query": "how much sleep do I need to remember things",
+   "relevant": [
+    "/corpus/health/sleep-research.txt"
+   ],
+   "relpath": "health/sleep-research.txt"
+  },
+  {
+   "category": "semantic",
+   "query": "running schedule for a 26 mile race",
+   "relevant": [
+    "/corpus/health/marathon-plan.txt"
+   ],
+   "relpath": "health/marathon-plan.txt"
+  },
+  {
+   "category": "semantic",
+   "query": "why did the database go down last time",
+   "relevant": [
+    "/corpus/work/incident-postmortem.txt"
+   ],
+   "relpath": "work/incident-postmortem.txt"
+  },
+  {
+   "category": "semantic",
+   "query": "things to bring on a holiday abroad",
+   "relevant": [
+    "/corpus/travel/packing-list.txt"
+   ],
+   "relpath": "travel/packing-list.txt"
+  },
+  {
+   "category": "semantic",
+   "query": "bread made with wild yeast",
+   "relevant": [
+    "/corpus/recipes/sourdough.txt"
+   ],
+   "relpath": "recipes/sourdough.txt"
+  },
+  {
+   "category": "semantic",
+   "query": "who do I give my expense receipts to",
+   "relevant": [
+    "/corpus/finance/expense-policy.txt"
+   ],
+   "relpath": "finance/expense-policy.txt"
+  },
+  {
+   "category": "semantic",
+   "query": "what is the machine learning technique behind chatbots",
+   "relevant": [
+    "/corpus/research/transformers-summary.txt"
+   ],
+   "relpath": "research/transformers-summary.txt"
+  },
+  {
+   "category": "semantic",
+   "query": "stop people from spamming our api",
+   "relevant": [
+    "/corpus/code/rate_limiter.py"
+   ],
+   "relpath": "code/rate_limiter.py"
+  },
+  {
+   "category": "semantic",
+   "query": "make a smaller version of a picture",
+   "relevant": [
+    "/corpus/code/image_resize.py"
+   ],
+   "relpath": "code/image_resize.py"
+  },
+  {
+   "category": "semantic",
+   "query": "lease rules about animals",
+   "relevant": [
+    "/corpus/legal/lease-agreement.txt"
+   ],
+   "relpath": "legal/lease-agreement.txt"
+  },
+  {
+   "category": "semantic",
+   "query": "tomato growing tips",
+   "relevant": [
+    "/corpus/notes/garden.txt"
+   ],
+   "relpath": "notes/garden.txt"
+  },
+  {
+   "category": "semantic",
+   "query": "focus and avoiding distractions at work",
+   "relevant": [
+    "/corpus/notes/book-highlights.txt"
+   ],
+   "relpath": "notes/book-highlights.txt"
+  },
+  {
+   "category": "semantic",
+   "query": "keep the internet at home secure",
+   "relevant": [
+    "/corpus/home/wifi-router-setup.txt"
+   ],
+   "relpath": "home/wifi-router-setup.txt"
+  },
+  {
+   "category": "semantic",
+   "query": "things to do when changing address",
+   "relevant": [
+    "/corpus/home/moving-checklist.txt"
+   ],
+   "relpath": "home/moving-checklist.txt"
+  },
+  {
+   "category": "semantic",
+   "query": "is my broken appliance covered",
+   "relevant": [
+    "/corpus/home/warranty-dishwasher.txt"
+   ],
+   "relpath": "home/warranty-dishwasher.txt"
+  },
+  {
+   "category": "semantic",
+   "query": "global warming effects on cities",
+   "relevant": [
+    "/corpus/research/climate-report.txt"
+   ],
+   "relpath": "research/climate-report.txt"
+  }
+ ]
+}

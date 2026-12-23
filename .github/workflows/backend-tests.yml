@@ -35,6 +35,9 @@ jobs:
       - name: Run unit tests
         run: ./venv/bin/python -m unittest discover -s tests -v
 
+      - name: Search quality regression check (model-free)
+        run: ./venv/bin/python benchmarks/search_benchmark.py benchmarks/corpus.json --mode lexical --check benchmarks/baseline-lexical.json
+
       - name: Compile backend sources
         run: ./venv/bin/python -m py_compile *.py benchmarks/*.py tests/*.py
 

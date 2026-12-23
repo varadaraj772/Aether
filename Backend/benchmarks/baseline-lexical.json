@@ -1,0 +1,41 @@
+{
+  "categories": {
+    "filename": {
+      "mrr": 1.0,
+      "ndcg@10": 1.0,
+      "queries": 5,
+      "recall@10": 1.0
+    },
+    "identifier": {
+      "mrr": 1.0,
+      "ndcg@10": 1.0,
+      "queries": 4,
+      "recall@10": 1.0
+    },
+    "path": {
+      "mrr": 1.0,
+      "ndcg@10": 1.0,
+      "queries": 3,
+      "recall@10": 1.0
+    },
+    "phrase": {
+      "mrr": 1.0,
+      "ndcg@10": 1.0,
+      "queries": 4,
+      "recall@10": 1.0
+    },
+    "semantic": {
+      "mrr": 0.362,
+      "ndcg@10": 0.4255,
+      "queries": 16,
+      "recall@10": 0.625
+    }
+  },
+  "mode": "lexical",
+  "overall": {
+    "mrr": 0.681,
+    "ndcg@10": 0.7127,
+    "queries": 32,
+    "recall@10": 0.8125
+  }
+}

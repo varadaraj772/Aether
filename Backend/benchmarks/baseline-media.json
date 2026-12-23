@@ -1,0 +1,67 @@
+{
+  "corpus_files": 22,
+  "modalities": {
+    "audio": {
+      "mrr": 1.0,
+      "queries": 6,
+      "recall@1": 1.0,
+      "recall@3": 1.0
+    },
+    "image": {
+      "mrr": 1.0,
+      "queries": 10,
+      "recall@1": 1.0,
+      "recall@3": 1.0
+    },
+    "ocr": {
+      "mrr": 1.0,
+      "queries": 2,
+      "recall@1": 1.0,
+      "recall@3": 1.0
+    },
+    "video": {
+      "mrr": 1.0,
+      "queries": 4,
+      "recall@1": 1.0,
+      "recall@3": 1.0
+    }
+  },
+  "overall": {
+    "mrr": 1.0,
+    "queries": 22,
+    "recall@1": 1.0,
+    "recall@3": 1.0
+  },
+  "ranks": {
+    "audio": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "image": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "ocr": [
+      1,
+      1
+    ],
+    "video": [
+      1,
+      1,
+      1,
+      1
+    ]
+  }
+}
