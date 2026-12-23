@@ -246,16 +246,20 @@ Run on five real PDFs (264 pages: the bash manuals and research papers shipped i
 
 Half of Native's top-1 misses on this corpus are sibling files with identical text (`bash.pdf` / `bashref.pdf` / `builtins.pdf`), which no ranker can separate.
 
-**Other file types.** The same method (25 nine-word queries sampled from random files; right file ranked first) on three more corpora: 60 Python standard-library modules, 60 real prose files (`.md`/`.rst`/`.txt` from installed packages), and 35 generated Office files (`.docx`, `.xlsx`, `.pptx`) built from that prose. "Before" is Native ranking before it weighed full-text match strength.
+**Other file types and languages.** The same method (25–30 nine-word or 14-character queries sampled from random files; right file ranked first) on more corpora: 60 Python standard-library modules, 60 real prose files (`.md`/`.rst`/`.txt` from installed packages), 35 generated Office files (`.docx`, `.xlsx`, `.pptx`) and 28 generated `.eml` emails, both built from that prose, and the macOS license text in 41 languages (`.rtf`, including Japanese, Chinese, Korean, Arabic, Hebrew, Hindi and Cyrillic). "Before" is Native ranking before it weighed full-text match strength.
 
 | Corpus | Native before | Native now | Multimodal |
 |---|---|---|---|
 | PDF (5 files, 264 pages) | 10/25 | 13/25 | 24/25 |
 | Source code | 19/25 | 24/25 | 24/25 |
-| Prose (md/rst/txt) | 18/25 | 22/25 | 22/25 |
+| Prose (md/rst/txt) | 15/25 | 25/25 | 25/25 |
 | Office (docx/xlsx/pptx) | 23/25 | 25/25 | 25/25 |
+| Email (.eml) | 23/25 | 24/25 | 24/25 |
+| 41 languages (.rtf) | – | 30/30 | 29/30 |
 
-These are English-only, query-by-quoted-text benchmarks on files from one machine. They show the ranking change helps across formats, not how well either engine answers vague questions about your own files. Both engines report PDF page numbers.
+The corpus runs also found real gaps that are now fixed: Multimodal ignored `.rtf`, `.rst` and 13 other text formats Native supports, and Native could not match CJK text mid-run.
+
+These are query-by-quoted-text benchmarks on files from one machine, mostly English. They show the ranking change helps across formats, not how well either engine answers vague questions about your own files. Both engines report PDF page numbers.
 
 ## Privacy
 

@@ -15,6 +15,8 @@ All notable changes to Aether are documented in this file.
 - More Swift and backend tests (overlapping roots, move identity, extraction status, stats decoding).
 
 ### Fixed
+- Multimodal now indexes `.rtf` and the other text formats Native supports (`.rst`, `.tex`, `.ini`, …); previously they were silently skipped.
+- Native search finds Japanese/Chinese/Korean text mid-run (substring pass).
 - Native search ranking now weighs full-text match strength instead of letting the weak semantic score decide ordering.
 - PDF chunks no longer span pages, so page numbers are exact for short pages.
 - Backend responses split in the middle of a multi-byte UTF-8 character were silently dropped by the Swift client, hanging the request until timeout.
