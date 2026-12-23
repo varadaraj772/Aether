@@ -257,6 +257,10 @@ Half of Native's top-1 misses on this corpus are sibling files with identical te
 | Email (.eml) | 23/25 | 24/25 | 24/25 |
 | 41 languages (.rtf) | – | 30/30 | 29/30 |
 
+**Vague questions.** 12 paraphrased questions about the bash manuals ("make a script stop as soon as a command fails", "prevent a variable from being changed"). A question counts as answered if the hit's own PDF page, read back independently, contains a relevant keyword within the top 3: Multimodal 10/12, Native 9/12. Native's on-device sentence embedding is weaker at meaning than EmbeddingGemma 2, so expect it to lean on keywords.
+
+**Messy folder.** A mixed folder of real files from every corpus plus junk (zero-byte and binary `.txt` files, corrupt PDF and DOCX, a 31 MB text file, a symlink loop, a 40-level-deep path, a Unicode filename, `.DS_Store`, an excluded `node_modules`): neither engine crashed or hung, both reported the same 5 unreadable files by name, indexed the Unicode-named and deeply nested files, ignored `node_modules`, and answered 29/30 queries. Files with no extension are not indexed by either engine.
+
 The corpus runs also found real gaps that are now fixed: Multimodal ignored `.rtf`, `.rst` and 13 other text formats Native supports, and Native could not match CJK text mid-run.
 
 These are query-by-quoted-text benchmarks on files from one machine, mostly English. They show the ranking change helps across formats, not how well either engine answers vague questions about your own files. Both engines report PDF page numbers.
