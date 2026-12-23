@@ -244,7 +244,18 @@ Run on five real PDFs (264 pages: the bash manuals and research papers shipped i
 | Multimodal | 24/25 (23/25 with the right page) | 25/25 | 6/6 / 6/6 |
 | Apple Native | 13/25 | 24/25 | 6/6 / 6/6 |
 
-Half of Native's top-1 misses are sibling files with identical text (`bash.pdf` / `bashref.pdf` / `builtins.pdf`), which no ranker can separate. On dense technical text Multimodal still ranks better. Both engines report PDF page numbers. This is one corpus of English technical documents, so treat it as a sanity check rather than a guarantee.
+Half of Native's top-1 misses on this corpus are sibling files with identical text (`bash.pdf` / `bashref.pdf` / `builtins.pdf`), which no ranker can separate.
+
+**Other file types.** The same method (25 nine-word queries sampled from random files; right file ranked first) on three more corpora: 60 Python standard-library modules, 60 real prose files (`.md`/`.rst`/`.txt` from installed packages), and 35 generated Office files (`.docx`, `.xlsx`, `.pptx`) built from that prose. "Before" is Native ranking before it weighed full-text match strength.
+
+| Corpus | Native before | Native now | Multimodal |
+|---|---|---|---|
+| PDF (5 files, 264 pages) | 10/25 | 13/25 | 24/25 |
+| Source code | 19/25 | 24/25 | 24/25 |
+| Prose (md/rst/txt) | 18/25 | 22/25 | 22/25 |
+| Office (docx/xlsx/pptx) | 23/25 | 25/25 | 25/25 |
+
+These are English-only, query-by-quoted-text benchmarks on files from one machine. They show the ranking change helps across formats, not how well either engine answers vague questions about your own files. Both engines report PDF page numbers.
 
 ## Privacy
 
